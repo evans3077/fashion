@@ -1,3 +1,5 @@
+import { resolveSizeGuideCategory, getSizeGuideChart } from './size-guide.js';
+
 (() => {
   'use strict';
 
@@ -473,6 +475,121 @@
 
   StylingBag.init();
 
+  const SizeGuideModal = (() => {
+    const dialog = document.getElementById('size-guide-dialog');
+    const closeBtn = document.getElementById('close-size-guide');
+    const noteEl = document.getElementById('sg-note');
+    const panelEl = document.getElementById('sg-panel');
+    const tabs = dialog ? Array.from(dialog.querySelectorAll('[data-sg-tab]')) : [];
+    let lastTrigger = null;
+
+    function renderCategory(category) {
+      if (!panelEl) return;
+      const chart = getSizeGuideChart(category);
+
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.sgTab === chart.id;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        if (selected) {
+          panelEl.setAttribute('aria-labelledby', tab.id);
+        }
+      });
+
+      if (noteEl) {
+        noteEl.textContent = chart.note;
+      }
+
+      panelEl.textContent = '';
+      const table = document.createElement('table');
+      table.className = 'sg-table';
+
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      for (const col of chart.columns) {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = col;
+        headRow.appendChild(th);
+      }
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      for (const rowData of chart.rows) {
+        const tr = document.createElement('tr');
+        rowData.forEach((cell) => {
+          const td = document.createElement('td');
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      panelEl.appendChild(table);
+    }
+
+    function open(categoryHint, triggerEl) {
+      if (!dialog) return;
+      const category = resolveSizeGuideCategory(categoryHint);
+      lastTrigger = triggerEl || document.activeElement;
+      renderCategory(category);
+      if (typeof dialog.showModal === 'function') {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+      if (closeBtn) {
+        closeBtn.focus({ preventScroll: true });
+      }
+    }
+
+    function close() {
+      if (!dialog) return;
+      if (typeof dialog.close === 'function' && dialog.open) {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
+    }
+
+    function init() {
+      if (!dialog) return;
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          renderCategory(tab.dataset.sgTab);
+        });
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', close);
+      }
+
+      dialog.addEventListener('click', (e) => {
+        const r = dialog.getBoundingClientRect();
+        if (
+          e.clientX < r.left ||
+          e.clientX > r.right ||
+          e.clientY < r.top ||
+          e.clientY > r.bottom
+        ) {
+          close();
+        }
+      });
+
+      dialog.addEventListener('close', () => {
+        if (lastTrigger && typeof lastTrigger.focus === 'function' && lastTrigger.isConnected) {
+          lastTrigger.focus({ preventScroll: true });
+        }
+        lastTrigger = null;
+      });
+    }
+
+    return { init, open, close };
+  })();
+
+  SizeGuideModal.init();
+
   class RunwaySection extends HTMLElement {
     connectedCallback() {
       if (this._initialized) return;
@@ -603,7 +720,7 @@
       this._H = 0;
       this._unit = 300;
       this._fs = 1.08;
-      this._isPhone = false;
+      this._isPhone = window.innerWidth <= 749;
       this._reduceMotion = reduceMotion;
       this._K = K;
       this._C = C;
@@ -755,6 +872,23 @@
 
       const wasPhone = this._isPhone;
       this._isPhone = vw <= 749;
+
+      if (wasPhone !== this._isPhone) {
+        if (this._isPhone) {
+          for (let a = 0; a < this._N; a++) {
+            const b = this._bodies[a];
+            const goal = ((a - this._target) % this._N + this._N) % this._N;
+            b.x = goal;
+            b.g = goal;
+            b.v = 0;
+            b.trip = false;
+            b.lastGoal = goal;
+          }
+        } else if (!this._dragging) {
+          this._cur = this._target;
+          this._vel = 0;
+        }
+      }
 
       if (wasPhone && !this._isPhone && this._activeSheetCard) {
         this._closeMobileSheet(false);
@@ -1751,7 +1885,15 @@
         return;
       }
 
-      // 11. size confirm
+      // 11. size guide
+      const sizeGuideBtn = target.closest('[data-rw-size-guide]');
+      if (sizeGuideBtn) {
+        this._engage();
+        SizeGuideModal.open(sizeGuideBtn.dataset.rwSizeGuide, sizeGuideBtn);
+        return;
+      }
+
+      // 12. size confirm
       const confirmBtn = target.closest('[data-rw-confirm]');
       if (confirmBtn) {
         const card = this._activeSheetCard || confirmBtn.closest('.rw__item');
@@ -1759,7 +1901,7 @@
         return;
       }
 
-      // 12. plus button
+      // 13. plus button
       const addBtn = target.closest('[data-rw-add]');
       if (addBtn) {
         const card = addBtn.closest('.rw__item');
@@ -1769,7 +1911,7 @@
         return;
       }
 
-      // 13. add full look
+      // 14. add full look
       const allBtn = target.closest('[data-rw-all]');
       if (allBtn) {
         const panel = allBtn.closest('.rw__look-panel');
