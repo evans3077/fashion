@@ -10,6 +10,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/src/assets', express.static(path.join(__dirname, 'src', 'assets')));
 
 app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));

@@ -3,27 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#FAF8F5">
   <title>Try the Look — Runway</title>
   <meta name="description" content="Six looks, styled head to toe. Explore the runway, isolate a look, and tap a pin to see the piece.">
   <meta property="og:title" content="Try the Look — Runway">
   <meta property="og:description" content="Six looks, styled head to toe. Explore the runway, isolate a look, and tap a pin to see the piece.">
-  <link rel="preload" as="image" href="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="/src/assets/images/women_look_1_1795791115020.jpg" fetchpriority="high">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <div class="announcement-bar shopify-section-group-header-group" id="announcement-bar" role="region" aria-label="Store announcements">
+    <div class="ann-inner">
+      <button type="button" class="ann-nav" id="ann-prev" aria-label="Previous announcement">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 3L5 8l5 5"/>
+        </svg>
+      </button>
+      <p class="ann-text" id="ann-text" aria-live="polite">Complimentary express shipping on orders over $250</p>
+      <button type="button" class="ann-nav" id="ann-next" aria-label="Next announcement">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3l5 5-5 5"/>
+        </svg>
+      </button>
+      <button type="button" class="ann-close" id="ann-close" aria-label="Dismiss announcement">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
   <header class="site-header shopify-section-group-header-group">
-    <a href="#runway" class="brand" aria-label="Runway home">
-      <img src="https://reel-ref-try-the-look.vercel.app/assets/nike-logo.svg" width="68" height="24" alt="Nike" referrerpolicy="no-referrer">
+    <a href="#runway" class="brand" aria-label="Atelier Runway home">
+      <img src="https://reel-ref-try-the-look.vercel.app/assets/nike-logo.svg" width="52" height="18" alt="Nike Atelier" referrerpolicy="no-referrer">
+      <span class="brand-wordmark">Atelier</span>
     </a>
     <nav aria-label="Main navigation">
       <a href="#runway" aria-current="page">Runway</a>
+      <a href="#lookbook">Lookbook</a>
+      <a href="#collection">Collection</a>
       <a href="#silhouettes">Layering</a>
       <a href="#atelier">Atelier</a>
-      <a href="#collection">Collection</a>
     </nav>
-    <button type="button" id="open-bag" aria-label="Open styling bag">
-      <svg width="22" height="24" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+    <button type="button" id="open-bag" aria-label="Open styling bag and saved items">
+      <svg width="20" height="22" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
         <path d="M4 8h16l1 16H3L4 8zM8 8V6a4 4 0 0 1 8 0v2"/>
       </svg>
       <span data-cart-count>0</span>
@@ -43,7 +69,7 @@
       data-height-mode="original"
       data-height-vh="100"
       data-mheight-mode="custom"
-      data-mheight-vh="109"
+      data-mheight-vh="106"
       data-reflect="false"
       data-autoplay="true"
       data-speed="5000"
@@ -52,7 +78,7 @@
       data-msg-choose="Pick a size for: [items]"
       data-msg-error="Couldn’t add to bag. Please try again."
       data-msg-soldout="Sold out"
-      style="--rw-c-stage:#ffffff;--rw-c-panel:#ffffff;--rw-c-text:#151413;--rw-c-muted:#66625c;--rw-c-accent:#0e0e0e;--rw-c-on-accent:#ffffff;--rw-c-line:#c8c8c8;--rw-card:#DFDFDF;--rw-hf:var(--font-heading--family, inherit);--rw-hw:400;--rw-h-d:46px;--rw-h-m:24px;--rw-sub-d:12px;--rw-sub-m:12px;--rw-eyebrow-d:11px;--rw-eyebrow-m:10px;--rw-label-d:10px;--rw-label-m:9px;--rw-chip-d:17px;--rw-chip-m:18px;--rw-ph-d:18px;--rw-ph-m:16px;--rw-pt-size-d:13px;--rw-pt-size-m:12px;--rw-price-d:12px;--rw-price-m:12px;--rw-opt-d:11px;--rw-opt-m:11px;--rw-total-d:16px;--rw-total-m:16px;--rw-thumb-d:76px;--rw-thumb-m:62px;--rw-tag-top:18px;--rw-tag-left:0px;--rw-thumb-radius:0px;--rw-morph:900ms;--rw-bar-r:20px;--rw-panel-w:380px;--rw-panel-pad-d:28px;--rw-radius:0px;--rw-max:none;--rw-speed:5s;--rw-ax:40%;--rw-btn-radius:0px;--rw-pill-radius:30px;--rw-add-radius:20px;"
+      style="--rw-c-stage:#ffffff;--rw-c-panel:#FAF8F5;--rw-c-text:#181615;--rw-c-muted:#6F6962;--rw-c-accent:#181615;--rw-c-on-accent:#FAF8F5;--rw-c-line:#E5DFD7;--rw-card:#F3EFEA;--rw-hf:'Cormorant Garamond', Georgia, serif;--rw-hw:500;--rw-h-d:50px;--rw-h-m:28px;--rw-sub-d:13px;--rw-sub-m:12px;--rw-eyebrow-d:11px;--rw-eyebrow-m:10px;--rw-label-d:10px;--rw-label-m:9px;--rw-chip-d:20px;--rw-chip-m:18px;--rw-ph-d:22px;--rw-ph-m:18px;--rw-pt-size-d:13px;--rw-pt-size-m:12px;--rw-price-d:12px;--rw-price-m:12px;--rw-opt-d:11px;--rw-opt-m:11px;--rw-total-d:16px;--rw-total-m:16px;--rw-thumb-d:76px;--rw-thumb-m:62px;--rw-tag-top:18px;--rw-tag-left:0px;--rw-thumb-radius:0px;--rw-morph:900ms;--rw-bar-r:20px;--rw-panel-w:390px;--rw-panel-pad-d:28px;--rw-radius:0px;--rw-max:none;--rw-speed:5s;--rw-ax:40%;--rw-btn-radius:0px;--rw-pill-radius:30px;--rw-add-radius:20px;"
     >
       <div class="rw__sticky">
         <div class="rw__grid">
@@ -60,192 +86,32 @@
             <div class="rw__head">
               <div class="rw__intro">
                 <h1 class="rw__title">Try the Look.</h1>
-                <p class="rw__sub">Six looks, styled from the shoes up. Tap a pin to inspect any layer.</p>
+                <p class="rw__sub">Twelve runway looks across Women &amp; Men, styled from the shoes up. Tap a pin to inspect any layer.</p>
               </div>
-              <div class="rw__grade-wrap">
-                <span class="rw__grade-label">Lighting</span>
-                <div class="rw__grade-bar" role="radiogroup" aria-label="Model lighting filter">
-                  <button type="button" class="rw__grade-btn is-active" role="radio" aria-checked="true" data-rw-grade="studio">Studio</button>
-                  <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="warm">Warm</button>
-                  <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="cool">Cool</button>
-                  <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="noir">Noir</button>
+              <div class="rw__head-controls">
+                <div class="rw__gender-wrap">
+                  <span class="rw__grade-label">Runway Edit</span>
+                  <div class="rw__gender-bar" role="radiogroup" aria-label="Runway collection gender">
+                    <button type="button" class="rw__grade-btn is-active" role="radio" aria-checked="true" data-rw-gender="women">Women</button>
+                    <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-gender="men">Men</button>
+                  </div>
+                </div>
+                <div class="rw__grade-wrap">
+                  <span class="rw__grade-label">Lighting</span>
+                  <div class="rw__grade-bar" role="radiogroup" aria-label="Model lighting filter">
+                    <button type="button" class="rw__grade-btn is-active" role="radio" aria-checked="true" data-rw-grade="studio">Studio</button>
+                    <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="warm">Warm</button>
+                    <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="cool">Cool</button>
+                    <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="noir">Noir</button>
+                  </div>
                 </div>
               </div>
               <span class="rw__sr" aria-live="polite" aria-atomic="true" data-rw-live></span>
             </div>
 
             <div class="rw__stage" data-rw-stage tabindex="0" role="region" aria-roledescription="carousel" aria-label="Try the Look. — use arrow keys or swipe to change look">
-              <div class="rw__actors" data-rw-actors>
-                <div class="rw__model" data-rw-model data-index="0" aria-hidden="true">
-                  <span class="rw__shadow"></span>
-                  <div class="rw__figure" style="--rw-ar:0.5625">
-                    <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-1.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="The City Edit">
-                      <button type="button" class="rw__hit" data-rw-go="0" aria-label="Look 1: The City Edit" tabindex="-1"></button>
-                    </div>
-                  </div>
-                </div>
-                <div class="rw__model" data-rw-model data-index="1" aria-hidden="true">
-                  <span class="rw__shadow"></span>
-                  <div class="rw__figure" style="--rw-ar:0.5625">
-                    <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-5-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-5-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-5.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="Gallery Opening">
-                      <button type="button" class="rw__hit" data-rw-go="1" aria-label="Look 2: Gallery Opening" tabindex="-1"></button>
-                    </div>
-                  </div>
-                </div>
-                <div class="rw__model" data-rw-model data-index="2" aria-hidden="true">
-                  <span class="rw__shadow"></span>
-                  <div class="rw__figure" style="--rw-ar:0.5625">
-                    <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-4-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-4-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-4.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="Gallery Atelier">
-                      <button type="button" class="rw__hit" data-rw-go="2" aria-label="Look 3: Gallery Atelier" tabindex="-1"></button>
-                    </div>
-                  </div>
-                </div>
-                <div class="rw__model" data-rw-model data-index="3" aria-hidden="true">
-                  <span class="rw__shadow"></span>
-                  <div class="rw__figure" style="--rw-ar:0.5625">
-                    <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-6-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-6-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-6.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="Studio Day">
-                      <button type="button" class="rw__hit" data-rw-go="3" aria-label="Look 4: Studio Day" tabindex="-1"></button>
-                    </div>
-                  </div>
-                </div>
-                <div class="rw__model" data-rw-model data-index="4" aria-hidden="true">
-                  <span class="rw__shadow"></span>
-                  <div class="rw__figure" style="--rw-ar:0.5625">
-                    <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-3-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-3-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-3.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="Studio Study">
-                      <button type="button" class="rw__hit" data-rw-go="4" aria-label="Look 5: Studio Study" tabindex="-1"></button>
-                    </div>
-                  </div>
-                </div>
-                <div class="rw__model" data-rw-model data-index="5" aria-hidden="true">
-                  <span class="rw__shadow"></span>
-                  <div class="rw__figure" style="--rw-ar:0.5625">
-                    <div class="rw__art">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/model-2-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-2-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-2.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="Monochrome Edit">
-                      <button type="button" class="rw__hit" data-rw-go="5" aria-label="Look 6: Monochrome Edit" tabindex="-1"></button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="rw__heroes" data-rw-heroes>
-                <!-- Hero 0: The City Edit -->
-                <div class="rw__hero is-on" data-rw-hero data-index="0" data-name="The City Edit" data-label="Look 1: The City Edit" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp">
-                  <div class="rw__morph">
-                    <span class="rw__shadow"></span>
-                    <div class="rw__figure" style="--rw-ar:0.5625">
-                      <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-1.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="The City Edit">
-                        <button type="button" class="rw__zoom" data-rw-zoom aria-label="View look: The City Edit" tabindex="0"></button>
-                        <div class="rw__pins">
-                          <button type="button" class="rw__pin" data-rw-pin="1" data-tip="Air Jordan 12 Retro" style="left:43%;top:93%;--pi:1" aria-label="1: Air Jordan 12 Retro" tabindex="-1"><span class="rw__pin-dot">1</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="2" data-tip="Relaxed Wash Denim" style="left:47%;top:67%;--pi:2" aria-label="2: Relaxed Wash Denim" tabindex="-1"><span class="rw__pin-dot">2</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="3" data-tip="Tshirt" style="left:47%;top:45%;--pi:3" aria-label="3: Tshirt" tabindex="-1"><span class="rw__pin-dot">3</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="4" data-tip="Sweatshirt" style="left:44%;top:27%;--pi:4" aria-label="4: Sweatshirt" tabindex="-1"><span class="rw__pin-dot">4</span></button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Hero 1: Gallery Opening -->
-                <div class="rw__hero" data-rw-hero data-index="1" data-name="Gallery Opening" data-label="Look 2: Gallery Opening" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-5-640.webp" aria-hidden="true">
-                  <div class="rw__morph">
-                    <span class="rw__shadow"></span>
-                    <div class="rw__figure" style="--rw-ar:0.5625">
-                      <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-5-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-5-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-5.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="Gallery Opening">
-                        <button type="button" class="rw__zoom" data-rw-zoom aria-label="View look: Gallery Opening" tabindex="-1"></button>
-                        <div class="rw__pins">
-                          <button type="button" class="rw__pin" data-rw-pin="1" data-tip="Tatum 5 Orbit" style="left:64%;top:94%;--pi:1" aria-label="1: Tatum 5 Orbit" tabindex="-1"><span class="rw__pin-dot">1</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="2" data-tip="Charcoal Wide Trousers" style="left:46%;top:67%;--pi:2" aria-label="2: Charcoal Wide Trousers" tabindex="-1"><span class="rw__pin-dot">2</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="3" data-tip="Tshirt" style="left:49%;top:29%;--pi:3" aria-label="3: Tshirt" tabindex="-1"><span class="rw__pin-dot">3</span></button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Hero 2: Gallery Atelier -->
-                <div class="rw__hero" data-rw-hero data-index="2" data-name="Gallery Atelier" data-label="Look 3: Gallery Atelier" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-4-640.webp" aria-hidden="true">
-                  <div class="rw__morph">
-                    <span class="rw__shadow"></span>
-                    <div class="rw__figure" style="--rw-ar:0.5625">
-                      <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-4-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-4-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-4.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="Gallery Atelier">
-                        <button type="button" class="rw__zoom" data-rw-zoom aria-label="View look: Gallery Atelier" tabindex="-1"></button>
-                        <div class="rw__pins">
-                          <button type="button" class="rw__pin" data-rw-pin="1" data-tip="Tatum 5 Orbit" style="left:42%;top:93%;--pi:1" aria-label="1: Tatum 5 Orbit" tabindex="-1"><span class="rw__pin-dot">1</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="2" data-tip="Wide Espresso Trousers" style="left:46%;top:67%;--pi:2" aria-label="2: Wide Espresso Trousers" tabindex="-1"><span class="rw__pin-dot">2</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="3" data-tip="Tshirt" style="left:36%;top:47%;--pi:3" aria-label="3: Tshirt" tabindex="-1"><span class="rw__pin-dot">3</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="4" data-tip="Sweatshirt Plus" style="left:46%;top:30%;--pi:4" aria-label="4: Sweatshirt Plus" tabindex="-1"><span class="rw__pin-dot">4</span></button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Hero 3: Studio Day -->
-                <div class="rw__hero" data-rw-hero data-index="3" data-name="Studio Day" data-label="Look 4: Studio Day" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-6-640.webp" aria-hidden="true">
-                  <div class="rw__morph">
-                    <span class="rw__shadow"></span>
-                    <div class="rw__figure" style="--rw-ar:0.5625">
-                      <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-6-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-6-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-6.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="Studio Day">
-                        <button type="button" class="rw__zoom" data-rw-zoom aria-label="View look: Studio Day" tabindex="-1"></button>
-                        <div class="rw__pins">
-                          <button type="button" class="rw__pin" data-rw-pin="1" data-tip="Air Jordan 12 Retro" style="left:40%;top:92%;--pi:1" aria-label="1: Air Jordan 12 Retro" tabindex="-1"><span class="rw__pin-dot">1</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="2" data-tip="Relaxed Wash Denim" style="left:53%;top:67%;--pi:2" aria-label="2: Relaxed Wash Denim" tabindex="-1"><span class="rw__pin-dot">2</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="3" data-tip="Tshirt" style="left:51%;top:28%;--pi:3" aria-label="3: Tshirt" tabindex="-1"><span class="rw__pin-dot">3</span></button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Hero 4: Studio Study -->
-                <div class="rw__hero" data-rw-hero data-index="4" data-name="Studio Study" data-label="Look 5: Studio Study" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-3-640.webp" aria-hidden="true">
-                  <div class="rw__morph">
-                    <span class="rw__shadow"></span>
-                    <div class="rw__figure" style="--rw-ar:0.5625">
-                      <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-3-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-3-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-3.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="Studio Study">
-                        <button type="button" class="rw__zoom" data-rw-zoom aria-label="View look: Studio Study" tabindex="-1"></button>
-                        <div class="rw__pins">
-                          <button type="button" class="rw__pin" data-rw-pin="1" data-tip="Tatum 5 Orbit" style="left:44%;top:94%;--pi:1" aria-label="1: Tatum 5 Orbit" tabindex="-1"><span class="rw__pin-dot">1</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="2" data-tip="Charcoal Wide Trousers" style="left:47%;top:68%;--pi:2" aria-label="2: Charcoal Wide Trousers" tabindex="-1"><span class="rw__pin-dot">2</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="3" data-tip="Tshirt" style="left:51%;top:47%;--pi:3" aria-label="3: Tshirt" tabindex="-1"><span class="rw__pin-dot">3</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="4" data-tip="Sweatshirt" style="left:50%;top:28%;--pi:4" aria-label="4: Sweatshirt" tabindex="-1"><span class="rw__pin-dot">4</span></button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Hero 5: Monochrome Edit -->
-                <div class="rw__hero" data-rw-hero data-index="5" data-name="Monochrome Edit" data-label="Look 6: Monochrome Edit" data-probe="https://reel-ref-try-the-look.vercel.app/assets/model-2-640.webp" aria-hidden="true">
-                  <div class="rw__morph">
-                    <span class="rw__shadow"></span>
-                    <div class="rw__figure" style="--rw-ar:0.5625">
-                      <div class="rw__art">
-                        <img src="https://reel-ref-try-the-look.vercel.app/assets/model-2-640.webp" srcset="https://reel-ref-try-the-look.vercel.app/assets/model-2-640.webp 640w, https://reel-ref-try-the-look.vercel.app/assets/original-look-2.webp 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" loading="eager" decoding="async" width="1100" height="1956" draggable="false" referrerpolicy="no-referrer" data-model-image alt="Monochrome Edit">
-                        <button type="button" class="rw__zoom" data-rw-zoom aria-label="View look: Monochrome Edit" tabindex="-1"></button>
-                        <div class="rw__pins">
-                          <button type="button" class="rw__pin" data-rw-pin="1" data-tip="Luka 5" style="left:39%;top:93%;--pi:1" aria-label="1: Luka 5" tabindex="-1"><span class="rw__pin-dot">1</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="2" data-tip="Relaxed Wash Denim" style="left:50%;top:68%;--pi:2" aria-label="2: Relaxed Wash Denim" tabindex="-1"><span class="rw__pin-dot">2</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="3" data-tip="Tshirt" style="left:52%;top:49%;--pi:3" aria-label="3: Tshirt" tabindex="-1"><span class="rw__pin-dot">3</span></button>
-                          <button type="button" class="rw__pin" data-rw-pin="4" data-tip="Hoodie" style="left:49%;top:29%;--pi:4" aria-label="4: Hoodie" tabindex="-1"><span class="rw__pin-dot">4</span></button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
+              <div class="rw__actors" data-rw-actors></div>
+              <div class="rw__heroes" data-rw-heroes></div>
               <span class="rw__sweep"></span>
 
               <span class="rw__cursor" data-rw-cursor>
@@ -265,32 +131,7 @@
                 </svg>
               </button>
 
-              <div class="rw__ticks">
-                <button type="button" class="rw__tick" data-rw-tick="0" aria-current="true" aria-label="Look 1: The City Edit">
-                  <span class="rw__tick-bar"></span>
-                  <span class="rw__tick-label">01<span class="rw__tick-name">&nbsp;&nbsp;The City Edit</span></span>
-                </button>
-                <button type="button" class="rw__tick" data-rw-tick="1" aria-current="false" aria-label="Look 2: Gallery Opening">
-                  <span class="rw__tick-bar"></span>
-                  <span class="rw__tick-label">02<span class="rw__tick-name">&nbsp;&nbsp;Gallery Opening</span></span>
-                </button>
-                <button type="button" class="rw__tick" data-rw-tick="2" aria-current="false" aria-label="Look 3: Gallery Atelier">
-                  <span class="rw__tick-bar"></span>
-                  <span class="rw__tick-label">03<span class="rw__tick-name">&nbsp;&nbsp;Gallery Atelier</span></span>
-                </button>
-                <button type="button" class="rw__tick" data-rw-tick="3" aria-current="false" aria-label="Look 4: Studio Day">
-                  <span class="rw__tick-bar"></span>
-                  <span class="rw__tick-label">04<span class="rw__tick-name">&nbsp;&nbsp;Studio Day</span></span>
-                </button>
-                <button type="button" class="rw__tick" data-rw-tick="4" aria-current="false" aria-label="Look 5: Studio Study">
-                  <span class="rw__tick-bar"></span>
-                  <span class="rw__tick-label">05<span class="rw__tick-name">&nbsp;&nbsp;Studio Study</span></span>
-                </button>
-                <button type="button" class="rw__tick" data-rw-tick="5" aria-current="false" aria-label="Look 6: Monochrome Edit">
-                  <span class="rw__tick-bar"></span>
-                  <span class="rw__tick-label">06<span class="rw__tick-name">&nbsp;&nbsp;Monochrome Edit</span></span>
-                </button>
-              </div>
+              <div class="rw__ticks" data-rw-ticks></div>
 
               <button type="button" class="rw__icon rw__auto" data-rw-auto aria-pressed="false" aria-label="Autoplay">
                 <svg class="rw__play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -337,1062 +178,74 @@
                 <h2 class="rw__panel-title">In this look</h2>
                 <span class="rw__label" data-rw-pieces>4 pieces</span>
               </div>
-
-              <!-- Look 1: The City Edit (4 pieces: 1 Footwear, 2 Denim, 3 Tee, 4 Sweatshirt) -->
-              <div class="rw__look-panel is-in" data-rw-panel="0">
-                <div class="rw__mhead">
-                  <span class="rw__mhead-title">The City Edit</span>
-                  <span class="rw__label">4 pieces</span>
-                </div>
-                <ul class="rw__items" role="list">
-                  <li class="rw__item" data-rw-card="1" style="--i:1" data-title="Air Jordan 12 Retro">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/tatum-5-orbit-copy" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit-copy.webp" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">1</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nikey | Footwear</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/tatum-5-orbit-copy" target="_blank" rel="noopener noreferrer">Air Jordan 12 Retro</a>
-                      <span class="rw__price"><span>$149.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-0-1" aria-label="Add to bag: Air Jordan 12 Retro" data-added-label="Added to bag: Air Jordan 12 Retro">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-0-1" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57015167025457,"a":true,"o":["40"]},{"id":57015167058225,"a":true,"o":["41"]},{"id":57015167090993,"a":true,"o":["42"]},{"id":57015167123761,"a":true,"o":["43"]},{"id":57015167156529,"a":true,"o":["44"]},{"id":57015167189297,"a":true,"o":["45"]},{"id":57015167222065,"a":true,"o":["46"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit-copy.webp" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Air Jordan 12 Retro</span><span class="rw__picker-price">$149.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Shoe size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Shoe size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="footwear">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-1" value="40" data-rw-option="0" checked><span class="rw__pill-label">40</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-1" value="41" data-rw-option="0"><span class="rw__pill-label">41</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-1" value="42" data-rw-option="0"><span class="rw__pill-label">42</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-1" value="43" data-rw-option="0"><span class="rw__pill-label">43</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-1" value="44" data-rw-option="0"><span class="rw__pill-label">44</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-1" value="45" data-rw-option="0"><span class="rw__pill-label">45</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-1" value="46" data-rw-option="0"><span class="rw__pill-label">46</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Air Jordan 12 Retro</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="2" style="--i:2" data-title="Relaxed Wash Denim">
-                    <a class="rw__media" href="#collection" tabindex="-1" aria-hidden="true">
-                      <img src="./assets/product-blue-wide-denim.jpg" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">2</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike Archive · Trousers</span>
-                      <a class="rw__name" href="#collection">Relaxed Wash Denim</a>
-                      <span class="rw__price"><span>$165.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-0-2" aria-label="Add to bag: Relaxed Wash Denim" data-added-label="Added to bag: Relaxed Wash Denim">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-0-2" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57100100100001,"a":true,"o":["28"]},{"id":57100100100002,"a":true,"o":["30"]},{"id":57100100100003,"a":true,"o":["32"]},{"id":57100100100004,"a":true,"o":["34"]},{"id":57100100100005,"a":true,"o":["36"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="./assets/product-blue-wide-denim.jpg" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Relaxed Wash Denim</span><span class="rw__picker-price">$165.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Waist</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Waist</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="bottoms">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-2" value="28" data-rw-option="0" checked><span class="rw__pill-label">28</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-2" value="30" data-rw-option="0"><span class="rw__pill-label">30</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-2" value="32" data-rw-option="0"><span class="rw__pill-label">32</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-2" value="34" data-rw-option="0"><span class="rw__pill-label">34</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-2" value="36" data-rw-option="0"><span class="rw__pill-label">36</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Relaxed Wash Denim</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="3" style="--i:3" data-title="Tshirt">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="400" height="563" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">3</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike · Base Tee</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer">Tshirt</a>
-                      <span class="rw__price"><span>$199.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-0-3" aria-label="Add to bag: Tshirt" data-added-label="Added to bag: Tshirt">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-0-3" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":56835911582001,"a":true,"o":["S"]},{"id":56835911647537,"a":true,"o":["M"]},{"id":56835911614769,"a":true,"o":["L"]},{"id":56835911680305,"a":true,"o":["XL"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="160" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Tshirt</span><span class="rw__picker-price">$199.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="apparel">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-3" value="S" data-rw-option="0" checked><span class="rw__pill-label">S</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-3" value="M" data-rw-option="0"><span class="rw__pill-label">M</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-3" value="L" data-rw-option="0"><span class="rw__pill-label">L</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-3" value="XL" data-rw-option="0"><span class="rw__pill-label">XL</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Tshirt</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="4" style="--i:4" data-title="Sweatshirt">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/sweatshirt" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-sweatshirt.webp" width="400" height="581" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">4</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike · Knitwear</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/sweatshirt" target="_blank" rel="noopener noreferrer">Sweatshirt</a>
-                      <span class="rw__price"><span>$199.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-0-4" aria-label="Add to bag: Sweatshirt" data-added-label="Added to bag: Sweatshirt">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-0-4" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":56835806396721,"a":true,"o":["S"]},{"id":56835806462257,"a":true,"o":["M"]},{"id":56835806429489,"a":true,"o":["L"]},{"id":56835806495025,"a":true,"o":["XL"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-sweatshirt.webp" width="160" height="232" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Sweatshirt</span><span class="rw__picker-price">$199.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="apparel">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-4" value="S" data-rw-option="0" checked><span class="rw__pill-label">S</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-4" value="M" data-rw-option="0"><span class="rw__pill-label">M</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-4" value="L" data-rw-option="0"><span class="rw__pill-label">L</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-0-4" value="XL" data-rw-option="0"><span class="rw__pill-label">XL</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Sweatshirt</span></button>
-                    </div>
-                  </li>
-                </ul>
-                <div class="rw__bundle has-rule">
-                  <p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p>
-                  <div class="rw__bundle-row">
-                    <div class="rw__bundle-copy"><span class="rw__bundle-title">Complete the look</span><span class="rw__bundle-note">Bundle all 4 and save 10%</span></div>
-                    <div class="rw__bundle-price"><s>$712.00</s><strong>$640.80</strong></div>
-                  </div>
-                  <button type="button" class="rw__cta" data-rw-all>
-                    <span class="rw__cta-add">Add full look to bag</span>
-                    <span class="rw__cta-m">Add full look — $640.80</span>
-                    <span class="rw__cta-done">Full look in your bag</span>
-                    <svg class="rw__cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
-                    <svg class="rw__cta-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                  </button>
-                </div>
-                <template data-rw-pieces-text>4 pieces</template>
-              </div>
-
-              <!-- Look 2: Gallery Opening (3 pieces: 1 Footwear, 2 Charcoal Trousers, 3 Tee) -->
-              <div class="rw__look-panel" data-rw-panel="1" hidden>
-                <div class="rw__mhead">
-                  <span class="rw__mhead-title">Gallery Opening</span>
-                  <span class="rw__label">3 pieces</span>
-                </div>
-                <ul class="rw__items" role="list">
-                  <li class="rw__item" data-rw-card="1" style="--i:1" data-title="Tatum 5 Orbit">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/tatum-5-orbit" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit.webp" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">1</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nikey | Footwear</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/tatum-5-orbit" target="_blank" rel="noopener noreferrer">Tatum 5 Orbit</a>
-                      <span class="rw__price"><span>$149.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-1-1" aria-label="Add to bag: Tatum 5 Orbit" data-added-label="Added to bag: Tatum 5 Orbit">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-1-1" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57015166730545,"a":true,"o":["40"]},{"id":57015166763313,"a":true,"o":["41"]},{"id":57015166796081,"a":true,"o":["42"]},{"id":57015166828849,"a":true,"o":["43"]},{"id":57015166861617,"a":true,"o":["44"]},{"id":57015166894385,"a":true,"o":["45"]},{"id":57015166927153,"a":true,"o":["46"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit.webp" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Tatum 5 Orbit</span><span class="rw__picker-price">$149.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Shoe size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Shoe size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="footwear">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-1" value="40" data-rw-option="0" checked><span class="rw__pill-label">40</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-1" value="41" data-rw-option="0"><span class="rw__pill-label">41</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-1" value="42" data-rw-option="0"><span class="rw__pill-label">42</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-1" value="43" data-rw-option="0"><span class="rw__pill-label">43</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-1" value="44" data-rw-option="0"><span class="rw__pill-label">44</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-1" value="45" data-rw-option="0"><span class="rw__pill-label">45</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-1" value="46" data-rw-option="0"><span class="rw__pill-label">46</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Tatum 5 Orbit</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="2" style="--i:2" data-title="Charcoal Wide Trousers">
-                    <a class="rw__media" href="#collection" tabindex="-1" aria-hidden="true">
-                      <img src="./assets/product-charcoal-denim.jpg" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">2</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike Archive · Trousers</span>
-                      <a class="rw__name" href="#collection">Charcoal Wide Trousers</a>
-                      <span class="rw__price"><span>$165.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-1-2" aria-label="Add to bag: Charcoal Wide Trousers" data-added-label="Added to bag: Charcoal Wide Trousers">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-1-2" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57100100300001,"a":true,"o":["28"]},{"id":57100100300002,"a":true,"o":["30"]},{"id":57100100300003,"a":true,"o":["32"]},{"id":57100100300004,"a":true,"o":["34"]},{"id":57100100300005,"a":true,"o":["36"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="./assets/product-charcoal-denim.jpg" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Charcoal Wide Trousers</span><span class="rw__picker-price">$165.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Waist</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Waist</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="bottoms">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-2" value="28" data-rw-option="0" checked><span class="rw__pill-label">28</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-2" value="30" data-rw-option="0"><span class="rw__pill-label">30</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-2" value="32" data-rw-option="0"><span class="rw__pill-label">32</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-2" value="34" data-rw-option="0"><span class="rw__pill-label">34</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-2" value="36" data-rw-option="0"><span class="rw__pill-label">36</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Charcoal Wide Trousers</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="3" style="--i:3" data-title="Tshirt">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="400" height="563" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">3</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike · Base Tee</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer">Tshirt</a>
-                      <span class="rw__price"><span>$199.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-1-3" aria-label="Add to bag: Tshirt" data-added-label="Added to bag: Tshirt">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-1-3" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":56835911582001,"a":true,"o":["S"]},{"id":56835911647537,"a":true,"o":["M"]},{"id":56835911614769,"a":true,"o":["L"]},{"id":56835911680305,"a":true,"o":["XL"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="160" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Tshirt</span><span class="rw__picker-price">$199.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="apparel">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-3" value="S" data-rw-option="0" checked><span class="rw__pill-label">S</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-3" value="M" data-rw-option="0"><span class="rw__pill-label">M</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-3" value="L" data-rw-option="0"><span class="rw__pill-label">L</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-1-3" value="XL" data-rw-option="0"><span class="rw__pill-label">XL</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Tshirt</span></button>
-                    </div>
-                  </li>
-                </ul>
-                <div class="rw__bundle has-rule">
-                  <p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p>
-                  <div class="rw__bundle-row">
-                    <div class="rw__bundle-copy"><span class="rw__bundle-title">Complete the look</span><span class="rw__bundle-note">Bundle all 3 and save 10%</span></div>
-                    <div class="rw__bundle-price"><s>$513.00</s><strong>$461.70</strong></div>
-                  </div>
-                  <button type="button" class="rw__cta" data-rw-all>
-                    <span class="rw__cta-add">Add full look to bag</span>
-                    <span class="rw__cta-m">Add full look — $461.70</span>
-                    <span class="rw__cta-done">Full look in your bag</span>
-                    <svg class="rw__cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
-                    <svg class="rw__cta-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                  </button>
-                </div>
-                <template data-rw-pieces-text>3 pieces</template>
-              </div>
-
-              <!-- Look 3: Gallery Atelier (4 pieces: 1 Footwear, 2 Espresso Trousers, 3 Tee, 4 Sweatshirt Plus) -->
-              <div class="rw__look-panel" data-rw-panel="2" hidden>
-                <div class="rw__mhead">
-                  <span class="rw__mhead-title">Gallery Atelier</span>
-                  <span class="rw__label">4 pieces</span>
-                </div>
-                <ul class="rw__items" role="list">
-                  <li class="rw__item" data-rw-card="1" style="--i:1" data-title="Tatum 5 Orbit">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/tatum-5-orbit" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit.webp" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">1</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nikey | Footwear</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/tatum-5-orbit" target="_blank" rel="noopener noreferrer">Tatum 5 Orbit</a>
-                      <span class="rw__price"><span>$149.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-2-1" aria-label="Add to bag: Tatum 5 Orbit" data-added-label="Added to bag: Tatum 5 Orbit">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-2-1" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57015166730545,"a":true,"o":["40"]},{"id":57015166763313,"a":true,"o":["41"]},{"id":57015166796081,"a":true,"o":["42"]},{"id":57015166828849,"a":true,"o":["43"]},{"id":57015166861617,"a":true,"o":["44"]},{"id":57015166894385,"a":true,"o":["45"]},{"id":57015166927153,"a":true,"o":["46"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit.webp" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Tatum 5 Orbit</span><span class="rw__picker-price">$149.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Shoe size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Shoe size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="footwear">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-1" value="40" data-rw-option="0" checked><span class="rw__pill-label">40</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-1" value="41" data-rw-option="0"><span class="rw__pill-label">41</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-1" value="42" data-rw-option="0"><span class="rw__pill-label">42</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-1" value="43" data-rw-option="0"><span class="rw__pill-label">43</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-1" value="44" data-rw-option="0"><span class="rw__pill-label">44</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-1" value="45" data-rw-option="0"><span class="rw__pill-label">45</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-1" value="46" data-rw-option="0"><span class="rw__pill-label">46</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Tatum 5 Orbit</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="2" style="--i:2" data-title="Wide Espresso Trousers">
-                    <a class="rw__media" href="#collection" tabindex="-1" aria-hidden="true">
-                      <img src="./assets/product-espresso-trousers.jpg" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">2</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike Archive · Trousers</span>
-                      <a class="rw__name" href="#collection">Wide Espresso Trousers</a>
-                      <span class="rw__price"><span>$165.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-2-2" aria-label="Add to bag: Wide Espresso Trousers" data-added-label="Added to bag: Wide Espresso Trousers">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-2-2" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57100100200001,"a":true,"o":["28"]},{"id":57100100200002,"a":true,"o":["30"]},{"id":57100100200003,"a":true,"o":["32"]},{"id":57100100200004,"a":true,"o":["34"]},{"id":57100100200005,"a":true,"o":["36"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="./assets/product-espresso-trousers.jpg" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Wide Espresso Trousers</span><span class="rw__picker-price">$165.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Waist</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Waist</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="bottoms">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-2" value="28" data-rw-option="0" checked><span class="rw__pill-label">28</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-2" value="30" data-rw-option="0"><span class="rw__pill-label">30</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-2" value="32" data-rw-option="0"><span class="rw__pill-label">32</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-2" value="34" data-rw-option="0"><span class="rw__pill-label">34</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-2" value="36" data-rw-option="0"><span class="rw__pill-label">36</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Wide Espresso Trousers</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="3" style="--i:3" data-title="Tshirt">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="400" height="563" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">3</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike · Base Tee</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer">Tshirt</a>
-                      <span class="rw__price"><span>$199.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-2-3" aria-label="Add to bag: Tshirt" data-added-label="Added to bag: Tshirt">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-2-3" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":56835911582001,"a":true,"o":["S"]},{"id":56835911647537,"a":true,"o":["M"]},{"id":56835911614769,"a":true,"o":["L"]},{"id":56835911680305,"a":true,"o":["XL"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="160" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Tshirt</span><span class="rw__picker-price">$199.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="apparel">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-3" value="S" data-rw-option="0" checked><span class="rw__pill-label">S</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-3" value="M" data-rw-option="0"><span class="rw__pill-label">M</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-3" value="L" data-rw-option="0"><span class="rw__pill-label">L</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-3" value="XL" data-rw-option="0"><span class="rw__pill-label">XL</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Tshirt</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="4" style="--i:4" data-title="Sweatshirt Plus">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/sweatshirt-plus" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-sweatshirt-plus.webp" width="400" height="581" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">4</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike · Knitwear</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/sweatshirt-plus" target="_blank" rel="noopener noreferrer">Sweatshirt Plus</a>
-                      <span class="rw__price"><span>$199.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-2-4" aria-label="Add to bag: Sweatshirt Plus" data-added-label="Added to bag: Sweatshirt Plus">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-2-4" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":56836143743281,"a":true,"o":["S"]},{"id":56836143808817,"a":true,"o":["M"]},{"id":56836143776049,"a":true,"o":["L"]},{"id":56836143841585,"a":true,"o":["XL"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-sweatshirt-plus.webp" width="160" height="232" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Sweatshirt Plus</span><span class="rw__picker-price">$199.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="apparel">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-4" value="S" data-rw-option="0" checked><span class="rw__pill-label">S</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-4" value="M" data-rw-option="0"><span class="rw__pill-label">M</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-4" value="L" data-rw-option="0"><span class="rw__pill-label">L</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-2-4" value="XL" data-rw-option="0"><span class="rw__pill-label">XL</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Sweatshirt Plus</span></button>
-                    </div>
-                  </li>
-                </ul>
-                <div class="rw__bundle has-rule">
-                  <p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p>
-                  <div class="rw__bundle-row">
-                    <div class="rw__bundle-copy"><span class="rw__bundle-title">Complete the look</span><span class="rw__bundle-note">Bundle all 4 and save 10%</span></div>
-                    <div class="rw__bundle-price"><s>$712.00</s><strong>$640.80</strong></div>
-                  </div>
-                  <button type="button" class="rw__cta" data-rw-all>
-                    <span class="rw__cta-add">Add full look to bag</span>
-                    <span class="rw__cta-m">Add full look — $640.80</span>
-                    <span class="rw__cta-done">Full look in your bag</span>
-                    <svg class="rw__cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
-                    <svg class="rw__cta-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                  </button>
-                </div>
-                <template data-rw-pieces-text>4 pieces</template>
-              </div>
-
-              <!-- Look 4: Studio Day (3 pieces: 1 Footwear, 2 Relaxed Wash Denim, 3 Tee) -->
-              <div class="rw__look-panel" data-rw-panel="3" hidden>
-                <div class="rw__mhead">
-                  <span class="rw__mhead-title">Studio Day</span>
-                  <span class="rw__label">3 pieces</span>
-                </div>
-                <ul class="rw__items" role="list">
-                  <li class="rw__item" data-rw-card="1" style="--i:1" data-title="Air Jordan 12 Retro">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/tatum-5-orbit-copy" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit-copy.webp" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">1</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nikey | Footwear</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/tatum-5-orbit-copy" target="_blank" rel="noopener noreferrer">Air Jordan 12 Retro</a>
-                      <span class="rw__price"><span>$149.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-3-1" aria-label="Add to bag: Air Jordan 12 Retro" data-added-label="Added to bag: Air Jordan 12 Retro">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-3-1" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57015167025457,"a":true,"o":["40"]},{"id":57015167058225,"a":true,"o":["41"]},{"id":57015167090993,"a":true,"o":["42"]},{"id":57015167123761,"a":true,"o":["43"]},{"id":57015167156529,"a":true,"o":["44"]},{"id":57015167189297,"a":true,"o":["45"]},{"id":57015167222065,"a":true,"o":["46"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit-copy.webp" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Air Jordan 12 Retro</span><span class="rw__picker-price">$149.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Shoe size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Shoe size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="footwear">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-1" value="40" data-rw-option="0" checked><span class="rw__pill-label">40</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-1" value="41" data-rw-option="0"><span class="rw__pill-label">41</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-1" value="42" data-rw-option="0"><span class="rw__pill-label">42</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-1" value="43" data-rw-option="0"><span class="rw__pill-label">43</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-1" value="44" data-rw-option="0"><span class="rw__pill-label">44</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-1" value="45" data-rw-option="0"><span class="rw__pill-label">45</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-1" value="46" data-rw-option="0"><span class="rw__pill-label">46</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Air Jordan 12 Retro</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="2" style="--i:2" data-title="Relaxed Wash Denim">
-                    <a class="rw__media" href="#collection" tabindex="-1" aria-hidden="true">
-                      <img src="./assets/product-blue-wide-denim.jpg" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">2</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike Archive · Trousers</span>
-                      <a class="rw__name" href="#collection">Relaxed Wash Denim</a>
-                      <span class="rw__price"><span>$165.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-3-2" aria-label="Add to bag: Relaxed Wash Denim" data-added-label="Added to bag: Relaxed Wash Denim">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-3-2" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57100100100001,"a":true,"o":["28"]},{"id":57100100100002,"a":true,"o":["30"]},{"id":57100100100003,"a":true,"o":["32"]},{"id":57100100100004,"a":true,"o":["34"]},{"id":57100100100005,"a":true,"o":["36"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="./assets/product-blue-wide-denim.jpg" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Relaxed Wash Denim</span><span class="rw__picker-price">$165.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Waist</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Waist</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="bottoms">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-2" value="28" data-rw-option="0" checked><span class="rw__pill-label">28</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-2" value="30" data-rw-option="0"><span class="rw__pill-label">30</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-2" value="32" data-rw-option="0"><span class="rw__pill-label">32</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-2" value="34" data-rw-option="0"><span class="rw__pill-label">34</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-2" value="36" data-rw-option="0"><span class="rw__pill-label">36</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Relaxed Wash Denim</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="3" style="--i:3" data-title="Tshirt">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="400" height="563" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">3</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike · Base Tee</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer">Tshirt</a>
-                      <span class="rw__price"><span>$199.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-3-3" aria-label="Add to bag: Tshirt" data-added-label="Added to bag: Tshirt">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-3-3" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":56835911582001,"a":true,"o":["S"]},{"id":56835911647537,"a":true,"o":["M"]},{"id":56835911614769,"a":true,"o":["L"]},{"id":56835911680305,"a":true,"o":["XL"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="160" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Tshirt</span><span class="rw__picker-price">$199.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="apparel">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-3" value="S" data-rw-option="0" checked><span class="rw__pill-label">S</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-3" value="M" data-rw-option="0"><span class="rw__pill-label">M</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-3" value="L" data-rw-option="0"><span class="rw__pill-label">L</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-3-3" value="XL" data-rw-option="0"><span class="rw__pill-label">XL</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Tshirt</span></button>
-                    </div>
-                  </li>
-                </ul>
-                <div class="rw__bundle has-rule">
-                  <p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p>
-                  <div class="rw__bundle-row">
-                    <div class="rw__bundle-copy"><span class="rw__bundle-title">Complete the look</span><span class="rw__bundle-note">Bundle all 3 and save 10%</span></div>
-                    <div class="rw__bundle-price"><s>$513.00</s><strong>$461.70</strong></div>
-                  </div>
-                  <button type="button" class="rw__cta" data-rw-all>
-                    <span class="rw__cta-add">Add full look to bag</span>
-                    <span class="rw__cta-m">Add full look — $461.70</span>
-                    <span class="rw__cta-done">Full look in your bag</span>
-                    <svg class="rw__cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
-                    <svg class="rw__cta-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                  </button>
-                </div>
-                <template data-rw-pieces-text>3 pieces</template>
-              </div>
-
-              <!-- Look 5: Studio Study (4 pieces: 1 Footwear, 2 Charcoal Trousers, 3 Tee, 4 Sweatshirt) -->
-              <div class="rw__look-panel" data-rw-panel="4" hidden>
-                <div class="rw__mhead">
-                  <span class="rw__mhead-title">Studio Study</span>
-                  <span class="rw__label">4 pieces</span>
-                </div>
-                <ul class="rw__items" role="list">
-                  <li class="rw__item" data-rw-card="1" style="--i:1" data-title="Tatum 5 Orbit">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/tatum-5-orbit" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit.webp" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">1</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nikey | Footwear</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/tatum-5-orbit" target="_blank" rel="noopener noreferrer">Tatum 5 Orbit</a>
-                      <span class="rw__price"><span>$149.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-4-1" aria-label="Add to bag: Tatum 5 Orbit" data-added-label="Added to bag: Tatum 5 Orbit">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-4-1" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57015166730545,"a":true,"o":["40"]},{"id":57015166763313,"a":true,"o":["41"]},{"id":57015166796081,"a":true,"o":["42"]},{"id":57015166828849,"a":true,"o":["43"]},{"id":57015166861617,"a":true,"o":["44"]},{"id":57015166894385,"a":true,"o":["45"]},{"id":57015166927153,"a":true,"o":["46"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-tatum-5-orbit.webp" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Tatum 5 Orbit</span><span class="rw__picker-price">$149.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Shoe size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Shoe size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="footwear">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-1" value="40" data-rw-option="0" checked><span class="rw__pill-label">40</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-1" value="41" data-rw-option="0"><span class="rw__pill-label">41</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-1" value="42" data-rw-option="0"><span class="rw__pill-label">42</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-1" value="43" data-rw-option="0"><span class="rw__pill-label">43</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-1" value="44" data-rw-option="0"><span class="rw__pill-label">44</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-1" value="45" data-rw-option="0"><span class="rw__pill-label">45</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-1" value="46" data-rw-option="0"><span class="rw__pill-label">46</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Tatum 5 Orbit</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="2" style="--i:2" data-title="Charcoal Wide Trousers">
-                    <a class="rw__media" href="#collection" tabindex="-1" aria-hidden="true">
-                      <img src="./assets/product-charcoal-denim.jpg" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">2</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike Archive · Trousers</span>
-                      <a class="rw__name" href="#collection">Charcoal Wide Trousers</a>
-                      <span class="rw__price"><span>$165.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-4-2" aria-label="Add to bag: Charcoal Wide Trousers" data-added-label="Added to bag: Charcoal Wide Trousers">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-4-2" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57100100300001,"a":true,"o":["28"]},{"id":57100100300002,"a":true,"o":["30"]},{"id":57100100300003,"a":true,"o":["32"]},{"id":57100100300004,"a":true,"o":["34"]},{"id":57100100300005,"a":true,"o":["36"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="./assets/product-charcoal-denim.jpg" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Charcoal Wide Trousers</span><span class="rw__picker-price">$165.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Waist</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Waist</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="bottoms">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-2" value="28" data-rw-option="0" checked><span class="rw__pill-label">28</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-2" value="30" data-rw-option="0"><span class="rw__pill-label">30</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-2" value="32" data-rw-option="0"><span class="rw__pill-label">32</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-2" value="34" data-rw-option="0"><span class="rw__pill-label">34</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-2" value="36" data-rw-option="0"><span class="rw__pill-label">36</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Charcoal Wide Trousers</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="3" style="--i:3" data-title="Tshirt">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="400" height="563" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">3</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike · Base Tee</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer">Tshirt</a>
-                      <span class="rw__price"><span>$199.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-4-3" aria-label="Add to bag: Tshirt" data-added-label="Added to bag: Tshirt">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-4-3" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":56835911582001,"a":true,"o":["S"]},{"id":56835911647537,"a":true,"o":["M"]},{"id":56835911614769,"a":true,"o":["L"]},{"id":56835911680305,"a":true,"o":["XL"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="160" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Tshirt</span><span class="rw__picker-price">$199.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="apparel">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-3" value="S" data-rw-option="0" checked><span class="rw__pill-label">S</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-3" value="M" data-rw-option="0"><span class="rw__pill-label">M</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-3" value="L" data-rw-option="0"><span class="rw__pill-label">L</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-3" value="XL" data-rw-option="0"><span class="rw__pill-label">XL</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Tshirt</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="4" style="--i:4" data-title="Sweatshirt">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/sweatshirt" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-sweatshirt.webp" width="400" height="581" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">4</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike · Knitwear</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/sweatshirt" target="_blank" rel="noopener noreferrer">Sweatshirt</a>
-                      <span class="rw__price"><span>$199.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-4-4" aria-label="Add to bag: Sweatshirt" data-added-label="Added to bag: Sweatshirt">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-4-4" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":56835806396721,"a":true,"o":["S"]},{"id":56835806462257,"a":true,"o":["M"]},{"id":56835806429489,"a":true,"o":["L"]},{"id":56835806495025,"a":true,"o":["XL"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-sweatshirt.webp" width="160" height="232" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Sweatshirt</span><span class="rw__picker-price">$199.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="apparel">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-4" value="S" data-rw-option="0" checked><span class="rw__pill-label">S</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-4" value="M" data-rw-option="0"><span class="rw__pill-label">M</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-4" value="L" data-rw-option="0"><span class="rw__pill-label">L</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-4-4" value="XL" data-rw-option="0"><span class="rw__pill-label">XL</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Sweatshirt</span></button>
-                    </div>
-                  </li>
-                </ul>
-                <div class="rw__bundle has-rule">
-                  <p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p>
-                  <div class="rw__bundle-row">
-                    <div class="rw__bundle-copy"><span class="rw__bundle-title">Complete the look</span><span class="rw__bundle-note">Bundle all 4 and save 10%</span></div>
-                    <div class="rw__bundle-price"><s>$712.00</s><strong>$640.80</strong></div>
-                  </div>
-                  <button type="button" class="rw__cta" data-rw-all>
-                    <span class="rw__cta-add">Add full look to bag</span>
-                    <span class="rw__cta-m">Add full look — $640.80</span>
-                    <span class="rw__cta-done">Full look in your bag</span>
-                    <svg class="rw__cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
-                    <svg class="rw__cta-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                  </button>
-                </div>
-                <template data-rw-pieces-text>4 pieces</template>
-              </div>
-
-              <!-- Look 6: Monochrome Edit (4 pieces: 1 Luka 5, 2 Relaxed Wash Denim, 3 Tee, 4 Hoodie) -->
-              <div class="rw__look-panel" data-rw-panel="5" hidden>
-                <div class="rw__mhead">
-                  <span class="rw__mhead-title">Monochrome Edit</span>
-                  <span class="rw__label">4 pieces</span>
-                </div>
-                <ul class="rw__items" role="list">
-                  <li class="rw__item" data-rw-card="1" style="--i:1" data-title="Luka 5">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/air-jordan-12-retro-copy" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-air-jordan-12-retro-copy.webp" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">1</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nikey | Footwear</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/air-jordan-12-retro-copy" target="_blank" rel="noopener noreferrer">Luka 5</a>
-                      <span class="rw__price"><span>$149.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-5-1" aria-label="Add to bag: Luka 5" data-added-label="Added to bag: Luka 5">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-5-1" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57015176364337,"a":true,"o":["40"]},{"id":57015176397105,"a":true,"o":["41"]},{"id":57015176429873,"a":true,"o":["42"]},{"id":57015176462641,"a":true,"o":["43"]},{"id":57015176495409,"a":true,"o":["44"]},{"id":57015176528177,"a":true,"o":["45"]},{"id":57015176560945,"a":true,"o":["46"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-air-jordan-12-retro-copy.webp" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Luka 5</span><span class="rw__picker-price">$149.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Shoe size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Shoe size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="footwear">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-1" value="40" data-rw-option="0" checked><span class="rw__pill-label">40</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-1" value="41" data-rw-option="0"><span class="rw__pill-label">41</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-1" value="42" data-rw-option="0"><span class="rw__pill-label">42</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-1" value="43" data-rw-option="0"><span class="rw__pill-label">43</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-1" value="44" data-rw-option="0"><span class="rw__pill-label">44</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-1" value="45" data-rw-option="0"><span class="rw__pill-label">45</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-1" value="46" data-rw-option="0"><span class="rw__pill-label">46</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Luka 5</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="2" style="--i:2" data-title="Relaxed Wash Denim">
-                    <a class="rw__media" href="#collection" tabindex="-1" aria-hidden="true">
-                      <img src="./assets/product-blue-wide-denim.jpg" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">2</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike Archive · Trousers</span>
-                      <a class="rw__name" href="#collection">Relaxed Wash Denim</a>
-                      <span class="rw__price"><span>$165.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-5-2" aria-label="Add to bag: Relaxed Wash Denim" data-added-label="Added to bag: Relaxed Wash Denim">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-5-2" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":57100100100001,"a":true,"o":["28"]},{"id":57100100100002,"a":true,"o":["30"]},{"id":57100100100003,"a":true,"o":["32"]},{"id":57100100100004,"a":true,"o":["34"]},{"id":57100100100005,"a":true,"o":["36"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="./assets/product-blue-wide-denim.jpg" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Relaxed Wash Denim</span><span class="rw__picker-price">$165.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Waist</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Waist</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="bottoms">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-2" value="28" data-rw-option="0" checked><span class="rw__pill-label">28</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-2" value="30" data-rw-option="0"><span class="rw__pill-label">30</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-2" value="32" data-rw-option="0"><span class="rw__pill-label">32</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-2" value="34" data-rw-option="0"><span class="rw__pill-label">34</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-2" value="36" data-rw-option="0"><span class="rw__pill-label">36</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Relaxed Wash Denim</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="3" style="--i:3" data-title="Tshirt">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="400" height="563" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">3</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike · Base Tee</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/tshirt" target="_blank" rel="noopener noreferrer">Tshirt</a>
-                      <span class="rw__price"><span>$199.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-5-3" aria-label="Add to bag: Tshirt" data-added-label="Added to bag: Tshirt">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-5-3" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":56835911582001,"a":true,"o":["S"]},{"id":56835911647537,"a":true,"o":["M"]},{"id":56835911614769,"a":true,"o":["L"]},{"id":56835911680305,"a":true,"o":["XL"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-tshirt.webp" width="160" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Tshirt</span><span class="rw__picker-price">$199.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="apparel">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-3" value="S" data-rw-option="0" checked><span class="rw__pill-label">S</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-3" value="M" data-rw-option="0"><span class="rw__pill-label">M</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-3" value="L" data-rw-option="0"><span class="rw__pill-label">L</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-3" value="XL" data-rw-option="0"><span class="rw__pill-label">XL</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Tshirt</span></button>
-                    </div>
-                  </li>
-
-                  <li class="rw__item" data-rw-card="4" style="--i:4" data-title="Hoodie">
-                    <a class="rw__media" href="https://nike-makknzjs.myshopify.com/products/hoodie" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                      <img src="https://reel-ref-try-the-look.vercel.app/assets/source-hoodie.webp" width="400" height="556" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                      <span class="rw__num">4</span>
-                    </a>
-                    <div class="rw__info">
-                      <span class="rw__type">Nike · Fleece</span>
-                      <a class="rw__name" href="https://nike-makknzjs.myshopify.com/products/hoodie" target="_blank" rel="noopener noreferrer">Hoodie</a>
-                      <span class="rw__price"><span>$199.00</span></span>
-                    </div>
-                    <button type="button" class="rw__add" data-rw-add aria-expanded="false" aria-controls="Picker-look-5-4" aria-label="Add to bag: Hoodie" data-added-label="Added to bag: Hoodie">
-                      <svg class="rw__plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-                      <svg class="rw__check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                      <svg class="rw__spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                    </button>
-                    <div class="rw__picker" id="Picker-look-5-4" data-rw-picker hidden>
-                      <script type="application/json" data-rw-variants>[{"id":56836002185521,"a":true,"o":["S"]},{"id":56836002251057,"a":true,"o":["M"]},{"id":56836002218289,"a":true,"o":["L"]},{"id":56836002283825,"a":true,"o":["XL"]}]</script>
-                      <div class="rw__picker-head">
-                        <img class="rw__picker-thumb" src="https://reel-ref-try-the-look.vercel.app/assets/source-hoodie.webp" width="160" height="222" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
-                        <div class="rw__picker-meta"><span class="rw__picker-title">Hoodie</span><span class="rw__picker-price">$199.00</span></div>
-                        <button type="button" class="rw__picker-close" data-rw-pick-close aria-label="Close">×</button>
-                      </div>
-                      <fieldset class="rw__opt">
-                        <legend class="rw__sr">Size</legend>
-                        <div class="rw__opt-head">
-                          <span class="rw__opt-label" aria-hidden="true">Size</span>
-                          <button type="button" class="rw__size-guide-btn" data-rw-size-guide="apparel">Size Guide</button>
-                        </div>
-                        <div class="rw__pills">
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-4" value="S" data-rw-option="0" checked><span class="rw__pill-label">S</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-4" value="M" data-rw-option="0"><span class="rw__pill-label">M</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-4" value="L" data-rw-option="0"><span class="rw__pill-label">L</span></label>
-                          <label class="rw__pill"><input type="radio" name="Opt-look-5-4" value="XL" data-rw-option="0"><span class="rw__pill-label">XL</span></label>
-                        </div>
-                      </fieldset>
-                      <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="Add to bag">Add to bag</span><span class="rw__sr"> — Hoodie</span></button>
-                    </div>
-                  </li>
-                </ul>
-                <div class="rw__bundle has-rule">
-                  <p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p>
-                  <div class="rw__bundle-row">
-                    <div class="rw__bundle-copy"><span class="rw__bundle-title">Complete the look</span><span class="rw__bundle-note">Bundle all 4 and save 10%</span></div>
-                    <div class="rw__bundle-price"><s>$712.00</s><strong>$640.80</strong></div>
-                  </div>
-                  <button type="button" class="rw__cta" data-rw-all>
-                    <span class="rw__cta-add">Add full look to bag</span>
-                    <span class="rw__cta-m">Add full look — $640.80</span>
-                    <span class="rw__cta-done">Full look in your bag</span>
-                    <svg class="rw__cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
-                    <svg class="rw__cta-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                  </button>
-                </div>
-                <template data-rw-pieces-text>4 pieces</template>
-              </div>
+              <div class="rw__panels" data-rw-panels></div>
             </div>
           </div>
         </div>
       </div>
     </runway-section>
 
+    <div class="sf-marquee" aria-label="Seasonal highlights">
+      <div class="sf-marquee-track">
+        <span>Season 26 Atelier &nbsp;·&nbsp; Women’s Tailoring &amp; Men’s Archive &nbsp;·&nbsp; Complimentary Express Shipping Over $250 &nbsp;·&nbsp; Bundle Any Full Runway Look &amp; Save 10% &nbsp;·&nbsp; Click Any Lookbook Hotspot To Inspect Fit &nbsp;·&nbsp;</span>
+        <span aria-hidden="true">Season 26 Atelier &nbsp;·&nbsp; Women’s Tailoring &amp; Men’s Archive &nbsp;·&nbsp; Complimentary Express Shipping Over $250 &nbsp;·&nbsp; Bundle Any Full Runway Look &amp; Save 10% &nbsp;·&nbsp; Click Any Lookbook Hotspot To Inspect Fit &nbsp;·&nbsp;</span>
+      </div>
+    </div>
+
+    <section id="lookbook" class="sf-section sf-section--paper" aria-labelledby="lookbook-heading">
+      <div class="sf-container">
+        <div class="sf-head">
+          <div class="sf-head-copy">
+            <span class="sf-eyebrow">01 / Editorial Lookbook</span>
+            <h2 id="lookbook-heading" class="sf-title">Styled in Sunlit Travertine</h2>
+            <p class="sf-lead">Select any hotspot on the campaign frames to inspect silhouette details, open Quick View, or add directly to your edit.</p>
+          </div>
+          <div class="lb-head-actions">
+            <button type="button" class="sf-link-btn" data-rw-switch-scroll="women">Try Women’s Runway</button>
+            <button type="button" class="sf-link-btn" data-rw-switch-scroll="men">Try Men’s Runway</button>
+          </div>
+        </div>
+
+        <div class="lb-grid" data-lb-grid></div>
+      </div>
+    </section>
+
     <section id="collection" class="sf-section" aria-labelledby="collection-heading">
       <div class="sf-container">
         <div class="sf-head">
           <div class="sf-head-copy">
-            <span class="sf-eyebrow">01 / Full Wardrobe Archive</span>
+            <span class="sf-eyebrow">02 / Full Wardrobe Archive</span>
             <h2 id="collection-heading" class="sf-title">Archive Collection</h2>
-            <p class="sf-lead">Every piece styled across the runway — ordered from footwear and wide-leg trousers up to knitwear and headwear.</p>
+            <p class="sf-lead">Every piece styled across both Women’s and Men’s runways — switch colorways, hover for alternate fits, or open Quick View.</p>
           </div>
-          <span class="sf-count" data-sf-count>13 pieces</span>
+          <span class="sf-count" data-sf-count>27 pieces</span>
+        </div>
+
+        <div class="sf-gender-row" role="group" aria-label="Filter collection by gender">
+          <button type="button" class="sf-gender-btn is-active" data-sf-gender="all" aria-pressed="true">All Editions</button>
+          <button type="button" class="sf-gender-btn" data-sf-gender="women" aria-pressed="false">Women</button>
+          <button type="button" class="sf-gender-btn" data-sf-gender="men" aria-pressed="false">Men</button>
+          <button type="button" class="sf-saved-filter" data-sf-saved-only aria-pressed="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M12 20.4l-1.35-1.23C5.4 14.36 2 11.27 2 7.5 2 4.42 4.42 2 7.5 2c1.74 0 3.41.81 4.5 2.09C13.09 2.81 14.76 2 16.5 2 19.58 2 22 4.42 22 7.5c0 3.77-3.4 6.86-8.65 11.68L12 20.4z"/>
+            </svg>
+            <span>Saved (<span data-wishlist-count>0</span>)</span>
+          </button>
         </div>
 
         <div class="sf-toolbar">
           <div class="sf-tabs" role="group" aria-label="Filter collection by category">
             <button type="button" class="sf-tab is-active" data-sf-filter="all" aria-pressed="true">All</button>
             <button type="button" class="sf-tab" data-sf-filter="footwear" aria-pressed="false">Footwear</button>
-            <button type="button" class="sf-tab" data-sf-filter="bottoms" aria-pressed="false">Trousers &amp; Denim</button>
-            <button type="button" class="sf-tab" data-sf-filter="tops" aria-pressed="false">Tees &amp; Knitwear</button>
-            <button type="button" class="sf-tab" data-sf-filter="headwear" aria-pressed="false">Headwear</button>
+            <button type="button" class="sf-tab" data-sf-filter="bottoms" aria-pressed="false">Trousers, Skirts &amp; Denim</button>
+            <button type="button" class="sf-tab" data-sf-filter="tops" aria-pressed="false">Tees, Knits &amp; Tailoring</button>
+            <button type="button" class="sf-tab" data-sf-filter="headwear" aria-pressed="false">Bags &amp; Headwear</button>
           </div>
 
           <div class="sf-tools">
             <div class="sf-search-wrap">
               <label for="sf-search-input" class="rw__sr">Search archive collection</label>
-              <input id="sf-search-input" class="sf-search-input" type="search" placeholder="Search denim, fleece, shoes..." data-sf-search>
+              <input id="sf-search-input" class="sf-search-input" type="search" placeholder="Search loafers, blazer, denim..." data-sf-search>
               <button type="button" class="sf-search-clear" data-sf-search-clear aria-label="Clear search" hidden>×</button>
             </div>
             <label for="sf-sort-select" class="rw__sr">Sort pieces</label>
@@ -1413,15 +266,15 @@
       <div class="sf-container">
         <div class="sf-split">
           <figure class="sf-editorial-frame">
-            <img src="./assets/editorial-studio-campaign.jpg" width="900" height="1125" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Editorial menswear silhouette study in charcoal fleece and wide-leg trousers">
+            <img src="./assets/editorial-studio-campaign.jpg" width="900" height="1125" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Editorial silhouette study in charcoal knitwear and wide-leg trousers">
             <figcaption class="sf-editorial-cap">Season 26 Studio Study — Grounded Five-Layer Fit Architecture</figcaption>
           </figure>
 
           <div class="sf-layers-col">
             <div class="sf-layers-head">
-              <span class="sf-eyebrow">02 / Proportion &amp; Fit Architecture</span>
+              <span class="sf-eyebrow">03 / Proportion &amp; Fit Architecture</span>
               <h2 id="silhouettes-heading" class="sf-title">The Five-Layer System</h2>
-              <p class="sf-lead">Every lookbook entry follows the same bottom-to-top numbering so silhouettes read intuitively from pavement to crown.</p>
+              <p class="sf-lead">Every Women’s and Men’s look follows the same bottom-to-top numbering so silhouettes balance effortlessly from pavement to crown.</p>
             </div>
 
             <ol class="sf-layers">
@@ -1429,40 +282,40 @@
                 <span class="sf-layer-num">01</span>
                 <div class="sf-layer-body">
                   <h3>Footwear Foundation</h3>
-                  <p>Sculpted court sneakers anchor wide hemlines with balanced sole height and low-profile collars.</p>
+                  <p>Espresso calf loafers, pointed ankle boots, and sculpted court sneakers anchor wide hemlines with balanced proportion.</p>
                 </div>
                 <div class="sf-layer-actions">
                   <button type="button" class="sf-link-btn" data-sf-filter-jump="footwear">Shop 01</button>
-                  <button type="button" class="sf-link-btn" data-sf-guide-jump="footwear">Sizing</button>
+                  <button type="button" class="sf-link-btn" data-sf-guide-jump="women-footwear">Sizing</button>
                 </div>
               </li>
               <li class="sf-layer">
                 <span class="sf-layer-num">02</span>
                 <div class="sf-layer-body">
-                  <h3>Trousers &amp; Wide Denim</h3>
-                  <p>Relaxed selvedge denim and brushed twill trousers cut cleanly to drape over the shoe tongue.</p>
+                  <h3>Trousers, Bias Skirts &amp; Denim</h3>
+                  <p>Fluid wool trousers, silk-viscose maxi skirts, and relaxed selvedge denim cut to pool cleanly over footwear.</p>
                 </div>
                 <div class="sf-layer-actions">
                   <button type="button" class="sf-link-btn" data-sf-filter-jump="bottoms">Shop 02</button>
-                  <button type="button" class="sf-link-btn" data-sf-guide-jump="bottoms">Waist guide</button>
+                  <button type="button" class="sf-link-btn" data-sf-guide-jump="women-bottoms">Waist guide</button>
                 </div>
               </li>
               <li class="sf-layer">
                 <span class="sf-layer-num">03</span>
                 <div class="sf-layer-body">
-                  <h3>Base Layer Tee</h3>
-                  <p>Heavyweight jersey cut boxy at the shoulder with a subtle hem peek beneath cropped outer knits.</p>
+                  <h3>Ribbed &amp; Jersey Base Layers</h3>
+                  <p>Combed organic cotton tanks and boxy heavyweight tees engineered for clean tucking or subtle hem contrast.</p>
                 </div>
                 <div class="sf-layer-actions">
                   <button type="button" class="sf-link-btn" data-sf-filter-jump="tops">Shop 03</button>
-                  <button type="button" class="sf-link-btn" data-sf-guide-jump="apparel">Sizing</button>
+                  <button type="button" class="sf-link-btn" data-sf-guide-jump="women-apparel">Sizing</button>
                 </div>
               </li>
               <li class="sf-layer">
                 <span class="sf-layer-num">04</span>
                 <div class="sf-layer-body">
-                  <h3>Sweatshirt &amp; Fleece</h3>
-                  <p>Ribbed crewnecks and structured fleece hoodies designed for effortless chest drape and tonal depth.</p>
+                  <h3>Tailored Coats &amp; Knitwear</h3>
+                  <p>Belted gabardine trenches, oversized wool blazers, fine Italian merino, and heavyweight fleece layers.</p>
                 </div>
                 <div class="sf-layer-actions">
                   <button type="button" class="sf-link-btn" data-sf-filter-jump="tops">Shop 04</button>
@@ -1471,8 +324,8 @@
               <li class="sf-layer">
                 <span class="sf-layer-num">05</span>
                 <div class="sf-layer-body">
-                  <h3>Cap &amp; Knit Marvin</h3>
-                  <p>Completed with washed 6-panel twill caps and heavy ribbed merino-cotton marvin beanies.</p>
+                  <h3>Leather Totes &amp; Headwear</h3>
+                  <p>Structured pebbled calfskin shoulder totes paired with washed 6-panel twill caps and merino-cotton marvins.</p>
                 </div>
                 <div class="sf-layer-actions">
                   <button type="button" class="sf-link-btn" data-sf-filter-jump="headwear">Shop 05</button>
@@ -1489,15 +342,17 @@
     <div class="sf-container">
       <div class="sf-footer-grid">
         <div class="sf-footer-brand">
-          <img src="https://reel-ref-try-the-look.vercel.app/assets/nike-logo.svg" width="60" height="21" alt="Nike" referrerpolicy="no-referrer">
+          <img src="https://reel-ref-try-the-look.vercel.app/assets/nike-logo.svg" width="56" height="20" alt="Nike Atelier" referrerpolicy="no-referrer">
           <h2 id="atelier-heading" class="sf-footer-heading">Runway Atelier</h2>
-          <p class="sf-footer-copy">Curated menswear looks engineered bottom-to-top for proportion, texture, and daily modular rotation.</p>
+          <p class="sf-footer-copy">Curated Women’s &amp; Men’s capsule wardrobes engineered bottom-to-top for architectural drape, texture, and daily modular rotation.</p>
         </div>
 
         <div class="sf-footer-col">
           <h3>Explore</h3>
           <ul>
-            <li><a href="#runway">Runway Lookbook</a></li>
+            <li><button type="button" class="sf-footer-link" data-rw-switch-scroll="women">Women’s Runway</button></li>
+            <li><button type="button" class="sf-footer-link" data-rw-switch-scroll="men">Men’s Runway</button></li>
+            <li><a href="#lookbook">Editorial Lookbook</a></li>
             <li><a href="#collection">Archive Collection</a></li>
             <li><a href="#silhouettes">Five-Layer System</a></li>
           </ul>
@@ -1507,16 +362,16 @@
           <h3>Categories &amp; Fit</h3>
           <ul>
             <li><button type="button" class="sf-footer-link" data-sf-filter-jump="footwear">01 · Footwear</button></li>
-            <li><button type="button" class="sf-footer-link" data-sf-filter-jump="bottoms">02 · Trousers &amp; Denim</button></li>
-            <li><button type="button" class="sf-footer-link" data-sf-filter-jump="tops">03–04 · Tees &amp; Knits</button></li>
-            <li><button type="button" class="sf-footer-link" data-sf-filter-jump="headwear">05 · Cap &amp; Marvin</button></li>
-            <li><button type="button" class="sf-footer-link" data-sf-guide-jump="bottoms">Size Conversion Charts</button></li>
+            <li><button type="button" class="sf-footer-link" data-sf-filter-jump="bottoms">02 · Trousers &amp; Skirts</button></li>
+            <li><button type="button" class="sf-footer-link" data-sf-filter-jump="tops">03–04 · Tees, Knits &amp; Coats</button></li>
+            <li><button type="button" class="sf-footer-link" data-sf-filter-jump="headwear">05 · Bags &amp; Headwear</button></li>
+            <li><button type="button" class="sf-footer-link" data-sf-guide-jump="women-footwear">Size Conversion Charts</button></li>
           </ul>
         </div>
 
         <div class="sf-footer-dispatch">
           <h3>Atelier Dispatch</h3>
-          <p>Receive private alerts when new runway edits and seasonal trouser runs open for order.</p>
+          <p>Receive private alerts when new Women’s &amp; Men’s runway edits and limited tailoring runs open for order.</p>
           <form id="dispatch-form" class="sf-dispatch-form" novalidate>
             <label for="dispatch-email" class="rw__sr">Email address</label>
             <input id="dispatch-email" type="email" name="email" autocomplete="email" placeholder="you@studio.com" required>
@@ -1528,28 +383,110 @@
 
       <div class="sf-footer-base">
         <span>Try the Look — Runway Archive</span>
-        <span>Season 26 · Bottom-to-Top Fit Spec</span>
+        <span>Season 26 · Women’s &amp; Men’s Bottom-to-Top Fit Spec</span>
       </div>
     </div>
   </footer>
 
-  <dialog id="bag-dialog">
-    <div class="bag-heading">
-      <h2>Your styling bag</h2>
-      <button type="button" id="close-bag" aria-label="Close styling bag">×</button>
-    </div>
-    <p class="bag-note">A local outfit shortlist. Adjust quantities or export your styling list below.</p>
-    <div id="bag-items"></div>
-    <p id="bag-total"></p>
-    <div class="bag-actions">
-      <button type="button" id="export-bag">Download outfit shortlist</button>
-      <div class="bag-actions-row">
-        <button type="button" id="copy-bag" class="bag-secondary-btn">Copy shortlist</button>
-        <button type="button" id="clear-bag" class="bag-secondary-btn">Clear bag</button>
+  <!-- Slide-out Cart & Saved Wishlist Drawer -->
+  <dialog id="bag-dialog" class="bag-drawer" aria-labelledby="drawer-heading">
+    <div class="bag-drawer-shell">
+      <div class="bag-heading">
+        <div class="bag-tabs" role="tablist" aria-label="Edit views">
+          <button type="button" class="bag-tab is-active" role="tab" id="drawer-tab-bag" data-drawer-tab="bag" aria-selected="true" aria-controls="drawer-panel-bag">
+            Your Bag (<span data-cart-count>0</span>)
+          </button>
+          <button type="button" class="bag-tab" role="tab" id="drawer-tab-wishlist" data-drawer-tab="wishlist" aria-selected="false" aria-controls="drawer-panel-wishlist">
+            Saved (<span data-wishlist-count>0</span>)
+          </button>
+        </div>
+        <h2 id="drawer-heading" class="rw__sr">Your Styling Edit</h2>
+        <button type="button" id="close-bag" aria-label="Close styling drawer">×</button>
+      </div>
+
+      <div class="bag-shipping-bar" id="bag-shipping-bar">
+        <p class="bag-shipping-copy" id="bag-shipping-copy">Add $250.00 more for complimentary express shipping</p>
+        <div class="bag-shipping-track" role="progressbar" aria-valuemin="0" aria-valuemax="250" aria-valuenow="0" id="bag-shipping-track">
+          <div class="bag-shipping-fill" id="bag-shipping-fill"></div>
+        </div>
+      </div>
+
+      <div class="bag-drawer-body">
+        <div id="drawer-panel-bag" role="tabpanel" aria-labelledby="drawer-tab-bag">
+          <p class="bag-note">Your curated shortlist. Adjust quantities, add complementary accessories, or export your outfit list below.</p>
+          <div id="bag-items"></div>
+          <div class="bag-upsells" id="bag-upsells">
+            <div class="bag-upsells-head">
+              <h3>Pair With Your Edit</h3>
+            </div>
+            <div class="bag-upsells-list" id="bag-upsells-list"></div>
+          </div>
+        </div>
+
+        <div id="drawer-panel-wishlist" role="tabpanel" aria-labelledby="drawer-tab-wishlist" hidden>
+          <p class="bag-note">Pieces bookmarked across Women’s &amp; Men’s edits. Choose a size to move any piece into your bag.</p>
+          <div id="wishlist-items"></div>
+        </div>
+      </div>
+
+      <div class="bag-drawer-foot" id="bag-drawer-foot">
+        <p id="bag-total"></p>
+        <div class="bag-actions">
+          <button type="button" id="export-bag">Download outfit shortlist</button>
+          <div class="bag-actions-row">
+            <button type="button" id="copy-bag" class="bag-secondary-btn">Copy shortlist</button>
+            <button type="button" id="clear-bag" class="bag-secondary-btn">Clear bag</button>
+          </div>
+        </div>
       </div>
     </div>
   </dialog>
 
+  <!-- Product Quick-View Modal -->
+  <dialog id="quick-view-dialog" class="qv-dialog" aria-labelledby="qv-title">
+    <div class="qv-shell">
+      <button type="button" class="qv-close" id="close-qv" aria-label="Close quick view">×</button>
+      <div class="qv-media-col">
+        <div class="qv-main-frame">
+          <img id="qv-main-img" src="" alt="" referrerpolicy="no-referrer">
+        </div>
+        <div class="qv-thumbs" id="qv-thumbs"></div>
+      </div>
+      <div class="qv-info-col">
+        <span class="qv-brand" id="qv-brand"></span>
+        <h2 class="qv-title" id="qv-title"></h2>
+        <p class="qv-price" id="qv-price"></p>
+        <p class="qv-desc" id="qv-desc"></p>
+
+        <div class="qv-section" id="qv-swatch-section">
+          <div class="qv-row-head">
+            <span class="qv-label">Colorway</span>
+            <span class="qv-selected-val" id="qv-color-label"></span>
+          </div>
+          <div class="qv-swatches" id="qv-swatches"></div>
+        </div>
+
+        <div class="qv-section">
+          <div class="qv-row-head">
+            <span class="qv-label" id="qv-size-label">Size</span>
+            <button type="button" class="qv-guide-btn" id="qv-guide-btn">Size Guide</button>
+          </div>
+          <div class="qv-sizes" id="qv-sizes"></div>
+        </div>
+
+        <div class="qv-actions">
+          <button type="button" class="qv-add-btn" id="qv-add-btn">Add to Bag</button>
+          <button type="button" class="qv-save-btn" id="qv-save-btn" aria-pressed="false" aria-label="Save to wishlist">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M12 20.4l-1.35-1.23C5.4 14.36 2 11.27 2 7.5 2 4.42 4.42 2 7.5 2c1.74 0 3.41.81 4.5 2.09C13.09 2.81 14.76 2 16.5 2 19.58 2 22 4.42 22 7.5c0 3.77-3.4 6.86-8.65 11.68L12 20.4z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Size Guide Modal -->
   <dialog id="size-guide-dialog" aria-labelledby="size-guide-title">
     <div class="sg-heading">
       <h2 id="size-guide-title">Size guide</h2>
@@ -1557,12 +494,15 @@
     </div>
     <p class="sg-note" id="sg-note"></p>
     <div class="sg-tabs" role="tablist" aria-label="Size conversion categories">
-      <button type="button" class="sg-tab" role="tab" id="sg-tab-footwear" data-sg-tab="footwear" aria-selected="true" aria-controls="sg-panel">Footwear</button>
-      <button type="button" class="sg-tab" role="tab" id="sg-tab-bottoms" data-sg-tab="bottoms" aria-selected="false" aria-controls="sg-panel">Bottoms</button>
-      <button type="button" class="sg-tab" role="tab" id="sg-tab-apparel" data-sg-tab="apparel" aria-selected="false" aria-controls="sg-panel">Apparel</button>
+      <button type="button" class="sg-tab" role="tab" id="sg-tab-women-footwear" data-sg-tab="women-footwear" aria-selected="false" aria-controls="sg-panel">Women Footwear</button>
+      <button type="button" class="sg-tab" role="tab" id="sg-tab-women-bottoms" data-sg-tab="women-bottoms" aria-selected="false" aria-controls="sg-panel">Women Bottoms</button>
+      <button type="button" class="sg-tab" role="tab" id="sg-tab-women-apparel" data-sg-tab="women-apparel" aria-selected="false" aria-controls="sg-panel">Women Apparel</button>
+      <button type="button" class="sg-tab" role="tab" id="sg-tab-footwear" data-sg-tab="footwear" aria-selected="true" aria-controls="sg-panel">Men Footwear</button>
+      <button type="button" class="sg-tab" role="tab" id="sg-tab-bottoms" data-sg-tab="bottoms" aria-selected="false" aria-controls="sg-panel">Men Bottoms</button>
+      <button type="button" class="sg-tab" role="tab" id="sg-tab-apparel" data-sg-tab="apparel" aria-selected="false" aria-controls="sg-panel">Men Apparel</button>
     </div>
     <div id="sg-panel" class="sg-table-wrap" role="tabpanel" aria-labelledby="sg-tab-footwear"></div>
-    <p class="sg-fit-note">Between sizes? Size up for a relaxed fit.</p>
+    <p class="sg-fit-note">Between sizes? Size up for an intentional atelier drape.</p>
   </dialog>
 
   <div id="bag-status" role="status" aria-live="polite"></div>
