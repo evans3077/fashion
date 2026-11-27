@@ -33,6 +33,15 @@ import {
     return val === 'men' ? 'men' : 'women';
   }
 
+  function applyImgFramingClass(imgEl, src) {
+    if (!imgEl) return;
+    const url = typeof src === 'string' ? src : '';
+    const isCutout = /(?:source-|original-look-|women-look-)/i.test(url);
+    const isModelPhoto = /(?:women_look_|lookbook_)/i.test(url);
+    imgEl.classList.toggle('is-cutout', isCutout);
+    imgEl.classList.toggle('is-model-photo', !isCutout && isModelPhoto);
+  }
+
   const ITEM_BY_ID = new Map(ALL_COLLECTION_ITEMS.map((item) => [item.id, item]));
 
   function validateCatalog(data) {
@@ -338,6 +347,7 @@ import {
 
         const img = document.createElement('img');
         img.src = item.image;
+        applyImgFramingClass(img, item.image);
         img.alt = item.name;
         img.loading = 'lazy';
         img.referrerPolicy = 'no-referrer';
@@ -388,6 +398,7 @@ import {
 
         const img = document.createElement('img');
         img.src = item.image;
+        applyImgFramingClass(img, item.image);
         img.alt = item.name;
         img.width = 64;
         img.height = 82;
@@ -505,6 +516,7 @@ import {
 
         const img = document.createElement('img');
         img.src = displayImage;
+        applyImgFramingClass(img, displayImage);
         img.alt = item.name;
         img.width = 64;
         img.height = 82;
@@ -900,6 +912,7 @@ import {
     function setMainImage(src, altText) {
       if (!mainImg) return;
       mainImg.src = src;
+      applyImgFramingClass(mainImg, src);
       mainImg.alt = altText;
       if (thumbsEl) {
         thumbsEl.querySelectorAll('.qv-thumb-btn').forEach((btn) => {
@@ -948,6 +961,7 @@ import {
           btn.setAttribute('aria-label', `Inspect angle ${i + 1} of ${item.name}`);
           const im = document.createElement('img');
           im.src = src;
+          applyImgFramingClass(im, src);
           im.alt = '';
           im.referrerPolicy = 'no-referrer';
           btn.appendChild(im);
@@ -1208,7 +1222,7 @@ import {
       this._lbStage = this.querySelector('[data-rw-lb-stage]');
       this._lbKicker = this.querySelector('[data-rw-lb-kicker]');
       this._lbName = this.querySelector('[data-rw-lb-name]');
-      this._genderBtns = Array.from(this.querySelectorAll('[data-rw-gender]'));
+      this._genderBtns = Array.from(document.querySelectorAll('[data-rw-gender]'));
 
       // Custom cursor only on desktop with fine hover
       if (!fineHover) {
@@ -1670,6 +1684,7 @@ import {
 
             const pImg = document.createElement('img');
             pImg.src = item.image;
+            applyImgFramingClass(pImg, item.image);
             pImg.alt = item.name;
             pImg.width = 160;
             pImg.height = 200;
@@ -1751,6 +1766,7 @@ import {
             const pickerThumb = document.createElement('img');
             pickerThumb.className = 'rw__picker-thumb';
             pickerThumb.src = item.image;
+            applyImgFramingClass(pickerThumb, item.image);
             pickerThumb.alt = '';
             pickerThumb.width = 48;
             pickerThumb.height = 60;
@@ -2012,22 +2028,26 @@ import {
 
       if (!this._isPhone) {
         this._fs = 1.08;
-        const modelH = Math.max(200, Math.round((H - 34 - 18) / 1.08));
+        const hy = Math.max(18, Math.round(H * 0.045));
+        const topAir = Math.max(24, Math.round(H * 0.045));
+        const modelH = Math.max(160, Math.round((H - hy - topAir) / 1.08));
+        this._hy = hy;
         this._stage.style.setProperty('--rw-model-h', `${modelH}px`);
         this._stage.style.setProperty('--rw-fs', String(this._fs));
         const hx = 0.5 * W;
-        const hy = 34;
         this._stage.style.setProperty('--rw-hx', `${hx}px`);
         this._stage.style.setProperty('--rw-hy', `${hy}px`);
         this.style.setProperty('--rw-ax', `${((hx / Math.max(1, W)) * 100).toFixed(2)}%`);
         this._unit = Math.max(120, 0.3 * W);
       } else {
         this._fs = 1;
-        const modelH = Math.max(200, Math.round(H - 24 - 18));
+        const hy = Math.max(14, Math.round(H * 0.045));
+        const topAir = Math.max(18, Math.round(H * 0.05));
+        const modelH = Math.max(140, Math.round(H - hy - topAir));
+        this._hy = hy;
         this._stage.style.setProperty('--rw-model-h', `${modelH}px`);
         this._stage.style.setProperty('--rw-fs', '1');
         const hx = 0.3 * W;
-        const hy = 22;
         this._stage.style.setProperty('--rw-hx', `${hx}px`);
         this._stage.style.setProperty('--rw-hy', `${hy}px`);
         this.style.setProperty('--rw-ax', `${((hx / Math.max(1, W)) * 100).toFixed(2)}%`);
@@ -2166,7 +2186,7 @@ import {
         const cx = 0.5 * W;
         const R = 0.62 * W;
         const P = 1.65 * W;
-        const floor = H - 34;
+        const floor = H - (this._hy || 28);
         const horizon = 0.36 * H;
         const step = (2 * Math.PI) / this._N;
 
@@ -2192,7 +2212,7 @@ import {
         }
       } else {
         const ax = 0.3;
-        const ay = 22;
+        const ay = this._hy || 16;
         const sx = 0.32;
         const sy = 22;
         const sr = 0.76;
@@ -3046,6 +3066,39 @@ import {
       this.addEventListener('click', onClick);
       this._cleanups.push(() => this.removeEventListener('click', onClick));
 
+      if (this._genderBtns && this._genderBtns.length > 0) {
+        const onExtGenderClick = (e) => {
+          const btn = e.currentTarget;
+          if (!(btn instanceof Element) || this.contains(btn)) return;
+          this._engage();
+          this._setGender(btn.dataset.rwGender, true);
+        };
+        const onExtGenderKeyDown = (e) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          const btn = e.currentTarget;
+          if (!(btn instanceof Element) || this.contains(btn)) return;
+          e.preventDefault();
+          const idx = this._genderBtns.indexOf(btn);
+          const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + this._genderBtns.length) % this._genderBtns.length;
+          const nextBtn = this._genderBtns[nextIdx];
+          if (nextBtn) {
+            nextBtn.focus();
+            this._engage();
+            this._setGender(nextBtn.dataset.rwGender, true);
+          }
+        };
+        this._genderBtns.forEach((btn) => {
+          if (!this.contains(btn)) {
+            btn.addEventListener('click', onExtGenderClick);
+            btn.addEventListener('keydown', onExtGenderKeyDown);
+            this._cleanups.push(() => {
+              btn.removeEventListener('click', onExtGenderClick);
+              btn.removeEventListener('keydown', onExtGenderKeyDown);
+            });
+          }
+        });
+      }
+
       if (this._panelEl) {
         const onPanelClick = (e) => {
           if (e.target instanceof Element && e.target.closest('button, a, input, select, label')) {
@@ -3359,6 +3412,17 @@ import {
         popover.className = 'lb-popover';
         popover.hidden = true;
 
+        const popClose = document.createElement('button');
+        popClose.type = 'button';
+        popClose.className = 'lb-pop-close';
+        popClose.setAttribute('aria-label', 'Close piece preview');
+        popClose.textContent = '×';
+        popClose.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closePopover();
+        });
+        popover.appendChild(popClose);
+
         const popImg = document.createElement('img');
         popImg.src = '';
         popImg.alt = '';
@@ -3432,6 +3496,7 @@ import {
 
             activeItemId = item.id;
             popImg.src = item.image;
+            applyImgFramingClass(popImg, item.image);
             popImg.alt = item.name;
             popTitle.textContent = item.name;
             popPrice.textContent = `${moneyFmt.format(item.price)} · ${item.brand || 'Atelier'}`;
@@ -3626,6 +3691,7 @@ import {
 
         const img = document.createElement('img');
         img.src = primarySrc;
+        applyImgFramingClass(img, primarySrc);
         img.alt = item.name;
         img.loading = 'lazy';
         img.decoding = 'async';
@@ -3648,6 +3714,7 @@ import {
           const hoverImg = document.createElement('img');
           hoverImg.className = 'sf-card-img-hover';
           hoverImg.src = item.hoverImage;
+          applyImgFramingClass(hoverImg, item.hoverImage);
           hoverImg.alt = '';
           hoverImg.loading = 'lazy';
           hoverImg.decoding = 'async';
@@ -3734,7 +3801,10 @@ import {
                 b.setAttribute('aria-pressed', bi === idx ? 'true' : 'false');
               });
               colorText.textContent = sw.name;
-              if (sw.image) img.src = sw.image;
+              if (sw.image) {
+                img.src = sw.image;
+                applyImgFramingClass(img, sw.image);
+              }
             });
             swatchesWrap.appendChild(sBtn);
           });
