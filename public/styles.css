@@ -400,8 +400,7 @@ runway-section.rw {
   justify-content: flex-end;
 }
 
-.rw__gender-wrap,
-.rw__grade-wrap {
+.rw__gender-wrap {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -416,8 +415,7 @@ runway-section.rw {
   color: var(--rw-muted);
 }
 
-.rw__gender-bar,
-.rw__grade-bar {
+.rw__gender-bar {
   display: inline-flex;
   align-items: stretch;
   border: 1px solid var(--rw-line);
@@ -575,16 +573,10 @@ runway-section.rw {
   -webkit-user-drag: none;
   user-select: none;
   opacity: 0;
-  filter: var(--rw-model-grade, none);
-  transition: filter .35s var(--rw-ease);
 }
 
 .rw__art img.is-decoded {
   opacity: 1;
-}
-
-.rw--gender-women .rw__art img {
-  mix-blend-mode: multiply;
 }
 
 .rw__hit {
@@ -1989,10 +1981,6 @@ runway-section.rw {
   flex: 1 1 auto;
 }
 
-.rw__grade-bar--lb {
-  flex: 0 0 auto;
-}
-
 .rw__lb-kicker {
   font-size: 10px;
   letter-spacing: .2em;
@@ -2618,8 +2606,7 @@ runway-section.rw {
     justify-content: flex-start;
   }
 
-  .rw__gender-wrap,
-  .rw__grade-wrap {
+  .rw__gender-wrap {
     align-items: flex-start;
   }
 
@@ -2882,12 +2869,6 @@ runway-section.rw {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 10px 12px;
     padding: 16px 12px 0 20px;
-  }
-
-  .rw__grade-bar--lb {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: start;
   }
 
   .rw__grade-btn {

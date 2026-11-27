@@ -12,7 +12,6 @@ import {
   computeLookBundlePricing,
   queryCollectionItems,
 } from './catalog.js';
-import { DEFAULT_GRADE, getLookGradePreset, resolveLookGrade } from './look-filters.js';
 
 (() => {
   'use strict';
@@ -20,7 +19,6 @@ import { DEFAULT_GRADE, getLookGradePreset, resolveLookGrade } from './look-filt
   const STORAGE_KEY = 'runway-styling-bag-v3';
   const WISHLIST_STORAGE_KEY = 'runway-wishlist-v1';
   const GENDER_STORAGE_KEY = 'runway-gender-v1';
-  const GRADE_STORAGE_KEY = 'runway-model-grade-v1';
 
   const moneyFmt = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -1211,7 +1209,6 @@ import { DEFAULT_GRADE, getLookGradePreset, resolveLookGrade } from './look-filt
       this._lbKicker = this.querySelector('[data-rw-lb-kicker]');
       this._lbName = this.querySelector('[data-rw-lb-name]');
       this._genderBtns = Array.from(this.querySelectorAll('[data-rw-gender]'));
-      this._gradeBtns = Array.from(this.querySelectorAll('[data-rw-grade]'));
 
       // Custom cursor only on desktop with fine hover
       if (!fineHover) {
@@ -1282,7 +1279,6 @@ import { DEFAULT_GRADE, getLookGradePreset, resolveLookGrade } from './look-filt
       this._gender = savedGender;
 
       this._cleanups = [];
-      this._initGradeFilter();
       this._buildGenderViews(this._gender, true);
       this._setupListeners();
 
@@ -1909,41 +1905,6 @@ import { DEFAULT_GRADE, getLookGradePreset, resolveLookGrade } from './look-filt
       this.querySelectorAll('[data-model-image]').forEach((im) => this._initDecodeImg(im));
       this._detectFeet();
       this.querySelectorAll('.rw__item').forEach((card) => this._updatePicker(card, false));
-    }
-
-    _initGradeFilter() {
-      let saved = DEFAULT_GRADE;
-      try {
-        saved = resolveLookGrade(localStorage.getItem(GRADE_STORAGE_KEY));
-      } catch {
-        saved = DEFAULT_GRADE;
-      }
-      this._applyGrade(saved, false);
-    }
-
-    _applyGrade(gradeId, announce = true) {
-      const preset = getLookGradePreset(gradeId);
-      this.dataset.grade = preset.id;
-      this.style.setProperty('--rw-model-grade', preset.cssFilter);
-      this.style.setProperty('--rw-c-stage', preset.stageBg);
-
-      if (this._gradeBtns) {
-        this._gradeBtns.forEach((btn) => {
-          const isSelected = btn.dataset.rwGrade === preset.id;
-          btn.classList.toggle('is-active', isSelected);
-          btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
-        });
-      }
-
-      try {
-        localStorage.setItem(GRADE_STORAGE_KEY, preset.id);
-      } catch {
-        // Ignore storage errors
-      }
-
-      if (announce && this._liveEl) {
-        this._liveEl.textContent = `Lighting preset: ${preset.label} — ${preset.description}`;
-      }
     }
 
     _detectFeet() {
@@ -2940,13 +2901,6 @@ import { DEFAULT_GRADE, getLookGradePreset, resolveLookGrade } from './look-filt
       if (genderBtn) {
         this._engage();
         this._setGender(genderBtn.dataset.rwGender, true);
-        return;
-      }
-
-      // Lighting preset
-      const gradeBtn = target.closest('[data-rw-grade]');
-      if (gradeBtn) {
-        this._applyGrade(gradeBtn.dataset.rwGrade, true);
         return;
       }
 
