@@ -14,10 +14,23 @@ export const SIZE_GUIDE_CHARTS = {
       ['46', '12', '13.5', '11', '30.0'],
     ],
   },
+  bottoms: {
+    id: 'bottoms',
+    label: 'Bottoms',
+    note: 'Relaxed denim and pleated trouser measurements are listed by waist size.',
+    columns: ['Waist', 'US / Alpha', 'EU / IT', 'Waist (in)', 'Waist (cm)', 'Inseam (cm)'],
+    rows: [
+      ['28', 'XS / S', '44', '28–29', '71–74', '78'],
+      ['30', 'S / M', '46', '30–31', '76–79', '79'],
+      ['32', 'M', '48', '32–33', '81–84', '80'],
+      ['34', 'L', '50', '34–35', '86–89', '81'],
+      ['36', 'XL', '52', '36–37', '91–94', '82'],
+    ],
+  },
   apparel: {
     id: 'apparel',
     label: 'Apparel',
-    note: 'Body measurements for tops, hoodies, and sweatshirts.',
+    note: 'Body measurements for tops, hoodies, sweatshirts, and adjustable headwear.',
     columns: ['Size', 'US / Alpha', 'EU / IT', 'UK', 'Chest (in)', 'Chest (cm)'],
     rows: [
       ['S', '36', '46', '36', '35–37.5', '88–96'],
@@ -32,6 +45,16 @@ export function resolveSizeGuideCategory(hint) {
   const normalized = String(hint || '').trim().toLowerCase();
   if (normalized === 'footwear' || normalized === 'shoes' || normalized.includes('shoe')) {
     return 'footwear';
+  }
+  if (
+    normalized === 'bottoms' ||
+    normalized.includes('waist') ||
+    normalized.includes('trouser') ||
+    normalized.includes('denim') ||
+    normalized.includes('short') ||
+    normalized.includes('pant')
+  ) {
+    return 'bottoms';
   }
   return 'apparel';
 }

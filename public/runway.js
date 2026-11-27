@@ -1,184 +1,10 @@
 import { resolveSizeGuideCategory, getSizeGuideChart } from './size-guide.js';
+import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.js';
 
 (() => {
   'use strict';
 
   const STORAGE_KEY = 'runway-styling-bag-v3';
-  const ALLOWED_HOST = 'nike-makknzjs.myshopify.com';
-  const ASSETS_BASE = 'https://reel-ref-try-the-look.vercel.app/assets/';
-
-  const CATALOG_DATA = {
-    source: 'https://nike-makknzjs.myshopify.com/pages/runway',
-    looks: [
-      {
-        name: 'The City Edit',
-        description: 'A charcoal knit and easy denim.',
-        image: `${ASSETS_BASE}original-look-1.webp`,
-        products: ['tatum-5-orbit-copy', 'tshirt', 'sweatshirt'],
-      },
-      {
-        name: 'Gallery Opening',
-        description: 'A clean white tee and relaxed denim.',
-        image: `${ASSETS_BASE}original-look-5.webp`,
-        products: ['tatum-5-orbit', 'hoodie-black', 'tshirt'],
-      },
-      {
-        name: 'Gallery Opening',
-        description: 'Olive knitwear. A grounded palette.',
-        image: `${ASSETS_BASE}original-look-4.webp`,
-        products: ['sweatshirt-plus', 'tatum-5-orbit', 'tshirt'],
-      },
-      {
-        name: 'Studio Day',
-        description: 'Black, white and laid-back denim.',
-        image: `${ASSETS_BASE}original-look-6.webp`,
-        products: ['hoodie-black', 'tatum-5-orbit-copy', 'tshirt'],
-      },
-      {
-        name: 'Studio Day',
-        description: 'Burgundy layers. A tailored perspective.',
-        image: `${ASSETS_BASE}original-look-3.webp`,
-        products: ['sweatshirt', 'tatum-5-orbit', 'tshirt'],
-      },
-      {
-        name: 'Studio Day',
-        description: 'A grey crew and your favourite denim.',
-        image: `${ASSETS_BASE}original-look-2.webp`,
-        products: ['hoodie', 'air-jordan-12-retro-copy', 'tshirt'],
-      },
-    ],
-    items: [
-      {
-        id: 'tatum-5-orbit-copy',
-        name: 'Air Jordan 12 Retro',
-        type: 'From the original lookbook',
-        price: 149,
-        image: `${ASSETS_BASE}source-tatum-5-orbit-copy.webp`,
-        sizes: ['40', '41', '42', '43', '44', '45', '46'],
-        variants: [
-          { id: 57015167025457, a: true, o: ['40'] },
-          { id: 57015167058225, a: true, o: ['41'] },
-          { id: 57015167090993, a: true, o: ['42'] },
-          { id: 57015167123761, a: true, o: ['43'] },
-          { id: 57015167156529, a: true, o: ['44'] },
-          { id: 57015167189297, a: true, o: ['45'] },
-          { id: 57015167222065, a: true, o: ['46'] },
-        ],
-        url: 'https://nike-makknzjs.myshopify.com/products/tatum-5-orbit-copy',
-      },
-      {
-        id: 'tshirt',
-        name: 'Tshirt',
-        type: 'From the original lookbook',
-        price: 199,
-        image: `${ASSETS_BASE}source-tshirt.webp`,
-        sizes: ['S', 'L', 'M', 'XL'],
-        variants: [
-          { id: 56835911582001, a: true, o: ['S'] },
-          { id: 56835911614769, a: true, o: ['L'] },
-          { id: 56835911647537, a: true, o: ['M'] },
-          { id: 56835911680305, a: true, o: ['XL'] },
-        ],
-        url: 'https://nike-makknzjs.myshopify.com/products/tshirt',
-      },
-      {
-        id: 'sweatshirt',
-        name: 'Sweatshirt',
-        type: 'From the original lookbook',
-        price: 199,
-        image: `${ASSETS_BASE}source-sweatshirt.webp`,
-        sizes: ['S', 'L', 'M', 'XL'],
-        variants: [
-          { id: 56835806396721, a: true, o: ['S'] },
-          { id: 56835806429489, a: true, o: ['L'] },
-          { id: 56835806462257, a: true, o: ['M'] },
-          { id: 56835806495025, a: true, o: ['XL'] },
-        ],
-        url: 'https://nike-makknzjs.myshopify.com/products/sweatshirt',
-      },
-      {
-        id: 'tatum-5-orbit',
-        name: 'Tatum 5 Orbit',
-        type: 'From the original lookbook',
-        price: 149,
-        image: `${ASSETS_BASE}source-tatum-5-orbit.webp`,
-        sizes: ['40', '41', '42', '43', '44', '45', '46'],
-        variants: [
-          { id: 57015166730545, a: true, o: ['40'] },
-          { id: 57015166763313, a: true, o: ['41'] },
-          { id: 57015166796081, a: true, o: ['42'] },
-          { id: 57015166828849, a: true, o: ['43'] },
-          { id: 57015166861617, a: true, o: ['44'] },
-          { id: 57015166894385, a: true, o: ['45'] },
-          { id: 57015166927153, a: true, o: ['46'] },
-        ],
-        url: 'https://nike-makknzjs.myshopify.com/products/tatum-5-orbit',
-      },
-      {
-        id: 'hoodie-black',
-        name: 'Hoodie Black',
-        type: 'From the original lookbook',
-        price: 199,
-        image: `${ASSETS_BASE}source-hoodie-black.webp`,
-        sizes: ['S', 'L', 'M', 'XL'],
-        variants: [
-          { id: 56836251681073, a: true, o: ['S'] },
-          { id: 56836251713841, a: true, o: ['L'] },
-          { id: 56836251746609, a: true, o: ['M'] },
-          { id: 56836251779377, a: true, o: ['XL'] },
-        ],
-        url: 'https://nike-makknzjs.myshopify.com/products/hoodie-black',
-      },
-      {
-        id: 'sweatshirt-plus',
-        name: 'Sweatshirt Plus',
-        type: 'From the original lookbook',
-        price: 199,
-        image: `${ASSETS_BASE}source-sweatshirt-plus.webp`,
-        sizes: ['S', 'L', 'M', 'XL'],
-        variants: [
-          { id: 56836143743281, a: true, o: ['S'] },
-          { id: 56836143776049, a: true, o: ['L'] },
-          { id: 56836143808817, a: true, o: ['M'] },
-          { id: 56836143841585, a: true, o: ['XL'] },
-        ],
-        url: 'https://nike-makknzjs.myshopify.com/products/sweatshirt-plus',
-      },
-      {
-        id: 'hoodie',
-        name: 'Hoodie',
-        type: 'From the original lookbook',
-        price: 199,
-        image: `${ASSETS_BASE}source-hoodie.webp`,
-        sizes: ['S', 'L', 'M', 'XL'],
-        variants: [
-          { id: 56836002185521, a: true, o: ['S'] },
-          { id: 56836002218289, a: true, o: ['L'] },
-          { id: 56836002251057, a: true, o: ['M'] },
-          { id: 56836002283825, a: true, o: ['XL'] },
-        ],
-        url: 'https://nike-makknzjs.myshopify.com/products/hoodie',
-      },
-      {
-        id: 'air-jordan-12-retro-copy',
-        name: 'Luka 5',
-        type: 'From the original lookbook',
-        price: 149,
-        image: `${ASSETS_BASE}source-air-jordan-12-retro-copy.webp`,
-        sizes: ['40', '41', '42', '43', '44', '45', '46'],
-        variants: [
-          { id: 57015176364337, a: true, o: ['40'] },
-          { id: 57015176397105, a: true, o: ['41'] },
-          { id: 57015176429873, a: true, o: ['42'] },
-          { id: 57015176462641, a: true, o: ['43'] },
-          { id: 57015176495409, a: true, o: ['44'] },
-          { id: 57015176528177, a: true, o: ['45'] },
-          { id: 57015176560945, a: true, o: ['46'] },
-        ],
-        url: 'https://nike-makknzjs.myshopify.com/products/air-jordan-12-retro-copy',
-      },
-    ],
-  };
 
   const moneyFmt = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -320,9 +146,14 @@ import { resolveSizeGuideCategory, getSizeGuideChart } from './size-guide.js';
         const sizeLabel = variant.o.join(' / ');
         subtotal += item.price * entry.quantity;
 
-        const parsedUrl = new URL(item.url);
-        if (parsedUrl.hostname !== ALLOWED_HOST) {
-          throw new Error('Invalid product host');
+        const isAnchor = typeof item.url === 'string' && item.url.startsWith('#');
+        let resolvedUrl = item.url;
+        if (!isAnchor) {
+          const parsedUrl = new URL(item.url);
+          if (parsedUrl.hostname !== ALLOWED_HOST) {
+            throw new Error('Invalid product host');
+          }
+          resolvedUrl = parsedUrl.toString();
         }
 
         const row = document.createElement('div');
@@ -333,6 +164,7 @@ import { resolveSizeGuideCategory, getSizeGuideChart } from './size-guide.js';
         img.alt = item.name;
         img.width = 60;
         img.height = 80;
+        img.referrerPolicy = 'no-referrer';
         row.appendChild(img);
 
         const details = document.createElement('div');
@@ -345,10 +177,17 @@ import { resolveSizeGuideCategory, getSizeGuideChart } from './size-guide.js';
         details.appendChild(meta);
 
         const link = document.createElement('a');
-        link.href = parsedUrl.toString();
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = 'View original piece ↗';
+        link.href = resolvedUrl;
+        if (isAnchor) {
+          link.textContent = 'View in archive collection';
+          link.addEventListener('click', () => {
+            if (dialog && dialog.open) dialog.close();
+          });
+        } else {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'View original piece ↗';
+        }
         details.appendChild(link);
 
         row.appendChild(details);
@@ -410,7 +249,11 @@ import { resolveSizeGuideCategory, getSizeGuideChart } from './size-guide.js';
         if (!found) continue;
         const { item, variant } = found;
         const sizeLabel = variant.o.join(' / ');
-        lines.push(`${item.name} · Size ${sizeLabel} · Quantity ${entry.quantity}\n${item.url}`);
+        const resolvedUrl =
+          typeof item.url === 'string' && item.url.startsWith('#')
+            ? `${window.location.origin}/${item.url}`
+            : item.url;
+        lines.push(`${item.name} · Size ${sizeLabel} · Quantity ${entry.quantity}\n${resolvedUrl}`);
       }
       const blob = new Blob([lines.join('\n\n')], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -2238,4 +2081,193 @@ import { resolveSizeGuideCategory, getSizeGuideChart } from './size-guide.js';
   if (!customElements.get('runway-section')) {
     customElements.define('runway-section', RunwaySection);
   }
+
+  const StorefrontCatalog = (() => {
+    const ORDER_LABELS = {
+      1: '01 · Footwear',
+      2: '02 · Trousers & Denim',
+      3: '03 · Base Layer Tee',
+      4: '04 · Knitwear & Fleece',
+      5: '05 · Headwear',
+    };
+
+    const gridEl = document.querySelector('[data-sf-grid]');
+    const countEl = document.querySelector('[data-sf-count]');
+    const filterButtons = Array.from(document.querySelectorAll('[data-sf-filter]'));
+    const dispatchForm = document.getElementById('dispatch-form');
+    const dispatchInput = document.getElementById('dispatch-email');
+    const dispatchStatus = document.getElementById('dispatch-status');
+    let activeFilter = 'all';
+
+    function renderGrid(filterGroup) {
+      if (!gridEl) return;
+      activeFilter = filterGroup || 'all';
+      const items = filterProductsByCategory(CATALOG_DATA.items, activeFilter);
+
+      filterButtons.forEach((btn) => {
+        const isOn = btn.dataset.sfFilter === activeFilter;
+        btn.classList.toggle('is-active', isOn);
+        btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      });
+
+      if (countEl) {
+        countEl.textContent = `${items.length} ${items.length === 1 ? 'piece' : 'pieces'}`;
+      }
+
+      gridEl.textContent = '';
+
+      for (const item of items) {
+        const card = document.createElement('article');
+        card.className = 'sf-card';
+        card.dataset.sfItemId = item.id;
+
+        const media = document.createElement('div');
+        media.className = 'sf-card-media';
+        const img = document.createElement('img');
+        img.src = item.image;
+        img.alt = item.name;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.referrerPolicy = 'no-referrer';
+        media.appendChild(img);
+        card.appendChild(media);
+
+        const body = document.createElement('div');
+        body.className = 'sf-card-body';
+
+        const kicker = document.createElement('span');
+        kicker.className = 'sf-card-kicker';
+        kicker.textContent = ORDER_LABELS[item.orderRank] || 'Archive Piece';
+        body.appendChild(kicker);
+
+        const top = document.createElement('div');
+        top.className = 'sf-card-top';
+        const title = document.createElement('h3');
+        title.className = 'sf-card-title';
+        title.textContent = item.name;
+        const price = document.createElement('span');
+        price.className = 'sf-card-price';
+        price.textContent = moneyFmt.format(item.price);
+        top.appendChild(title);
+        top.appendChild(price);
+        body.appendChild(top);
+
+        const sub = document.createElement('p');
+        sub.className = 'sf-card-sub';
+        sub.textContent = item.type || item.brand || '';
+        body.appendChild(sub);
+
+        const controls = document.createElement('div');
+        controls.className = 'sf-card-controls';
+
+        const sizeSelect = document.createElement('select');
+        sizeSelect.className = 'sf-size-select';
+        sizeSelect.setAttribute('aria-label', `Select ${item.optionLabel || 'Size'} for ${item.name}`);
+        for (const v of item.variants) {
+          if (!v.a) continue;
+          const opt = document.createElement('option');
+          opt.value = String(v.id);
+          opt.textContent = `${item.optionLabel ? `${item.optionLabel} ` : ''}${v.o.join(' / ')}`;
+          sizeSelect.appendChild(opt);
+        }
+        controls.appendChild(sizeSelect);
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'sf-add-btn';
+        addBtn.textContent = 'Add to bag';
+        let addedTimer = 0;
+        addBtn.addEventListener('click', () => {
+          const variantId = Number(sizeSelect.value);
+          if (!Number.isSafeInteger(variantId)) return;
+          StylingBag.add([{ id: variantId, quantity: 1 }]);
+          addBtn.textContent = 'Added ✓';
+          addBtn.classList.add('is-added');
+          if (addedTimer) clearTimeout(addedTimer);
+          addedTimer = window.setTimeout(() => {
+            addBtn.textContent = 'Add to bag';
+            addBtn.classList.remove('is-added');
+            addedTimer = 0;
+          }, 1600);
+        });
+        controls.appendChild(addBtn);
+
+        const guideBtn = document.createElement('button');
+        guideBtn.type = 'button';
+        guideBtn.className = 'sf-guide-btn';
+        guideBtn.dataset.sfSizeGuide = item.sizeGuide || 'apparel';
+        guideBtn.textContent = 'Size Guide';
+        guideBtn.addEventListener('click', () => {
+          SizeGuideModal.open(item.sizeGuide || 'apparel', guideBtn);
+        });
+        controls.appendChild(guideBtn);
+
+        body.appendChild(controls);
+        card.appendChild(body);
+        gridEl.appendChild(card);
+      }
+    }
+
+    function init() {
+      if (gridEl) {
+        renderGrid('all');
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          renderGrid(btn.dataset.sfFilter || 'all');
+        });
+      });
+
+      document.querySelectorAll('[data-sf-filter-jump]').forEach((trigger) => {
+        trigger.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetFilter = trigger.dataset.sfFilterJump || 'all';
+          renderGrid(targetFilter);
+          const colSection = document.getElementById('collection');
+          if (colSection) {
+            colSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-sf-guide-jump]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          SizeGuideModal.open(trigger.dataset.sfGuideJump || 'apparel', trigger);
+        });
+      });
+
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+          const id = anchor.getAttribute('href');
+          if (!id || id === '#') return;
+          const targetEl = document.querySelector(id);
+          if (!targetEl) return;
+          e.preventDefault();
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      if (dispatchForm && dispatchInput && dispatchStatus) {
+        dispatchForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const value = dispatchInput.value.trim();
+          const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+          if (!valid) {
+            dispatchStatus.textContent = 'Please enter a valid email address for the Atelier Dispatch.';
+            dispatchStatus.classList.add('is-error');
+            dispatchInput.focus();
+            return;
+          }
+          dispatchStatus.classList.remove('is-error');
+          dispatchStatus.textContent = `Confirmed for ${value} — private access to next season drops will arrive by email.`;
+          dispatchForm.reset();
+        });
+      }
+    }
+
+    return { init, renderGrid };
+  })();
+
+  StorefrontCatalog.init();
 })();

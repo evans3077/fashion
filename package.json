@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node -e \"import('fs').then(fs => { if (!fs.existsSync('public/index.html')) process.exit(1); console.log('Static build verified'); })\"",
-    "lint": "node --check server.js && node --check public/size-guide.js && node --check public/runway.js"
+    "lint": "node --check server.js && node --check public/size-guide.js && node --check public/catalog.js && node --check public/runway.js"
   },
   "dependencies": {
     "express": "^4.21.2"
