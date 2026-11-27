@@ -390,6 +390,41 @@ export function filterProductsByCategory(items, filterGroup) {
   return items.filter((item) => item.filterGroup === filterGroup);
 }
 
+export function queryCollectionItems(items, { filterGroup = 'all', searchQuery = '', sortBy = 'featured' } = {}) {
+  let result = filterProductsByCategory(items, filterGroup);
+
+  const q = typeof searchQuery === 'string' ? searchQuery.trim().toLowerCase() : '';
+  if (q) {
+    result = result.filter((item) => {
+      const hay = `${item.name} ${item.type || ''} ${item.brand || ''} ${item.category || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  if (sortBy === 'price-asc') {
+    result.sort((a, b) => a.price - b.price || a.orderRank - b.orderRank);
+  } else if (sortBy === 'price-desc') {
+    result.sort((a, b) => b.price - a.price || a.orderRank - b.orderRank);
+  } else if (sortBy === 'layer') {
+    result.sort((a, b) => a.orderRank - b.orderRank);
+  }
+
+  return result;
+}
+
+export function computeBagTotals(entries, variantMap) {
+  let count = 0;
+  let subtotal = 0;
+  for (const entry of entries) {
+    if (!entry || !Number.isSafeInteger(entry.quantity) || entry.quantity < 1) continue;
+    const found = variantMap.get(entry.id);
+    if (!found) continue;
+    count += entry.quantity;
+    subtotal += found.item.price * entry.quantity;
+  }
+  return { count, subtotal };
+}
+
 export function computeLookBundlePricing(itemIds, items = CATALOG_DATA.items) {
   const byId = new Map(items.map((it) => [it.id, it]));
   let subtotal = 0;
@@ -427,3 +462,4 @@ export function validateLookOrdering(looks = CATALOG_DATA.looks, items = CATALOG
   }
   return { ok: true };
 }
+

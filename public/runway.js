@@ -1,10 +1,12 @@
 import { resolveSizeGuideCategory, getSizeGuideChart } from './size-guide.js';
-import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.js';
+import { ALLOWED_HOST, CATALOG_DATA, computeBagTotals, queryCollectionItems } from './catalog.js';
+import { DEFAULT_GRADE, getLookGradePreset, resolveLookGrade } from './look-filters.js';
 
 (() => {
   'use strict';
 
   const STORAGE_KEY = 'runway-styling-bag-v3';
+  const GRADE_STORAGE_KEY = 'runway-model-grade-v1';
 
   const moneyFmt = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -59,6 +61,8 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
     const itemsEl = document.getElementById('bag-items');
     const totalEl = document.getElementById('bag-total');
     const exportBtn = document.getElementById('export-bag');
+    const copyBtn = document.getElementById('copy-bag');
+    const clearBtn = document.getElementById('clear-bag');
     const statusEl = document.getElementById('bag-status');
 
     function ensureCatalog() {
@@ -135,16 +139,16 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
         itemsEl.appendChild(p);
         totalEl.textContent = '';
         exportBtn.disabled = true;
+        if (copyBtn) copyBtn.disabled = true;
+        if (clearBtn) clearBtn.disabled = true;
         return;
       }
 
-      let subtotal = 0;
       for (const entry of entries) {
         const found = variantMap.get(entry.id);
         if (!found) continue;
         const { item, variant } = found;
         const sizeLabel = variant.o.join(' / ');
-        subtotal += item.price * entry.quantity;
 
         const isAnchor = typeof item.url === 'string' && item.url.startsWith('#');
         let resolvedUrl = item.url;
@@ -165,6 +169,9 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
         img.width = 60;
         img.height = 80;
         img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', () => {
+          img.classList.add('is-broken');
+        }, { once: true });
         row.appendChild(img);
 
         const details = document.createElement('div');
@@ -173,8 +180,52 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
         details.appendChild(title);
 
         const meta = document.createElement('p');
-        meta.textContent = `Size ${sizeLabel} · Quantity ${entry.quantity} · ${moneyFmt.format(item.price)}`;
+        meta.textContent = `Size ${sizeLabel} · ${moneyFmt.format(item.price)} each`;
         details.appendChild(meta);
+
+        const controlsRow = document.createElement('div');
+        controlsRow.className = 'bag-row-meta';
+
+        const qtyStepper = document.createElement('div');
+        qtyStepper.className = 'bag-qty';
+
+        const decBtn = document.createElement('button');
+        decBtn.type = 'button';
+        decBtn.className = 'bag-qty-btn';
+        decBtn.setAttribute('aria-label', `Decrease quantity of ${item.name}`);
+        decBtn.textContent = '−';
+        decBtn.addEventListener('click', () => {
+          if (entry.quantity <= 1) {
+            entries = entries.filter((e) => e.id !== entry.id);
+          } else {
+            entry.quantity -= 1;
+          }
+          save();
+          render();
+        });
+
+        const qtyVal = document.createElement('span');
+        qtyVal.className = 'bag-qty-val';
+        qtyVal.textContent = String(entry.quantity);
+
+        const incBtn = document.createElement('button');
+        incBtn.type = 'button';
+        incBtn.className = 'bag-qty-btn';
+        incBtn.setAttribute('aria-label', `Increase quantity of ${item.name}`);
+        incBtn.textContent = '+';
+        incBtn.disabled = entry.quantity >= 20;
+        incBtn.addEventListener('click', () => {
+          if (entry.quantity < 20) {
+            entry.quantity += 1;
+            save();
+            render();
+          }
+        });
+
+        qtyStepper.appendChild(decBtn);
+        qtyStepper.appendChild(qtyVal);
+        qtyStepper.appendChild(incBtn);
+        controlsRow.appendChild(qtyStepper);
 
         const link = document.createElement('a');
         link.href = resolvedUrl;
@@ -188,7 +239,8 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
           link.rel = 'noopener noreferrer';
           link.textContent = 'View original piece ↗';
         }
-        details.appendChild(link);
+        controlsRow.appendChild(link);
+        details.appendChild(controlsRow);
 
         row.appendChild(details);
 
@@ -207,8 +259,11 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
         itemsEl.appendChild(row);
       }
 
-      totalEl.textContent = `Reference subtotal ${moneyFmt.format(subtotal)}`;
+      const { count, subtotal } = computeBagTotals(entries, variantMap);
+      totalEl.textContent = `${count} ${count === 1 ? 'piece' : 'pieces'} · Reference subtotal ${moneyFmt.format(subtotal)}`;
       exportBtn.disabled = false;
+      if (copyBtn) copyBtn.disabled = false;
+      if (clearBtn) clearBtn.disabled = false;
     }
 
     function add(items) {
@@ -236,8 +291,7 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
       showToast(items.length === 1 ? 'Piece saved to your styling bag' : 'Look saved to your styling bag');
     }
 
-    function exportShortlist() {
-      if (entries.length === 0) return;
+    function buildShortlistText() {
       const { variantMap } = ensureCatalog();
       const lines = [
         'RUNWAY — STYLING SHORTLIST',
@@ -255,7 +309,12 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
             : item.url;
         lines.push(`${item.name} · Size ${sizeLabel} · Quantity ${entry.quantity}\n${resolvedUrl}`);
       }
-      const blob = new Blob([lines.join('\n\n')], { type: 'text/plain;charset=utf-8' });
+      return lines.join('\n\n');
+    }
+
+    function exportShortlist() {
+      if (entries.length === 0) return;
+      const blob = new Blob([buildShortlistText()], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -264,6 +323,33 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function copyShortlist() {
+      if (entries.length === 0) return;
+      const text = buildShortlistText();
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+        }
+        if (copyBtn) {
+          copyBtn.textContent = 'Copied ✓';
+          setTimeout(() => {
+            if (copyBtn) copyBtn.textContent = 'Copy shortlist';
+          }, 1600);
+        }
+        showToast('Outfit shortlist copied');
+      } catch {
+        showToast('Use Download outfit shortlist to save');
+      }
+    }
+
+    function clearBag() {
+      if (entries.length === 0) return;
+      entries = [];
+      save();
+      render();
+      showToast('Styling bag cleared');
     }
 
     function init() {
@@ -296,13 +382,7 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
 
       if (dialog) {
         dialog.addEventListener('click', (e) => {
-          const r = dialog.getBoundingClientRect();
-          if (
-            e.clientX < r.left ||
-            e.clientX > r.right ||
-            e.clientY < r.top ||
-            e.clientY > r.bottom
-          ) {
+          if (e.target === dialog) {
             dialog.close();
           }
         });
@@ -310,6 +390,12 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
 
       if (exportBtn) {
         exportBtn.addEventListener('click', exportShortlist);
+      }
+      if (copyBtn) {
+        copyBtn.addEventListener('click', copyShortlist);
+      }
+      if (clearBtn) {
+        clearBtn.addEventListener('click', clearBag);
       }
     }
 
@@ -409,13 +495,7 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
       }
 
       dialog.addEventListener('click', (e) => {
-        const r = dialog.getBoundingClientRect();
-        if (
-          e.clientX < r.left ||
-          e.clientX > r.right ||
-          e.clientY < r.top ||
-          e.clientY > r.bottom
-        ) {
+        if (e.target === dialog) {
           close();
         }
       });
@@ -585,6 +665,8 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
 
       // Setup observers and listeners
       this._cleanups = [];
+      this._gradeBtns = Array.from(this.querySelectorAll('[data-rw-grade]'));
+      this._initGradeFilter();
       this._setupListeners();
 
       // Initial measure & look setup (silent)
@@ -656,6 +738,41 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
         }
       }
       this._cleanups = [];
+    }
+
+    _initGradeFilter() {
+      let saved = DEFAULT_GRADE;
+      try {
+        saved = resolveLookGrade(localStorage.getItem(GRADE_STORAGE_KEY));
+      } catch {
+        saved = DEFAULT_GRADE;
+      }
+      this._applyGrade(saved, false);
+    }
+
+    _applyGrade(gradeId, announce = true) {
+      const preset = getLookGradePreset(gradeId);
+      this.dataset.grade = preset.id;
+      this.style.setProperty('--rw-model-grade', preset.cssFilter);
+      this.style.setProperty('--rw-c-stage', preset.stageBg);
+
+      if (this._gradeBtns) {
+        this._gradeBtns.forEach((btn) => {
+          const isSelected = btn.dataset.rwGrade === preset.id;
+          btn.classList.toggle('is-active', isSelected);
+          btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+        });
+      }
+
+      try {
+        localStorage.setItem(GRADE_STORAGE_KEY, preset.id);
+      } catch {
+        // Ignore storage errors
+      }
+
+      if (announce && this._liveEl) {
+        this._liveEl.textContent = `Lighting preset: ${preset.label} — ${preset.description}`;
+      }
     }
 
     _detectFeet() {
@@ -1644,6 +1761,13 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
       const target = e.target;
       if (!(target instanceof Element)) return;
 
+      // 0. lighting / color grading preset
+      const gradeBtn = target.closest('[data-rw-grade]');
+      if (gradeBtn) {
+        this._applyGrade(gradeBtn.dataset.rwGrade, true);
+        return;
+      }
+
       // 1. pick-close
       const pickClose = target.closest('[data-rw-pick-close]');
       if (pickClose) {
@@ -2094,15 +2218,24 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
     const gridEl = document.querySelector('[data-sf-grid]');
     const countEl = document.querySelector('[data-sf-count]');
     const filterButtons = Array.from(document.querySelectorAll('[data-sf-filter]'));
+    const searchInput = document.querySelector('[data-sf-search]');
+    const searchClearBtn = document.querySelector('[data-sf-search-clear]');
+    const sortSelect = document.querySelector('[data-sf-sort]');
     const dispatchForm = document.getElementById('dispatch-form');
     const dispatchInput = document.getElementById('dispatch-email');
     const dispatchStatus = document.getElementById('dispatch-status');
     let activeFilter = 'all';
+    let searchQuery = '';
+    let sortBy = 'featured';
 
-    function renderGrid(filterGroup) {
+    function renderGrid(filterGroup = activeFilter) {
       if (!gridEl) return;
       activeFilter = filterGroup || 'all';
-      const items = filterProductsByCategory(CATALOG_DATA.items, activeFilter);
+      const items = queryCollectionItems(CATALOG_DATA.items, {
+        filterGroup: activeFilter,
+        searchQuery,
+        sortBy,
+      });
 
       filterButtons.forEach((btn) => {
         const isOn = btn.dataset.sfFilter === activeFilter;
@@ -2110,11 +2243,39 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
         btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
       });
 
+      if (searchClearBtn) {
+        searchClearBtn.hidden = searchQuery.trim().length === 0;
+      }
+
       if (countEl) {
         countEl.textContent = `${items.length} ${items.length === 1 ? 'piece' : 'pieces'}`;
       }
 
       gridEl.textContent = '';
+
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'sf-empty';
+        const msg = document.createElement('p');
+        msg.textContent = searchQuery.trim()
+          ? `No archive pieces match "${searchQuery.trim()}".`
+          : 'No pieces match the selected filters.';
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'sf-reset-btn';
+        resetBtn.textContent = 'Reset filters';
+        resetBtn.addEventListener('click', () => {
+          searchQuery = '';
+          sortBy = 'featured';
+          if (searchInput) searchInput.value = '';
+          if (sortSelect) sortSelect.value = 'featured';
+          renderGrid('all');
+        });
+        empty.appendChild(msg);
+        empty.appendChild(resetBtn);
+        gridEl.appendChild(empty);
+        return;
+      }
 
       for (const item of items) {
         const card = document.createElement('article');
@@ -2129,6 +2290,13 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
         img.loading = 'lazy';
         img.decoding = 'async';
         img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', () => {
+          media.classList.add('is-img-fallback');
+          const fallbackLabel = document.createElement('span');
+          fallbackLabel.className = 'sf-img-fallback-label';
+          fallbackLabel.textContent = item.name;
+          media.appendChild(fallbackLabel);
+        }, { once: true });
         media.appendChild(img);
         card.appendChild(media);
 
@@ -2219,10 +2387,35 @@ import { ALLOWED_HOST, CATALOG_DATA, filterProductsByCategory } from './catalog.
         });
       });
 
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          searchQuery = searchInput.value;
+          renderGrid(activeFilter);
+        });
+      }
+
+      if (searchClearBtn && searchInput) {
+        searchClearBtn.addEventListener('click', () => {
+          searchQuery = '';
+          searchInput.value = '';
+          renderGrid(activeFilter);
+          searchInput.focus();
+        });
+      }
+
+      if (sortSelect) {
+        sortSelect.addEventListener('change', () => {
+          sortBy = sortSelect.value || 'featured';
+          renderGrid(activeFilter);
+        });
+      }
+
       document.querySelectorAll('[data-sf-filter-jump]').forEach((trigger) => {
         trigger.addEventListener('click', (e) => {
           e.preventDefault();
           const targetFilter = trigger.dataset.sfFilterJump || 'all';
+          searchQuery = '';
+          if (searchInput) searchInput.value = '';
           renderGrid(targetFilter);
           const colSection = document.getElementById('collection');
           if (colSection) {

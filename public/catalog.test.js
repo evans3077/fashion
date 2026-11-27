@@ -5,6 +5,8 @@ import {
   LOOK_PIN_SPECS,
   ORDER_RANKS,
   filterProductsByCategory,
+  queryCollectionItems,
+  computeBagTotals,
   computeLookBundlePricing,
   validateLookOrdering,
 } from './catalog.js';
@@ -64,3 +66,38 @@ test('filterProductsByCategory supports all, footwear, bottoms, tops, and headwe
   assert.equal(filterProductsByCategory(CATALOG_DATA.items, 'tops').length, 5);
   assert.equal(filterProductsByCategory(CATALOG_DATA.items, 'headwear').length, 2);
 });
+
+test('queryCollectionItems filters by search query and sorts by price ascending/descending', () => {
+  const denimMatches = queryCollectionItems(CATALOG_DATA.items, {
+    filterGroup: 'bottoms',
+    searchQuery: 'selvedge',
+  });
+  assert.equal(denimMatches.length, 1);
+  assert.equal(denimMatches[0].id, 'relaxed-wash-denim');
+
+  const asc = queryCollectionItems(CATALOG_DATA.items, { sortBy: 'price-asc' });
+  assert.equal(asc[0].price, 55);
+  assert.equal(asc[asc.length - 1].price, 199);
+
+  const desc = queryCollectionItems(CATALOG_DATA.items, { sortBy: 'price-desc' });
+  assert.equal(desc[0].price, 199);
+  assert.equal(desc[desc.length - 1].price, 55);
+});
+
+test('computeBagTotals sums quantities and line-item prices accurately', () => {
+  const variantMap = new Map();
+  for (const item of CATALOG_DATA.items) {
+    for (const variant of item.variants) {
+      variantMap.set(variant.id, { item, variant });
+    }
+  }
+  const totals = computeBagTotals(
+    [
+      { id: 57100100100001, quantity: 2 }, // Relaxed Wash Denim ($165 * 2 = $330)
+      { id: 57100100500001, quantity: 1 }, // Ribbed Knit Marvin ($65)
+    ],
+    variantMap
+  );
+  assert.deepEqual(totals, { count: 3, subtotal: 395 });
+});
+

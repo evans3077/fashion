@@ -62,6 +62,15 @@
                 <h1 class="rw__title">Try the Look.</h1>
                 <p class="rw__sub">Six looks, styled from the shoes up. Tap a pin to inspect any layer.</p>
               </div>
+              <div class="rw__grade-wrap">
+                <span class="rw__grade-label">Lighting</span>
+                <div class="rw__grade-bar" role="radiogroup" aria-label="Model lighting filter">
+                  <button type="button" class="rw__grade-btn is-active" role="radio" aria-checked="true" data-rw-grade="studio">Studio</button>
+                  <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="warm">Warm</button>
+                  <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="cool">Cool</button>
+                  <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="noir">Noir</button>
+                </div>
+              </div>
               <span class="rw__sr" aria-live="polite" aria-atomic="true" data-rw-live></span>
             </div>
 
@@ -306,6 +315,12 @@
                   <span class="rw__lb-kicker" data-rw-lb-kicker></span>
                   <span class="rw__lb-name" data-rw-lb-name></span>
                 </p>
+                <div class="rw__grade-bar rw__grade-bar--lb" role="radiogroup" aria-label="Zoomed model lighting filter">
+                  <button type="button" class="rw__grade-btn is-active" role="radio" aria-checked="true" data-rw-grade="studio">Studio</button>
+                  <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="warm">Warm</button>
+                  <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="cool">Cool</button>
+                  <button type="button" class="rw__grade-btn" role="radio" aria-checked="false" data-rw-grade="noir">Noir</button>
+                </div>
                 <button type="button" class="rw__lb-close" data-rw-zoom-close aria-label="Close">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
                     <path d="M5 5l14 14M19 5L5 19"/>
@@ -1365,12 +1380,29 @@
           <span class="sf-count" data-sf-count>13 pieces</span>
         </div>
 
-        <div class="sf-tabs" role="group" aria-label="Filter collection by category">
-          <button type="button" class="sf-tab is-active" data-sf-filter="all" aria-pressed="true">All</button>
-          <button type="button" class="sf-tab" data-sf-filter="footwear" aria-pressed="false">Footwear</button>
-          <button type="button" class="sf-tab" data-sf-filter="bottoms" aria-pressed="false">Trousers &amp; Denim</button>
-          <button type="button" class="sf-tab" data-sf-filter="tops" aria-pressed="false">Tees &amp; Knitwear</button>
-          <button type="button" class="sf-tab" data-sf-filter="headwear" aria-pressed="false">Headwear</button>
+        <div class="sf-toolbar">
+          <div class="sf-tabs" role="group" aria-label="Filter collection by category">
+            <button type="button" class="sf-tab is-active" data-sf-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="sf-tab" data-sf-filter="footwear" aria-pressed="false">Footwear</button>
+            <button type="button" class="sf-tab" data-sf-filter="bottoms" aria-pressed="false">Trousers &amp; Denim</button>
+            <button type="button" class="sf-tab" data-sf-filter="tops" aria-pressed="false">Tees &amp; Knitwear</button>
+            <button type="button" class="sf-tab" data-sf-filter="headwear" aria-pressed="false">Headwear</button>
+          </div>
+
+          <div class="sf-tools">
+            <div class="sf-search-wrap">
+              <label for="sf-search-input" class="rw__sr">Search archive collection</label>
+              <input id="sf-search-input" class="sf-search-input" type="search" placeholder="Search denim, fleece, shoes..." data-sf-search>
+              <button type="button" class="sf-search-clear" data-sf-search-clear aria-label="Clear search" hidden>×</button>
+            </div>
+            <label for="sf-sort-select" class="rw__sr">Sort pieces</label>
+            <select id="sf-sort-select" class="sf-sort-select" data-sf-sort aria-label="Sort pieces">
+              <option value="featured">Sort: Featured</option>
+              <option value="layer">Layer Order (01–05)</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
         </div>
 
         <div class="sf-grid" data-sf-grid></div>
@@ -1506,10 +1538,16 @@
       <h2>Your styling bag</h2>
       <button type="button" id="close-bag" aria-label="Close styling bag">×</button>
     </div>
-    <p class="bag-note">A local outfit shortlist. No payment or order is collected here.</p>
+    <p class="bag-note">A local outfit shortlist. Adjust quantities or export your styling list below.</p>
     <div id="bag-items"></div>
     <p id="bag-total"></p>
-    <button type="button" id="export-bag">Download outfit shortlist</button>
+    <div class="bag-actions">
+      <button type="button" id="export-bag">Download outfit shortlist</button>
+      <div class="bag-actions-row">
+        <button type="button" id="copy-bag" class="bag-secondary-btn">Copy shortlist</button>
+        <button type="button" id="clear-bag" class="bag-secondary-btn">Clear bag</button>
+      </div>
+    </div>
   </dialog>
 
   <dialog id="size-guide-dialog" aria-labelledby="size-guide-title">
