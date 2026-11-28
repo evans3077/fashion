@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
-  <link rel="preload" as="image" href="./assets/women-look-1.webp" fetchpriority="high">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="preload" as="image" href="/assets/women-look-1.webp" fetchpriority="high">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <div class="announcement-bar shopify-section-group-header-group" id="announcement-bar" role="region" aria-label="Store announcements">
@@ -38,7 +38,7 @@
   </div>
 
   <header class="site-header shopify-section-group-header-group">
-    <a href="#runway" class="brand" aria-label="Atelier Runway home">
+    <a href="/" class="brand" data-spa-link aria-label="Atelier Runway home">
       <img src="https://reel-ref-try-the-look.vercel.app/assets/nike-logo.svg" width="52" height="18" alt="Nike Atelier" referrerpolicy="no-referrer">
       <span class="brand-wordmark">Atelier</span>
     </a>
@@ -47,21 +47,31 @@
       <button type="button" class="header-gender-btn" role="radio" aria-checked="false" data-rw-gender="men">Men</button>
     </div>
     <nav aria-label="Main navigation">
-      <a href="#runway" aria-current="page">Runway</a>
-      <a href="#lookbook">Lookbook</a>
-      <a href="#collection">Collection</a>
-      <a href="#silhouettes">Layering</a>
-      <a href="#atelier">Atelier</a>
+      <a href="/" data-spa-link data-nav-view="home" aria-current="page">Runway</a>
+      <a href="/#lookbook" data-spa-scroll="lookbook">Lookbook</a>
+      <a href="/collections/all" data-spa-link data-nav-view="collection">Collection</a>
+      <a href="/fitting-room" data-spa-link data-nav-view="fitting-room">3D Fitting</a>
+      <a href="/pages/about" data-spa-link data-nav-view="about">Atelier</a>
     </nav>
-    <button type="button" id="open-bag" aria-label="Open styling bag and saved items">
-      <svg width="20" height="22" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-        <path d="M4 8h16l1 16H3L4 8zM8 8V6a4 4 0 0 1 8 0v2"/>
-      </svg>
-      <span data-cart-count>0</span>
-    </button>
+    <div class="header-actions">
+      <button type="button" id="open-search" class="header-icon-btn" aria-label="Search atelier pieces and looks">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5"/>
+          <path d="M20 20l-4.2-4.2"/>
+        </svg>
+        <span class="header-search-lbl">Search</span>
+      </button>
+      <button type="button" id="open-bag" aria-label="Open styling bag and saved items">
+        <svg width="20" height="22" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <path d="M4 8h16l1 16H3L4 8zM8 8V6a4 4 0 0 1 8 0v2"/>
+        </svg>
+        <span data-cart-count>0</span>
+      </button>
+    </div>
   </header>
 
   <main>
+    <div id="home-views">
     <runway-section
       id="runway"
       class="rw rw--add-icon rw--popup rw--list has-dividers has-border"
@@ -248,7 +258,7 @@
       <div class="sf-container">
         <div class="sf-split">
           <figure class="sf-editorial-frame">
-            <img src="./assets/editorial-studio-campaign.jpg" width="1200" height="896" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Editorial silhouette study in charcoal knitwear and wide-leg trousers">
+            <img src="/assets/editorial-studio-campaign.jpg" width="1200" height="896" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Editorial silhouette study in charcoal knitwear and wide-leg trousers">
             <figcaption class="sf-editorial-cap">Season 26 Studio Study — Grounded Five-Layer Fit Architecture</figcaption>
           </figure>
 
@@ -318,6 +328,12 @@
         </div>
       </div>
     </section>
+    </div>
+
+    <section id="pdp-view" class="sf-pdp-view" aria-labelledby="pdp-title" hidden></section>
+    <section id="search-view" class="sf-search-view" aria-labelledby="search-page-title" hidden></section>
+    <section id="info-page-view" class="sf-info-view" aria-labelledby="info-page-title" hidden></section>
+    <section id="fitting-room-view" class="sf-fr-view" aria-labelledby="fr-title" hidden></section>
   </main>
 
   <footer id="atelier" class="site-footer" aria-labelledby="atelier-heading">
@@ -332,22 +348,22 @@
         <div class="sf-footer-col">
           <h3>Explore</h3>
           <ul>
-            <li><button type="button" class="sf-footer-link" data-rw-switch-scroll="women">Women’s Runway</button></li>
-            <li><button type="button" class="sf-footer-link" data-rw-switch-scroll="men">Men’s Runway</button></li>
-            <li><a href="#lookbook">Editorial Lookbook</a></li>
-            <li><a href="#collection">Archive Collection</a></li>
-            <li><a href="#silhouettes">Five-Layer System</a></li>
+            <li><a href="/collections/women" data-spa-link>Women’s Collection</a></li>
+            <li><a href="/collections/men" data-spa-link>Men’s Collection</a></li>
+            <li><a href="/fitting-room" data-spa-link>Atelier 3D Fitting Room</a></li>
+            <li><a href="/search" data-spa-link>Search Archive</a></li>
+            <li><a href="/pages/about" data-spa-link>Our Story &amp; Craft</a></li>
           </ul>
         </div>
 
         <div class="sf-footer-col">
-          <h3>Categories &amp; Fit</h3>
+          <h3>Client Services</h3>
           <ul>
             <li><button type="button" class="sf-footer-link" data-sf-filter-jump="footwear">01 · Footwear</button></li>
             <li><button type="button" class="sf-footer-link" data-sf-filter-jump="bottoms">02 · Trousers &amp; Skirts</button></li>
-            <li><button type="button" class="sf-footer-link" data-sf-filter-jump="tops">03–04 · Tees, Knits &amp; Coats</button></li>
-            <li><button type="button" class="sf-footer-link" data-sf-filter-jump="headwear">05 · Bags &amp; Headwear</button></li>
             <li><button type="button" class="sf-footer-link" data-sf-guide-jump="women-footwear">Size Conversion Charts</button></li>
+            <li><a href="/pages/shipping" data-spa-link>Shipping &amp; Returns</a></li>
+            <li><a href="/pages/contact" data-spa-link>Private Styling Contact</a></li>
           </ul>
         </div>
 
@@ -447,7 +463,8 @@
         </div>
 
         <div id="drawer-panel-wishlist" role="tabpanel" aria-labelledby="drawer-tab-wishlist" hidden>
-          <p class="bag-note">Pieces bookmarked across Women’s &amp; Men’s edits. Choose a size to move any piece into your bag.</p>
+          <p class="bag-note">Pieces and runway edits bookmarked across Women’s &amp; Men’s capsules.</p>
+          <div id="saved-looks-list" class="saved-looks-list" hidden></div>
           <div id="wishlist-items"></div>
         </div>
       </div>
@@ -508,7 +525,27 @@
             </svg>
           </button>
         </div>
+        <div class="qv-secondary-links">
+          <a href="/products/" id="qv-pdp-link" class="sf-link-btn">View full details →</a>
+          <a href="/fitting-room" id="qv-3d-link" class="sf-link-btn">Try in 3D Fitting Room</a>
+        </div>
       </div>
+    </div>
+  </dialog>
+
+  <!-- Predictive Search Modal -->
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-dialog-title">
+    <div class="search-dialog-shell">
+      <div class="search-dialog-head">
+        <h2 id="search-dialog-title" class="rw__sr">Search Runway Atelier</h2>
+        <form id="predictive-search-form" class="search-dialog-form" role="search">
+          <label for="predictive-search-input" class="rw__sr">Search pieces, fabrics, SKUs, or runway looks</label>
+          <input id="predictive-search-input" type="search" placeholder="Search wool trench, loafers, Biella merino, Tailored Atelier..." autocomplete="off">
+          <button type="submit" class="search-submit-btn">See all</button>
+        </form>
+        <button type="button" id="close-search" class="search-close-btn" aria-label="Close search">×</button>
+      </div>
+      <div class="search-dialog-body" id="predictive-search-results"></div>
     </div>
   </dialog>
 
@@ -533,6 +570,7 @@
 
   <div id="bag-status" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./runway.js"></script>
+  <script type="module" src="/runway.js"></script>
+  <script type="module" src="/store-views.js"></script>
 </body>
 </html>

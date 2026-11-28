@@ -27,7 +27,7 @@ Before implementing changes, every finding in `docs/fashion-atelier-theme-audit-
 ## 2. Phase-by-Phase Roadmap & Verification Gates
 
 ### Phase 1 — Data Hygiene, Variant Media Integrity, Lighting Filter & Cart Bundle Loop
-- **Status:** `[ ] Pending`
+- **Status:** `[x] Completed`
 - **Scope:**
   1. Clean all 27 SKUs in `public/catalog.js` (remove `"Nikey | Password: 1"`, `"From the original lookbook"`, prototype slugs, and external Shopify URLs).
   2. Eliminate all cross-category variant image mismatches (`w-taupe-tote`, `w-espresso-loafers`, `w-ankle-boots`, `w-cream-trousers`, `w-satin-maxi-skirt`, `w-ivory-ribbed-tank`, `w-boxy-black-tee`, `tshirt`, `w-charcoal-blazer`, `w-olive-trench`, `utility-twill-cap`, `ribbed-knit-marvin`) using matching-silhouette imagery + tonal `mediaFilter` and honest colorway preview indication.
@@ -89,3 +89,4 @@ Before implementing changes, every finding in `docs/fashion-atelier-theme-audit-
 
 *(Updated after each completed phase)*
 - **Baseline (2026-11-28):** Local repository initialized, audit specification archived under `docs/fashion-atelier-theme-audit-1.md`, master plan recorded in `ATELIER_EXECUTION_PLAN.md`.
+- **Phase 1 Completed (2026-11-28):** Standardized all 27 catalog SKUs (removed prototype vendors/names/URLs), eliminated cross-silhouette swatch mismatches using calibrated `mediaFilter` + preview labels, mounted the Runway lighting filter bar (`Studio` · `Warm` · `Cool` · `Noir`), fixed `Add all pieces`, implemented 10% Full Look Edit bundle discount detection (`computeCartSummary`), and built the Checkout & Order Confirmation flow. Verified with `npm run lint`, `node --test public/*.test.js` (22/22 passing), and headless Chromium verification + visual screenshot inspection (`0` console/page errors, `Order #ATL-2947`).
