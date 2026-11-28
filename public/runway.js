@@ -1,4 +1,5 @@
 import { resolveSizeGuideCategory, getSizeGuideChart } from './size-guide.js';
+import { LOOK_GRADES, DEFAULT_GRADE, resolveLookGrade, getLookGradePreset } from './look-filters.js';
 import {
   ALLOWED_HOST,
   CATALOG_DATA,
@@ -7,7 +8,9 @@ import {
   LOOKBOOK_EDITS,
   getLooksByGender,
   getPinSpecsByGender,
+  getSwatchForItem,
   computeBagTotals,
+  computeCartSummary,
   computeFreeShippingProgress,
   computeLookBundlePricing,
   queryCollectionItems,
@@ -19,6 +22,8 @@ import {
   const STORAGE_KEY = 'runway-styling-bag-v3';
   const WISHLIST_STORAGE_KEY = 'runway-wishlist-v1';
   const GENDER_STORAGE_KEY = 'runway-gender-v1';
+  const GRADE_STORAGE_KEY = 'runway-look-grade-v1';
+  const ORDERS_STORAGE_KEY = 'runway-orders-v1';
 
   const moneyFmt = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -198,12 +203,24 @@ import {
     let variantIndex = null;
     let toastTimer = null;
     let activeTab = 'bag';
+    let bagStage = 'cart'; // 'cart' | 'checkout' | 'confirm'
 
     const dialog = document.getElementById('bag-dialog');
     const openBtn = document.getElementById('open-bag');
     const closeBtn = document.getElementById('close-bag');
+    const cartViewEl = document.getElementById('bag-cart-view');
+    const checkoutPanelEl = document.getElementById('bag-checkout-panel');
+    const checkoutBackBtn = document.getElementById('checkout-back');
+    const checkoutSummaryEl = document.getElementById('checkout-summary');
+    const checkoutErrorEl = document.getElementById('checkout-error');
+    const confirmPanelEl = document.getElementById('bag-confirmation-panel');
+    const confirmNumberEl = document.getElementById('confirm-order-number');
+    const confirmCopyEl = document.getElementById('confirm-order-copy');
+    const confirmReceiptEl = document.getElementById('confirm-order-receipt');
+    const confirmContinueBtn = document.getElementById('confirm-continue');
     const itemsEl = document.getElementById('bag-items');
     const wishlistEl = document.getElementById('wishlist-items');
+    const summaryBreakdownEl = document.getElementById('bag-summary-breakdown');
     const totalEl = document.getElementById('bag-total');
     const footEl = document.getElementById('bag-drawer-foot');
     const shippingBarEl = document.getElementById('bag-shipping-bar');
@@ -212,6 +229,7 @@ import {
     const shippingFillEl = document.getElementById('bag-shipping-fill');
     const upsellsEl = document.getElementById('bag-upsells');
     const upsellsListEl = document.getElementById('bag-upsells-list');
+    const checkoutBtn = document.getElementById('checkout-bag');
     const exportBtn = document.getElementById('export-bag');
     const copyBtn = document.getElementById('copy-bag');
     const clearBtn = document.getElementById('clear-bag');
@@ -300,6 +318,15 @@ import {
       }
     }
 
+    function setBagStage(nextStage) {
+      bagStage = nextStage;
+      if (cartViewEl) cartViewEl.hidden = nextStage !== 'cart';
+      if (checkoutPanelEl) checkoutPanelEl.hidden = nextStage !== 'checkout';
+      if (confirmPanelEl) confirmPanelEl.hidden = nextStage !== 'confirm';
+      if (footEl) footEl.hidden = activeTab !== 'bag' || nextStage !== 'cart';
+      if (shippingBarEl) shippingBarEl.hidden = activeTab !== 'bag' || nextStage !== 'cart';
+    }
+
     function switchTab(tabName) {
       activeTab = tabName === 'wishlist' ? 'wishlist' : 'bag';
       drawerTabs.forEach((tab) => {
@@ -309,11 +336,12 @@ import {
       });
       if (bagPanelEl) bagPanelEl.hidden = activeTab !== 'bag';
       if (wishlistPanelEl) wishlistPanelEl.hidden = activeTab !== 'wishlist';
-      if (footEl) footEl.hidden = activeTab !== 'bag';
-      if (shippingBarEl) shippingBarEl.hidden = activeTab !== 'bag';
       if (activeTab === 'wishlist') {
+        if (footEl) footEl.hidden = true;
+        if (shippingBarEl) shippingBarEl.hidden = true;
         renderWishlist();
       } else {
+        setBagStage(bagStage === 'confirm' && entries.length === 0 ? 'confirm' : 'cart');
         render();
       }
     }
@@ -481,7 +509,12 @@ import {
         p.className = 'bag-note';
         p.textContent = 'Your styling bag is empty. Choose a size beside a runway piece or archive item to save it.';
         itemsEl.appendChild(p);
+        if (summaryBreakdownEl) {
+          summaryBreakdownEl.hidden = true;
+          summaryBreakdownEl.textContent = '';
+        }
         totalEl.textContent = '';
+        if (checkoutBtn) checkoutBtn.disabled = true;
         exportBtn.disabled = true;
         if (copyBtn) copyBtn.disabled = true;
         if (clearBtn) clearBtn.disabled = true;
@@ -494,16 +527,13 @@ import {
         if (!found) continue;
         const { item, variant } = found;
         const sizeLabel = variant.o.join(' / ');
+        const matchedSwatch = getSwatchForItem(item, entry.color);
+        const displayImage = (matchedSwatch && matchedSwatch.image) || item.image;
+        const mediaFilter = (matchedSwatch && matchedSwatch.mediaFilter) || '';
 
-        let displayImage = item.image;
-        if (entry.color && Array.isArray(item.swatches)) {
-          const sw = item.swatches.find((s) => s.name === entry.color);
-          if (sw && sw.image) displayImage = sw.image;
-        }
-
-        const isAnchor = typeof item.url === 'string' && item.url.startsWith('#');
+        const isInternal = typeof item.url === 'string' && (item.url.startsWith('#') || item.url.startsWith('/'));
         let resolvedUrl = item.url || '#collection';
-        if (!isAnchor) {
+        if (!isInternal) {
           const parsedUrl = new URL(item.url);
           if (parsedUrl.hostname !== ALLOWED_HOST) {
             throw new Error('Invalid product host');
@@ -517,6 +547,7 @@ import {
         const img = document.createElement('img');
         img.src = displayImage;
         applyImgFramingClass(img, displayImage);
+        if (mediaFilter) img.style.filter = mediaFilter;
         img.alt = item.name;
         img.width = 64;
         img.height = 82;
@@ -586,10 +617,12 @@ import {
 
         const link = document.createElement('a');
         link.href = resolvedUrl;
-        if (isAnchor) {
-          link.textContent = 'View in archive';
-          link.addEventListener('click', () => {
+        if (isInternal) {
+          link.textContent = 'View piece';
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
             if (dialog && dialog.open) dialog.close();
+            QuickViewModal.open(item.id, { triggerEl: openBtn });
           });
         } else {
           link.target = '_blank';
@@ -616,9 +649,37 @@ import {
         itemsEl.appendChild(row);
       }
 
-      const { count, subtotal } = computeBagTotals(entries, variantMap);
-      updateShippingProgress(subtotal);
-      totalEl.textContent = `${count} ${count === 1 ? 'piece' : 'pieces'} · Subtotal ${moneyFmt.format(subtotal)}`;
+      const summary = computeCartSummary(entries, variantMap);
+      updateShippingProgress(summary.finalTotal);
+
+      if (summaryBreakdownEl) {
+        summaryBreakdownEl.textContent = '';
+        if (summary.bundleDiscount > 0) {
+          summaryBreakdownEl.hidden = false;
+          const subRow = document.createElement('div');
+          subRow.className = 'bag-summary-row';
+          subRow.innerHTML = '<span>Pieces subtotal</span><span></span>';
+          subRow.lastChild.textContent = moneyFmt.format(summary.subtotal);
+          summaryBreakdownEl.appendChild(subRow);
+
+          for (const lk of summary.matchedLooks) {
+            const discRow = document.createElement('div');
+            discRow.className = 'bag-summary-row is-discount';
+            const lbl = document.createElement('span');
+            lbl.textContent = `Full Look Edit (${lk.name} · 10% off)`;
+            const val = document.createElement('span');
+            val.textContent = `−${moneyFmt.format(lk.savings)}`;
+            discRow.appendChild(lbl);
+            discRow.appendChild(val);
+            summaryBreakdownEl.appendChild(discRow);
+          }
+        } else {
+          summaryBreakdownEl.hidden = true;
+        }
+      }
+
+      totalEl.textContent = `${summary.count} ${summary.count === 1 ? 'piece' : 'pieces'} · Total ${moneyFmt.format(summary.finalTotal)}`;
+      if (checkoutBtn) checkoutBtn.disabled = false;
       exportBtn.disabled = false;
       if (copyBtn) copyBtn.disabled = false;
       if (clearBtn) clearBtn.disabled = false;
@@ -713,8 +774,51 @@ import {
       showToast('Styling bag cleared');
     }
 
+    function openCheckout() {
+      if (entries.length === 0) return;
+      const { variantMap } = ensureCatalog();
+      const summary = computeCartSummary(entries, variantMap);
+      const shippingProgress = computeFreeShippingProgress(summary.finalTotal, FREE_SHIPPING_THRESHOLD);
+      const shippingCost = shippingProgress.unlocked ? 0 : 18;
+      const orderTotal = summary.finalTotal + shippingCost;
+
+      if (checkoutSummaryEl) {
+        checkoutSummaryEl.textContent = '';
+        const rows = [
+          [`Items (${summary.count})`, moneyFmt.format(summary.subtotal)],
+        ];
+        if (summary.bundleDiscount > 0) {
+          rows.push(['Full Look Edit Savings (10%)', `−${moneyFmt.format(summary.bundleDiscount)}`]);
+        }
+        rows.push(['Express Shipping', shippingCost === 0 ? 'Complimentary' : moneyFmt.format(shippingCost)]);
+        rows.push(['Order Total', moneyFmt.format(orderTotal)]);
+
+        rows.forEach(([labelText, valText], i) => {
+          const r = document.createElement('div');
+          r.className = `bag-summary-row${i === rows.length - 1 ? ' is-bold' : ''}`;
+          const l = document.createElement('span');
+          l.textContent = labelText;
+          const v = document.createElement('span');
+          v.textContent = valText;
+          r.appendChild(l);
+          r.appendChild(v);
+          checkoutSummaryEl.appendChild(r);
+        });
+      }
+      if (checkoutErrorEl) {
+        checkoutErrorEl.hidden = true;
+        checkoutErrorEl.textContent = '';
+      }
+      setBagStage('checkout');
+      const nameInput = document.getElementById('co-name');
+      if (nameInput) nameInput.focus({ preventScroll: true });
+    }
+
     function openDrawer(tab = 'bag') {
       if (!dialog) return;
+      if (bagStage === 'confirm' && entries.length > 0) {
+        bagStage = 'cart';
+      }
       switchTab(tab);
       if (typeof dialog.showModal === 'function') {
         if (!dialog.open) dialog.showModal();
@@ -763,6 +867,97 @@ import {
           if (e.target === dialog) {
             dialog.close();
           }
+        });
+      }
+
+      if (checkoutBtn) checkoutBtn.addEventListener('click', openCheckout);
+      if (checkoutBackBtn) {
+        checkoutBackBtn.addEventListener('click', () => {
+          setBagStage('cart');
+          render();
+        });
+      }
+      if (checkoutPanelEl) {
+        checkoutPanelEl.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = (document.getElementById('co-name')?.value || '').trim();
+          const email = (document.getElementById('co-email')?.value || '').trim();
+          const address = (document.getElementById('co-address')?.value || '').trim();
+          const city = (document.getElementById('co-city')?.value || '').trim();
+          const postal = (document.getElementById('co-postal')?.value || '').trim();
+
+          if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !address || !city || !postal) {
+            if (checkoutErrorEl) {
+              checkoutErrorEl.textContent = 'Please complete all shipping fields with a valid email address.';
+              checkoutErrorEl.hidden = false;
+            }
+            return;
+          }
+
+          const { variantMap } = ensureCatalog();
+          const summary = computeCartSummary(entries, variantMap);
+          const shippingProgress = computeFreeShippingProgress(summary.finalTotal, FREE_SHIPPING_THRESHOLD);
+          const shippingCost = shippingProgress.unlocked ? 0 : 18;
+          const totalPaid = summary.finalTotal + shippingCost;
+          const orderNum = `ATL-${Math.floor(1000 + Math.random() * 9000)}`;
+
+          const receiptLines = entries.map((entry) => {
+            const found = variantMap.get(entry.id);
+            return found ? `${entry.quantity}× ${found.item.name} (${found.variant.o.join('/')})` : '';
+          }).filter(Boolean);
+
+          try {
+            const existingOrders = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) || '[]');
+            const orderRecord = {
+              orderNum,
+              date: new Date().toISOString(),
+              customer: { name, email, address, city, postal },
+              items: receiptLines,
+              total: totalPaid,
+            };
+            localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify([orderRecord, ...(Array.isArray(existingOrders) ? existingOrders : [])].slice(0, 10)));
+          } catch {
+            // ignore storage errors
+          }
+
+          if (confirmNumberEl) confirmNumberEl.textContent = `Order #${orderNum}`;
+          if (confirmCopyEl) {
+            confirmCopyEl.textContent = `Thank you, ${name}. Receipt prepared for ${email} shipping to ${address}, ${city} ${postal}.`;
+          }
+          if (confirmReceiptEl) {
+            confirmReceiptEl.textContent = '';
+            receiptLines.forEach((line) => {
+              const p = document.createElement('div');
+              p.textContent = line;
+              confirmReceiptEl.appendChild(p);
+            });
+            const totLine = document.createElement('div');
+            totLine.className = 'bag-summary-row';
+            totLine.style.marginTop = '6px';
+            totLine.style.fontWeight = '600';
+            const l = document.createElement('span');
+            l.textContent = 'Confirmed Total';
+            const v = document.createElement('span');
+            v.textContent = moneyFmt.format(totalPaid);
+            totLine.appendChild(l);
+            totLine.appendChild(v);
+            confirmReceiptEl.appendChild(totLine);
+          }
+
+          entries = [];
+          save();
+          updateCounters();
+          checkoutPanelEl.reset();
+          setBagStage('confirm');
+          showToast(`Order #${orderNum} confirmed`);
+        });
+      }
+
+      if (confirmContinueBtn && dialog) {
+        confirmContinueBtn.addEventListener('click', () => {
+          setBagStage('cart');
+          render();
+          dialog.close();
         });
       }
 
@@ -897,6 +1092,7 @@ import {
     const swatchSection = document.getElementById('qv-swatch-section');
     const swatchesEl = document.getElementById('qv-swatches');
     const colorLabelEl = document.getElementById('qv-color-label');
+    const swatchNoteEl = document.getElementById('qv-swatch-note');
     const sizeLabelEl = document.getElementById('qv-size-label');
     const guideBtn = document.getElementById('qv-guide-btn');
     const sizesEl = document.getElementById('qv-sizes');
@@ -909,14 +1105,15 @@ import {
     let lastTrigger = null;
     let addTimer = 0;
 
-    function setMainImage(src, altText) {
+    function setMainImage(src, altText, filterCss = '') {
       if (!mainImg) return;
       mainImg.src = src;
+      mainImg.style.filter = filterCss || '';
       applyImgFramingClass(mainImg, src);
       mainImg.alt = altText;
       if (thumbsEl) {
         thumbsEl.querySelectorAll('.qv-thumb-btn').forEach((btn) => {
-          btn.classList.toggle('is-active', btn.dataset.thumbSrc === src);
+          btn.classList.toggle('is-active', btn.dataset.thumbSrc === src && (btn.dataset.thumbFilter || '') === (filterCss || ''));
         });
       }
     }
@@ -935,6 +1132,7 @@ import {
 
       const activeSwatch = swatches[activeColorIdx] || null;
       const primarySrc = (activeSwatch && activeSwatch.image) || item.image;
+      const primaryFilter = (activeSwatch && activeSwatch.mediaFilter) || '';
 
       if (brandEl) {
         const gLabel = item.gender === 'women' ? 'Women’s Atelier' : 'Men’s Archive';
@@ -948,29 +1146,35 @@ import {
       // Build thumbnails
       if (thumbsEl) {
         thumbsEl.textContent = '';
-        const candidateUrls = [primarySrc];
-        if (item.hoverImage && !candidateUrls.includes(item.hoverImage)) candidateUrls.push(item.hoverImage);
-        for (const sw of swatches) {
-          if (sw.image && !candidateUrls.includes(sw.image)) candidateUrls.push(sw.image);
+        const mediaEntries = [{ src: primarySrc, filter: primaryFilter }];
+        if (item.hoverImage && !mediaEntries.some((m) => m.src === item.hoverImage && !m.filter)) {
+          mediaEntries.push({ src: item.hoverImage, filter: '' });
         }
-        candidateUrls.forEach((src, i) => {
+        for (const sw of swatches) {
+          if (sw.image && !mediaEntries.some((m) => m.src === sw.image && m.filter === (sw.mediaFilter || ''))) {
+            mediaEntries.push({ src: sw.image, filter: sw.mediaFilter || '' });
+          }
+        }
+        mediaEntries.forEach((m, i) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `qv-thumb-btn${i === 0 ? ' is-active' : ''}`;
-          btn.dataset.thumbSrc = src;
+          btn.dataset.thumbSrc = m.src;
+          btn.dataset.thumbFilter = m.filter;
           btn.setAttribute('aria-label', `Inspect angle ${i + 1} of ${item.name}`);
           const im = document.createElement('img');
-          im.src = src;
-          applyImgFramingClass(im, src);
+          im.src = m.src;
+          if (m.filter) im.style.filter = m.filter;
+          applyImgFramingClass(im, m.src);
           im.alt = '';
           im.referrerPolicy = 'no-referrer';
           btn.appendChild(im);
-          btn.addEventListener('click', () => setMainImage(src, item.name));
+          btn.addEventListener('click', () => setMainImage(m.src, item.name, m.filter));
           thumbsEl.appendChild(btn);
         });
       }
 
-      setMainImage(primarySrc, item.name);
+      setMainImage(primarySrc, item.name, primaryFilter);
 
       // Swatches
       if (swatchSection && swatchesEl && colorLabelEl) {
@@ -978,6 +1182,10 @@ import {
         if (swatches.length > 0) {
           swatchSection.hidden = false;
           colorLabelEl.textContent = activeSwatch ? activeSwatch.name : '';
+          if (swatchNoteEl) {
+            swatchNoteEl.hidden = !(activeSwatch && activeSwatch.isColorPreview);
+            swatchNoteEl.textContent = activeSwatch && activeSwatch.isColorPreview ? 'Tonal colorway preview on garment silhouette' : '';
+          }
           swatches.forEach((sw, idx) => {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -988,11 +1196,15 @@ import {
             btn.addEventListener('click', () => {
               activeColorIdx = idx;
               colorLabelEl.textContent = sw.name;
+              if (swatchNoteEl) {
+                swatchNoteEl.hidden = !sw.isColorPreview;
+                swatchNoteEl.textContent = sw.isColorPreview ? 'Tonal colorway preview on garment silhouette' : '';
+              }
               swatchesEl.querySelectorAll('.sf-swatch-btn').forEach((b, bi) => {
                 b.classList.toggle('is-active', bi === idx);
                 b.setAttribute('aria-pressed', bi === idx ? 'true' : 'false');
               });
-              if (sw.image) setMainImage(sw.image, `${item.name} in ${sw.name}`);
+              if (sw.image) setMainImage(sw.image, `${item.name} in ${sw.name}`, sw.mediaFilter || '');
             });
             swatchesEl.appendChild(btn);
           });
@@ -1219,6 +1431,7 @@ import {
       this._liveEl = this.querySelector('[data-rw-live]');
       this._piecesEl = this.querySelector('[data-rw-pieces]');
       this._autoBtn = this.querySelector('[data-rw-auto]');
+      this._gradeBar = this.querySelector('[data-rw-grade-bar]');
       this._panelEl = this.querySelector('.rw__panel');
       this._lbEl = this.querySelector('[data-rw-lb]');
       this._lbStage = this.querySelector('[data-rw-lb-stage]');
@@ -1294,7 +1507,17 @@ import {
       }
       this._gender = savedGender;
 
+      let savedGrade = DEFAULT_GRADE;
+      try {
+        savedGrade = resolveLookGrade(localStorage.getItem(GRADE_STORAGE_KEY));
+      } catch {
+        savedGrade = DEFAULT_GRADE;
+      }
+      this._grade = savedGrade;
+
       this._cleanups = [];
+      this._initGradeBar();
+      this._setGrade(this._grade, false);
       this._buildGenderViews(this._gender, true);
       this._setupListeners();
 
@@ -1414,6 +1637,43 @@ import {
       if (announce && this._liveEl) {
         const label = resolved === 'women' ? 'Women’s Tailoring' : 'Men’s Archive';
         this._liveEl.textContent = `Switched runway to ${label} — Look 01`;
+      }
+    }
+
+    _initGradeBar() {
+      if (!this._gradeBar) return;
+      this._gradeBar.textContent = '';
+      for (const preset of LOOK_GRADES) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rw__grade-btn';
+        btn.dataset.rwGrade = preset.id;
+        btn.title = preset.description;
+        btn.textContent = preset.label;
+        btn.setAttribute('aria-pressed', preset.id === this._grade ? 'true' : 'false');
+        this._gradeBar.appendChild(btn);
+      }
+    }
+
+    _setGrade(gradeId, announce = true) {
+      const preset = getLookGradePreset(gradeId);
+      this._grade = preset.id;
+      try {
+        localStorage.setItem(GRADE_STORAGE_KEY, preset.id);
+      } catch {
+        // ignore
+      }
+      this.style.setProperty('--rw-stage-filter', preset.cssFilter || 'none');
+      this.style.setProperty('--rw-c-stage', preset.stageBg || '#ffffff');
+      if (this._gradeBar) {
+        this._gradeBar.querySelectorAll('[data-rw-grade]').forEach((btn) => {
+          const active = btn.dataset.rwGrade === preset.id;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+      if (announce && this._liveEl) {
+        this._liveEl.textContent = `Lighting preset: ${preset.label} — ${preset.description}`;
       }
     }
 
@@ -1679,6 +1939,8 @@ import {
             liEl.className = 'rw__item';
             liEl.dataset.rwCard = String(ii + 1);
             liEl.dataset.title = item.name;
+            liEl.dataset.defaultColor =
+              Array.isArray(item.swatches) && item.swatches[0] ? item.swatches[0].name : '';
             liEl.style.setProperty('--i', String(ii + 1));
 
             const media = document.createElement('div');
@@ -2836,7 +3098,7 @@ import {
 
       card.classList.add('is-loading');
       try {
-        StylingBag.add([{ id: variantId, quantity: 1 }]);
+        StylingBag.add([{ id: variantId, quantity: 1, color: card.dataset.defaultColor || '' }]);
         this._markAdded(card);
         this._checkComplete(panel);
       } catch (err) {
@@ -2862,10 +3124,11 @@ import {
 
       for (const card of cards) {
         const directId = Number(card.dataset.variantId);
+        const selectedId = Number(card.dataset.selected);
         if (Number.isSafeInteger(directId)) {
-          ready.push({ card, id: directId });
-        } else if (card.dataset.touched === '1' && Number.isSafeInteger(Number(card.dataset.selected))) {
-          ready.push({ card, id: Number(card.dataset.selected) });
+          ready.push({ card, id: directId, color: card.dataset.defaultColor || '' });
+        } else if (Number.isSafeInteger(selectedId) && selectedId > 0) {
+          ready.push({ card, id: selectedId, color: card.dataset.defaultColor || '' });
         } else {
           pending.push(card);
         }
@@ -2875,7 +3138,7 @@ import {
         cta.classList.add('is-loading');
         ready.forEach(({ card }) => card.classList.add('is-loading'));
         try {
-          StylingBag.add(ready.map(({ id }) => ({ id, quantity: 1 })));
+          StylingBag.add(ready.map(({ id, color }) => ({ id, quantity: 1, color })));
           ready.forEach(({ card }) => this._markAdded(card));
         } catch (err) {
           ready.forEach(({ card }) => card.classList.remove('is-loading'));
@@ -2927,6 +3190,14 @@ import {
       if (genderBtn) {
         this._engage();
         this._setGender(genderBtn.dataset.rwGender, true);
+        return;
+      }
+
+      // Lighting grade preset
+      const gradeBtn = target.closest('[data-rw-grade]');
+      if (gradeBtn) {
+        this._engage();
+        this._setGrade(gradeBtn.dataset.rwGrade, true);
         return;
       }
 
@@ -3697,6 +3968,9 @@ import {
         const img = document.createElement('img');
         img.src = primarySrc;
         applyImgFramingClass(img, primarySrc);
+        if (activeSwatch && activeSwatch.mediaFilter) {
+          img.style.filter = activeSwatch.mediaFilter;
+        }
         img.alt = item.name;
         img.loading = 'lazy';
         img.decoding = 'async';
@@ -3714,7 +3988,7 @@ import {
         );
         media.appendChild(img);
 
-        if (item.hoverImage && item.hoverImage !== primarySrc) {
+        if (item.hoverImage && item.hoverImage !== primarySrc && !(activeSwatch && activeSwatch.isColorPreview)) {
           media.classList.add('is-has-hover');
           const hoverImg = document.createElement('img');
           hoverImg.className = 'sf-card-img-hover';
@@ -3790,7 +4064,9 @@ import {
           swatchesWrap.className = 'sf-swatches';
           const colorText = document.createElement('span');
           colorText.className = 'sf-color-label';
-          colorText.textContent = activeSwatch ? activeSwatch.name : '';
+          colorText.textContent = activeSwatch
+            ? (activeSwatch.isColorPreview ? `${activeSwatch.name} (preview)` : activeSwatch.name)
+            : '';
 
           swatches.forEach((sw, idx) => {
             const sBtn = document.createElement('button');
@@ -3805,11 +4081,17 @@ import {
                 b.classList.toggle('is-active', bi === idx);
                 b.setAttribute('aria-pressed', bi === idx ? 'true' : 'false');
               });
-              colorText.textContent = sw.name;
-              if (sw.image) {
-                img.src = sw.image;
-                applyImgFramingClass(img, sw.image);
+              colorText.textContent = sw.isColorPreview ? `${sw.name} (preview)` : sw.name;
+              const nextSrc = sw.image || item.image;
+              if (nextSrc) {
+                img.src = nextSrc;
+                applyImgFramingClass(img, nextSrc);
               }
+              img.style.filter = sw.mediaFilter || '';
+              media.classList.toggle(
+                'is-has-hover',
+                Boolean(item.hoverImage && item.hoverImage !== nextSrc && !sw.isColorPreview && media.querySelector('.sf-card-img-hover'))
+              );
             });
             swatchesWrap.appendChild(sBtn);
           });

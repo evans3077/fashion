@@ -10,7 +10,8 @@
   <meta property="og:description" content="Six looks, styled head to toe. Explore the runway, isolate a look, and tap a pin to see the piece.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
   <link rel="preload" as="image" href="./assets/women-look-1.webp" fetchpriority="high">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -92,6 +93,7 @@
                 <h1 class="rw__title">Try the Look.</h1>
                 <p class="rw__sub">Twelve runway looks across Women &amp; Men, styled from the shoes up. Tap a pin to inspect any layer.</p>
               </div>
+              <div class="rw__grade-bar" role="group" aria-label="Runway lighting preset" data-rw-grade-bar></div>
               <span class="rw__sr" aria-live="polite" aria-atomic="true" data-rw-live></span>
             </div>
 
@@ -393,13 +395,54 @@
 
       <div class="bag-drawer-body">
         <div id="drawer-panel-bag" role="tabpanel" aria-labelledby="drawer-tab-bag">
-          <p class="bag-note">Your curated shortlist. Adjust quantities, add complementary accessories, or export your outfit list below.</p>
-          <div id="bag-items"></div>
-          <div class="bag-upsells" id="bag-upsells">
-            <div class="bag-upsells-head">
-              <h3>Pair With Your Edit</h3>
+          <div id="bag-cart-view">
+            <p class="bag-note">Your curated shortlist. Add a complete runway look to unlock 10% Full Look Edit savings automatically.</p>
+            <div id="bag-items"></div>
+            <div class="bag-upsells" id="bag-upsells">
+              <div class="bag-upsells-head">
+                <h3>Pair With Your Edit</h3>
+              </div>
+              <div class="bag-upsells-list" id="bag-upsells-list"></div>
             </div>
-            <div class="bag-upsells-list" id="bag-upsells-list"></div>
+          </div>
+
+          <form id="bag-checkout-panel" class="bag-checkout" novalidate hidden>
+            <button type="button" id="checkout-back" class="bag-back-btn">← Back to styling bag</button>
+            <h3 class="bag-checkout-title">Atelier Order Checkout</h3>
+            <p class="bag-note">Simulated atelier storefront checkout — review your shipping details and order summary below.</p>
+            <div class="bag-checkout-summary" id="checkout-summary"></div>
+            <div class="bag-field">
+              <label for="co-name">Full name</label>
+              <input id="co-name" name="fullName" type="text" autocomplete="name" placeholder="Claire Laurent" required>
+            </div>
+            <div class="bag-field">
+              <label for="co-email">Email address</label>
+              <input id="co-email" name="email" type="email" autocomplete="email" placeholder="claire@studio.com" required>
+            </div>
+            <div class="bag-field">
+              <label for="co-address">Street address</label>
+              <input id="co-address" name="address" type="text" autocomplete="street-address" placeholder="142 Mercer Street, Suite 4B" required>
+            </div>
+            <div class="bag-field-row">
+              <div class="bag-field">
+                <label for="co-city">City</label>
+                <input id="co-city" name="city" type="text" autocomplete="address-level2" placeholder="New York" required>
+              </div>
+              <div class="bag-field">
+                <label for="co-postal">Postal code</label>
+                <input id="co-postal" name="postal" type="text" autocomplete="postal-code" placeholder="10012" required>
+              </div>
+            </div>
+            <p id="checkout-error" class="bag-checkout-error" role="alert" hidden></p>
+            <button type="submit" id="place-order-btn" class="bag-primary-btn">Place Atelier Order</button>
+          </form>
+
+          <div id="bag-confirmation-panel" class="bag-confirm" hidden>
+            <p class="bag-confirm-kicker">Order Confirmed</p>
+            <h3 class="bag-confirm-title" id="confirm-order-number">Order #ATL-1001</h3>
+            <p class="bag-note" id="confirm-order-copy">Your atelier order summary has been recorded below.</p>
+            <div class="bag-confirm-receipt" id="confirm-order-receipt"></div>
+            <button type="button" id="confirm-continue" class="bag-primary-btn">Continue Exploring Runway</button>
           </div>
         </div>
 
@@ -410,8 +453,10 @@
       </div>
 
       <div class="bag-drawer-foot" id="bag-drawer-foot">
+        <div id="bag-summary-breakdown" class="bag-summary-breakdown" hidden></div>
         <p id="bag-total"></p>
         <div class="bag-actions">
+          <button type="button" id="checkout-bag" class="bag-primary-btn">Proceed to Checkout</button>
           <button type="button" id="export-bag">Download outfit shortlist</button>
           <div class="bag-actions-row">
             <button type="button" id="copy-bag" class="bag-secondary-btn">Copy shortlist</button>
@@ -444,6 +489,7 @@
             <span class="qv-selected-val" id="qv-color-label"></span>
           </div>
           <div class="qv-swatches" id="qv-swatches"></div>
+          <p class="qv-swatch-note" id="qv-swatch-note" hidden></p>
         </div>
 
         <div class="qv-section">

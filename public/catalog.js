@@ -1,6 +1,7 @@
 export const ALLOWED_HOST = 'nike-makknzjs.myshopify.com';
 export const ASSETS_BASE = 'https://reel-ref-try-the-look.vercel.app/assets/';
 export const FREE_SHIPPING_THRESHOLD = 250;
+export const FULL_LOOK_DISCOUNT_RATE = 0.1;
 
 export const ORDER_RANKS = {
   footwear: 1,
@@ -131,52 +132,58 @@ export const LOOKBOOK_EDITS = [
 ];
 
 export const CATALOG_DATA = {
-  source: 'https://nike-makknzjs.myshopify.com/pages/runway',
+  source: '/collections/all',
   looks: [
     {
+      slug: 'the-city-edit',
       name: 'The City Edit',
       gender: 'men',
-      description: 'Grey runners, wide blue denim, base tee, and a charcoal knit.',
+      description: 'Steel-grey retro runners, wide indigo selvedge denim, combed jersey tee, and charcoal rib knit.',
       image: `${ASSETS_BASE}original-look-1.webp`,
       thumbImage: `${ASSETS_BASE}model-1-640.webp`,
       products: ['tatum-5-orbit-copy', 'relaxed-wash-denim', 'tshirt', 'sweatshirt'],
     },
     {
+      slug: 'gallery-opening',
       name: 'Gallery Opening',
       gender: 'men',
-      description: 'Low sneakers, faded slate denim, and a crisp boxy tee.',
+      description: 'Sand suede court footwear, enzyme-washed charcoal trousers, and a structured boxy studio tee.',
       image: `${ASSETS_BASE}original-look-5.webp`,
       thumbImage: `${ASSETS_BASE}model-5-640.webp`,
       products: ['tatum-5-orbit', 'charcoal-wide-trousers', 'tshirt'],
     },
     {
+      slug: 'gallery-atelier',
       name: 'Gallery Atelier',
       gender: 'men',
-      description: 'Earth suede footwear, espresso trousers, and olive rib knitwear.',
+      description: 'Earth suede footwear, espresso pleated trousers, combed jersey base, and olive merino knitwear.',
       image: `${ASSETS_BASE}original-look-4.webp`,
       thumbImage: `${ASSETS_BASE}model-4-640.webp`,
       products: ['tatum-5-orbit', 'wide-espresso-trousers', 'tshirt', 'sweatshirt-plus'],
     },
     {
+      slug: 'studio-day',
       name: 'Studio Day',
       gender: 'men',
-      description: 'Crisp white sneakers, light-wash wide denim, and a black boxy tee.',
+      description: 'Low-profile retro footwear, relaxed-wash wide denim, and a 320gsm studio tee.',
       image: `${ASSETS_BASE}original-look-6.webp`,
       thumbImage: `${ASSETS_BASE}model-6-640.webp`,
       products: ['tatum-5-orbit-copy', 'relaxed-wash-denim', 'tshirt'],
     },
     {
+      slug: 'studio-study',
       name: 'Studio Study',
       gender: 'men',
-      description: 'Matte footwear, charcoal wide trousers, base tee, and russet knit.',
+      description: 'Matte suede court runners, charcoal wide trousers, base tee, and ribbed crewneck knit.',
       image: `${ASSETS_BASE}original-look-3.webp`,
       thumbImage: `${ASSETS_BASE}model-3-640.webp`,
       products: ['tatum-5-orbit', 'charcoal-wide-trousers', 'tshirt', 'sweatshirt'],
     },
     {
+      slug: 'monochrome-edit',
       name: 'Monochrome Edit',
       gender: 'men',
-      description: 'Court sneakers, pale wash denim, layered tee, and grey fleece.',
+      description: 'Monochrome court sneakers, pale-wash selvedge denim, layered tee, and heather loopback fleece.',
       image: `${ASSETS_BASE}original-look-2.webp`,
       thumbImage: `${ASSETS_BASE}model-2-640.webp`,
       products: ['air-jordan-12-retro-copy', 'relaxed-wash-denim', 'tshirt', 'hoodie'],
@@ -184,6 +191,7 @@ export const CATALOG_DATA = {
   ],
   womenLooks: [
     {
+      slug: 'tailored-atelier',
       name: 'Tailored Atelier',
       gender: 'women',
       description: 'Espresso loafers, cream pleated trousers, ivory tank, and charcoal wool blazer.',
@@ -192,41 +200,46 @@ export const CATALOG_DATA = {
       products: ['w-espresso-loafers', 'w-cream-trousers', 'w-ivory-ribbed-tank', 'w-charcoal-blazer'],
     },
     {
+      slug: 'soho-minimal',
       name: 'SoHo Minimal',
       gender: 'women',
-      description: 'Minimalist white court sneakers, vintage wide denim, and a boxy black tee.',
+      description: 'Minimalist white court sneakers, vintage wide denim, and a boxy heavyweight studio tee.',
       image: './assets/women-look-2.webp',
       thumbImage: './assets/women-look-2.webp',
       products: ['w-court-sneakers', 'w-relaxed-denim', 'w-boxy-black-tee'],
     },
     {
+      slug: 'gallery-drape',
       name: 'Gallery Drape',
       gender: 'women',
-      description: 'Pointed ankle boots, chocolate satin maxi skirt, ivory mock-neck, and oatmeal drape.',
+      description: 'Pointed ankle boots, chocolate satin maxi skirt, ivory ribbed tank, and oatmeal cashmere drape.',
       image: './assets/women-look-3.webp',
       thumbImage: './assets/women-look-3.webp',
       products: ['w-ankle-boots', 'w-satin-maxi-skirt', 'w-ivory-ribbed-tank', 'w-oatmeal-cardigan'],
     },
     {
+      slug: 'studio-trench',
       name: 'Studio Trench',
       gender: 'women',
-      description: 'Cream court sneakers, warm wide trousers, crisp inner layer, and olive trench coat.',
+      description: 'Cream court sneakers, warm wide wool trousers, crisp inner layer, and olive-taupe trench coat.',
       image: './assets/women-look-4.webp',
       thumbImage: './assets/women-look-4.webp',
       products: ['w-court-sneakers', 'w-cream-trousers', 'w-ivory-ribbed-tank', 'w-olive-trench'],
     },
     {
+      slug: 'cashmere-study',
       name: 'Cashmere Study',
       gender: 'women',
-      description: 'Espresso leather flats, charcoal wool trousers, white base tee, and bordeaux merino.',
+      description: 'Espresso leather loafers, charcoal wool trousers, ribbed base layer, and bordeaux merino knit.',
       image: './assets/women-look-5.webp',
       thumbImage: './assets/women-look-5.webp',
       products: ['w-espresso-loafers', 'w-charcoal-trousers', 'w-ivory-ribbed-tank', 'w-burgundy-merino-knit'],
     },
     {
+      slug: 'monochrome-silk',
       name: 'Monochrome Silk',
       gender: 'women',
-      description: 'Black leather low-profile footwear, pale wide denim, ribbed tank, and oatmeal knit.',
+      description: 'Black leather low-profile ankle boots, wide-leg denim, ribbed tank, and oatmeal cashmere cardigan.',
       image: './assets/women-look-6.webp',
       thumbImage: './assets/women-look-6.webp',
       products: ['w-ankle-boots', 'w-relaxed-denim', 'w-ivory-ribbed-tank', 'w-oatmeal-cardigan'],
@@ -236,9 +249,10 @@ export const CATALOG_DATA = {
     // 01. Footwear (Men)
     {
       id: 'tatum-5-orbit-copy',
+      sku: 'ATL-MFW-012',
       name: 'Air Jordan 12 Retro',
-      brand: 'Nikey | Password: 1',
-      type: 'From the original lookbook',
+      brand: 'Nike Archive',
+      type: 'Quilted full-grain leather court sneaker',
       gender: 'men',
       category: 'footwear',
       filterGroup: 'footwear',
@@ -248,9 +262,12 @@ export const CATALOG_DATA = {
       price: 149,
       image: `${ASSETS_BASE}source-tatum-5-orbit-copy.webp`,
       hoverImage: `${ASSETS_BASE}original-look-1.webp`,
+      fabric: 'Full-grain tumbled leather upper, sculpted rubber cupsole, textile lining.',
+      fitNote: 'True to EU size. Roomy forefoot accommodates wider-hem selvedge trousers cleanly.',
+      care: 'Wipe with damp cloth after wear; condition calfskin quarterly.',
       swatches: [
-        { name: 'Steel Grey', hex: '#8F9196', image: `${ASSETS_BASE}source-tatum-5-orbit-copy.webp` },
-        { name: 'Stone Orbit', hex: '#B9B0A2', image: `${ASSETS_BASE}source-tatum-5-orbit.webp` },
+        { name: 'Steel Grey', hex: '#8F9196', image: `${ASSETS_BASE}source-tatum-5-orbit-copy.webp`, mediaFilter: '' },
+        { name: 'Slate Graphite', hex: '#4B4D52', image: `${ASSETS_BASE}source-tatum-5-orbit-copy.webp`, mediaFilter: 'brightness(0.68) contrast(1.16)', isColorPreview: true },
       ],
       sizes: ['40', '41', '42', '43', '44', '45', '46'],
       variants: [
@@ -262,13 +279,14 @@ export const CATALOG_DATA = {
         { id: 57015167189297, a: true, o: ['45'] },
         { id: 57015167222065, a: true, o: ['46'] },
       ],
-      url: 'https://nike-makknzjs.myshopify.com/products/tatum-5-orbit-copy',
+      url: '/products/tatum-5-orbit-copy',
     },
     {
       id: 'tatum-5-orbit',
+      sku: 'ATL-MFW-005',
       name: 'Tatum 5 Orbit',
-      brand: 'Nikey | Password: 1',
-      type: 'From the original lookbook',
+      brand: 'Nike Archive',
+      type: 'Sand nubuck & matte calfskin runner',
       gender: 'men',
       category: 'footwear',
       filterGroup: 'footwear',
@@ -278,9 +296,12 @@ export const CATALOG_DATA = {
       price: 149,
       image: `${ASSETS_BASE}source-tatum-5-orbit.webp`,
       hoverImage: '/src/assets/images/lookbook_men_campaign_1795791126536.jpg',
+      fabric: 'Brushed nubuck quarters, suede toe overlay, tonal stitched midsole.',
+      fitNote: 'Standard EU court fit with padded ankle collar.',
+      care: 'Brush lightly with a soft suede crepe brush; avoid direct water saturation.',
       swatches: [
-        { name: 'Sand Orbit', hex: '#C4B69F', image: `${ASSETS_BASE}source-tatum-5-orbit.webp` },
-        { name: 'Obsidian Court', hex: '#2B2928', image: `${ASSETS_BASE}source-air-jordan-12-retro-copy.webp` },
+        { name: 'Sand Orbit', hex: '#C4B69F', image: `${ASSETS_BASE}source-tatum-5-orbit.webp`, mediaFilter: '' },
+        { name: 'Warm Clay', hex: '#8E735D', image: `${ASSETS_BASE}source-tatum-5-orbit.webp`, mediaFilter: 'sepia(0.32) saturate(1.18) brightness(0.76)', isColorPreview: true },
       ],
       sizes: ['40', '41', '42', '43', '44', '45', '46'],
       variants: [
@@ -292,13 +313,14 @@ export const CATALOG_DATA = {
         { id: 57015166894385, a: true, o: ['45'] },
         { id: 57015166927153, a: true, o: ['46'] },
       ],
-      url: 'https://nike-makknzjs.myshopify.com/products/tatum-5-orbit',
+      url: '/products/tatum-5-orbit',
     },
     {
       id: 'air-jordan-12-retro-copy',
-      name: 'Luka 5',
-      brand: 'Nikey | Password: 1',
-      type: 'From the original lookbook',
+      sku: 'ATL-MFW-019',
+      name: 'Luka 5 Court Runner',
+      brand: 'Nike Archive',
+      type: 'Monochrome matte leather court sneaker',
       gender: 'men',
       category: 'footwear',
       filterGroup: 'footwear',
@@ -308,9 +330,12 @@ export const CATALOG_DATA = {
       price: 149,
       image: `${ASSETS_BASE}source-air-jordan-12-retro-copy.webp`,
       hoverImage: `${ASSETS_BASE}original-look-2.webp`,
+      fabric: 'Matte calf leather paneling with tonal waxed cotton laces.',
+      fitNote: 'True to size; engineered to anchor full-length wide denim.',
+      care: 'Clean gently with dry leather cloth and store with cedar shoe trees.',
       swatches: [
-        { name: 'Monochrome Slate', hex: '#393836', image: `${ASSETS_BASE}source-air-jordan-12-retro-copy.webp` },
-        { name: 'Chalk White', hex: '#EBE8E2', image: `${ASSETS_BASE}source-tatum-5-orbit-copy.webp` },
+        { name: 'Monochrome Slate', hex: '#393836', image: `${ASSETS_BASE}source-air-jordan-12-retro-copy.webp`, mediaFilter: '' },
+        { name: 'Chalk Ash', hex: '#D6D2CA', image: `${ASSETS_BASE}source-air-jordan-12-retro-copy.webp`, mediaFilter: 'brightness(1.48) saturate(0.4)', isColorPreview: true },
       ],
       sizes: ['40', '41', '42', '43', '44', '45', '46'],
       variants: [
@@ -322,14 +347,15 @@ export const CATALOG_DATA = {
         { id: 57015176528177, a: true, o: ['45'] },
         { id: 57015176560945, a: true, o: ['46'] },
       ],
-      url: 'https://nike-makknzjs.myshopify.com/products/air-jordan-12-retro-copy',
+      url: '/products/air-jordan-12-retro-copy',
     },
 
     // 02. Trousers & Denim (Men)
     {
       id: 'relaxed-wash-denim',
+      sku: 'ATL-MBT-021',
       name: 'Relaxed Wash Denim',
-      brand: 'Nike Archive',
+      brand: 'Atelier Denim',
       type: 'Wide-leg selvedge twill',
       gender: 'men',
       category: 'bottoms',
@@ -340,9 +366,12 @@ export const CATALOG_DATA = {
       price: 165,
       image: './assets/product-blue-wide-denim.jpg',
       hoverImage: '/src/assets/images/lookbook_men_campaign_1795791126536.jpg',
+      fabric: '14oz organic Japanese cotton shuttle-loom selvedge denim.',
+      fitNote: 'Mid-to-high rise with generous wide straight leg meant to pool slightly at the shoe.',
+      care: 'Machine wash cold inside out; hang dry away from direct sun.',
       swatches: [
-        { name: 'Vintage Indigo', hex: '#4B698B', image: './assets/product-blue-wide-denim.jpg' },
-        { name: 'Charcoal Wash', hex: '#3D3E42', image: './assets/product-charcoal-denim.jpg' },
+        { name: 'Vintage Indigo', hex: '#4B698B', image: './assets/product-blue-wide-denim.jpg', mediaFilter: '' },
+        { name: 'Charcoal Wash', hex: '#3D3E42', image: './assets/product-charcoal-denim.jpg', mediaFilter: '' },
       ],
       sizes: ['28', '30', '32', '34', '36'],
       variants: [
@@ -352,12 +381,13 @@ export const CATALOG_DATA = {
         { id: 57100100100004, a: true, o: ['34'] },
         { id: 57100100100005, a: true, o: ['36'] },
       ],
-      url: '#collection',
+      url: '/products/relaxed-wash-denim',
     },
     {
       id: 'wide-espresso-trousers',
+      sku: 'ATL-MBT-022',
       name: 'Wide Espresso Trousers',
-      brand: 'Nike Archive',
+      brand: 'Atelier Tailoring',
       type: 'Pleated brushed twill',
       gender: 'men',
       category: 'bottoms',
@@ -368,9 +398,12 @@ export const CATALOG_DATA = {
       price: 165,
       image: './assets/product-espresso-trousers.jpg',
       hoverImage: `${ASSETS_BASE}original-look-4.webp`,
+      fabric: 'Heavy 340gsm brushed cotton-gabardine twill with horn button closure.',
+      fitNote: 'Relaxed architectural double pleat; full-length drape.',
+      care: 'Dry clean recommended or cold gentle steam.',
       swatches: [
-        { name: 'Espresso Twill', hex: '#4D392E', image: './assets/product-espresso-trousers.jpg' },
-        { name: 'Slate Charcoal', hex: '#3E3F42', image: './assets/product-charcoal-denim.jpg' },
+        { name: 'Espresso Twill', hex: '#4D392E', image: './assets/product-espresso-trousers.jpg', mediaFilter: '' },
+        { name: 'Dark Slate', hex: '#36373B', image: './assets/product-espresso-trousers.jpg', mediaFilter: 'grayscale(0.88) brightness(0.82) contrast(1.1)', isColorPreview: true },
       ],
       sizes: ['28', '30', '32', '34', '36'],
       variants: [
@@ -380,12 +413,13 @@ export const CATALOG_DATA = {
         { id: 57100100200004, a: true, o: ['34'] },
         { id: 57100100200005, a: true, o: ['36'] },
       ],
-      url: '#collection',
+      url: '/products/wide-espresso-trousers',
     },
     {
       id: 'charcoal-wide-trousers',
+      sku: 'ATL-MBT-023',
       name: 'Charcoal Wide Trousers',
-      brand: 'Nike Archive',
+      brand: 'Atelier Tailoring',
       type: 'Enzyme-washed slate cotton',
       gender: 'men',
       category: 'bottoms',
@@ -396,9 +430,12 @@ export const CATALOG_DATA = {
       price: 165,
       image: './assets/product-charcoal-denim.jpg',
       hoverImage: `${ASSETS_BASE}original-look-3.webp`,
+      fabric: 'Enzyme-washed slate canvas-cotton with deep front pleats.',
+      fitNote: 'Wide-leg tailored drape; take your true waist measurement.',
+      care: 'Wash cold gentle cycle; tumble dry low or hang to dry.',
       swatches: [
-        { name: 'Slate Charcoal', hex: '#3B3C3E', image: './assets/product-charcoal-denim.jpg' },
-        { name: 'Espresso Twill', hex: '#4D392E', image: './assets/product-espresso-trousers.jpg' },
+        { name: 'Slate Charcoal', hex: '#3B3C3E', image: './assets/product-charcoal-denim.jpg', mediaFilter: '' },
+        { name: 'Espresso Twill', hex: '#4D392E', image: './assets/product-espresso-trousers.jpg', mediaFilter: '' },
       ],
       sizes: ['28', '30', '32', '34', '36'],
       variants: [
@@ -408,15 +445,16 @@ export const CATALOG_DATA = {
         { id: 57100100300004, a: true, o: ['34'] },
         { id: 57100100300005, a: true, o: ['36'] },
       ],
-      url: '#collection',
+      url: '/products/charcoal-wide-trousers',
     },
 
     // 03. T-Shirts (Men)
     {
       id: 'tshirt',
-      name: 'Tshirt',
-      brand: 'Nike',
-      type: 'From the original lookbook',
+      sku: 'ATL-MTP-031',
+      name: 'Heavyweight Boxy Studio Tee',
+      brand: 'Atelier Essentials',
+      type: '320gsm combed cotton jersey',
       gender: 'men',
       category: 'tee',
       filterGroup: 'tops',
@@ -426,9 +464,12 @@ export const CATALOG_DATA = {
       price: 199,
       image: `${ASSETS_BASE}source-tshirt.webp`,
       hoverImage: `${ASSETS_BASE}original-look-5.webp`,
+      fabric: '320gsm long-staple combed organic cotton dry-hand jersey.',
+      fitNote: 'Boxy dropped-shoulder block with high-ribbed collar designed to layer under knitwear.',
+      care: 'Wash cold with like colors; reshape flat while damp.',
       swatches: [
-        { name: 'Optic White', hex: '#F3F2EE', image: `${ASSETS_BASE}source-tshirt.webp` },
-        { name: 'Obsidian', hex: '#1B1A19', image: `${ASSETS_BASE}source-hoodie-black.webp` },
+        { name: 'Optic White', hex: '#F3F2EE', image: `${ASSETS_BASE}source-tshirt.webp`, mediaFilter: '' },
+        { name: 'Obsidian Noir', hex: '#1B1A19', image: `${ASSETS_BASE}source-tshirt.webp`, mediaFilter: 'invert(0.88) hue-rotate(180deg) contrast(1.08)', isColorPreview: true },
       ],
       sizes: ['S', 'M', 'L', 'XL'],
       variants: [
@@ -437,15 +478,16 @@ export const CATALOG_DATA = {
         { id: 56835911614769, a: true, o: ['L'] },
         { id: 56835911680305, a: true, o: ['XL'] },
       ],
-      url: 'https://nike-makknzjs.myshopify.com/products/tshirt',
+      url: '/products/tshirt',
     },
 
     // 04. Sweatshirts & Hoodies (Men)
     {
       id: 'sweatshirt',
-      name: 'Sweatshirt',
-      brand: 'Nike',
-      type: 'From the original lookbook',
+      sku: 'ATL-MKN-041',
+      name: 'Charcoal Rib Crewneck Knit',
+      brand: 'Atelier Knitwear',
+      type: 'Heavyweight brushed rib cotton-wool',
       gender: 'men',
       category: 'knit',
       filterGroup: 'tops',
@@ -455,9 +497,12 @@ export const CATALOG_DATA = {
       price: 199,
       image: `${ASSETS_BASE}source-sweatshirt.webp`,
       hoverImage: '/src/assets/images/lookbook_men_campaign_1795791126536.jpg',
+      fabric: '70% organic combed cotton, 30% extra-fine Italian merino fisherman rib.',
+      fitNote: 'Relaxed cropped torso with structured saddle shoulders.',
+      care: 'Hand wash cold or dry clean; dry flat on towel.',
       swatches: [
-        { name: 'Charcoal Rib', hex: '#383736', image: `${ASSETS_BASE}source-sweatshirt.webp` },
-        { name: 'Olive Rib', hex: '#63614E', image: `${ASSETS_BASE}source-sweatshirt-plus.webp` },
+        { name: 'Charcoal Rib', hex: '#383736', image: `${ASSETS_BASE}source-sweatshirt.webp`, mediaFilter: '' },
+        { name: 'Olive Rib', hex: '#63614E', image: `${ASSETS_BASE}source-sweatshirt-plus.webp`, mediaFilter: '' },
       ],
       sizes: ['S', 'M', 'L', 'XL'],
       variants: [
@@ -466,13 +511,14 @@ export const CATALOG_DATA = {
         { id: 56835806429489, a: true, o: ['L'] },
         { id: 56835806495025, a: true, o: ['XL'] },
       ],
-      url: 'https://nike-makknzjs.myshopify.com/products/sweatshirt',
+      url: '/products/sweatshirt',
     },
     {
       id: 'sweatshirt-plus',
-      name: 'Sweatshirt Plus',
-      brand: 'Nike',
-      type: 'From the original lookbook',
+      sku: 'ATL-MKN-042',
+      name: 'Olive Merino Crewneck',
+      brand: 'Atelier Knitwear',
+      type: 'Double-knit merino blend sweater',
       gender: 'men',
       category: 'knit',
       filterGroup: 'tops',
@@ -482,9 +528,12 @@ export const CATALOG_DATA = {
       price: 199,
       image: `${ASSETS_BASE}source-sweatshirt-plus.webp`,
       hoverImage: `${ASSETS_BASE}original-look-4.webp`,
+      fabric: '500gsm double-knit merino-cotton with linked rib collar and cuffs.',
+      fitNote: 'Generous torso volume layered smoothly over wide-leg trousers.',
+      care: 'Hand wash cold with wool detergent; dry flat.',
       swatches: [
-        { name: 'Olive Rib', hex: '#63614E', image: `${ASSETS_BASE}source-sweatshirt-plus.webp` },
-        { name: 'Heather Ash', hex: '#B9B5AE', image: `${ASSETS_BASE}source-hoodie.webp` },
+        { name: 'Olive Rib', hex: '#63614E', image: `${ASSETS_BASE}source-sweatshirt-plus.webp`, mediaFilter: '' },
+        { name: 'Charcoal Rib', hex: '#383736', image: `${ASSETS_BASE}source-sweatshirt.webp`, mediaFilter: '' },
       ],
       sizes: ['S', 'M', 'L', 'XL'],
       variants: [
@@ -493,13 +542,14 @@ export const CATALOG_DATA = {
         { id: 56836143776049, a: true, o: ['L'] },
         { id: 56836143841585, a: true, o: ['XL'] },
       ],
-      url: 'https://nike-makknzjs.myshopify.com/products/sweatshirt-plus',
+      url: '/products/sweatshirt-plus',
     },
     {
       id: 'hoodie-black',
-      name: 'Hoodie Black',
-      brand: 'Nike',
-      type: 'From the original lookbook',
+      sku: 'ATL-MKN-043',
+      name: 'Noir Heavyweight Fleece Hoodie',
+      brand: 'Atelier Knitwear',
+      type: '440gsm brushed loopback organic fleece',
       gender: 'men',
       category: 'knit',
       filterGroup: 'tops',
@@ -509,9 +559,12 @@ export const CATALOG_DATA = {
       price: 199,
       image: `${ASSETS_BASE}source-hoodie-black.webp`,
       hoverImage: './assets/editorial-studio-campaign.jpg',
+      fabric: '440gsm heavyweight organic cotton loopback French terry with double-lined hood.',
+      fitNote: 'Boxy studio block with minimal rib tension at hem.',
+      care: 'Cold machine wash; line dry.',
       swatches: [
-        { name: 'Noir Fleece', hex: '#191817', image: `${ASSETS_BASE}source-hoodie-black.webp` },
-        { name: 'Heather Grey', hex: '#B2AFA9', image: `${ASSETS_BASE}source-hoodie.webp` },
+        { name: 'Noir Fleece', hex: '#191817', image: `${ASSETS_BASE}source-hoodie-black.webp`, mediaFilter: '' },
+        { name: 'Heather Grey', hex: '#B2AFA9', image: `${ASSETS_BASE}source-hoodie.webp`, mediaFilter: '' },
       ],
       sizes: ['S', 'M', 'L', 'XL'],
       variants: [
@@ -520,13 +573,14 @@ export const CATALOG_DATA = {
         { id: 56836251713841, a: true, o: ['L'] },
         { id: 56836251779377, a: true, o: ['XL'] },
       ],
-      url: 'https://nike-makknzjs.myshopify.com/products/hoodie-black',
+      url: '/products/hoodie-black',
     },
     {
       id: 'hoodie',
-      name: 'Hoodie',
-      brand: 'Nike',
-      type: 'From the original lookbook',
+      sku: 'ATL-MKN-044',
+      name: 'Heather Loopback Hoodie',
+      brand: 'Atelier Knitwear',
+      type: 'Washed heather French terry fleece',
       gender: 'men',
       category: 'knit',
       filterGroup: 'tops',
@@ -536,9 +590,12 @@ export const CATALOG_DATA = {
       price: 199,
       image: `${ASSETS_BASE}source-hoodie.webp`,
       hoverImage: `${ASSETS_BASE}original-look-2.webp`,
+      fabric: '440gsm melange French terry milled with pre-shrunk matte finish.',
+      fitNote: 'Relaxed studio silhouette; true to letter size.',
+      care: 'Machine wash cold gentle cycle; avoid tumble dry.',
       swatches: [
-        { name: 'Heather Grey', hex: '#B2AFA9', image: `${ASSETS_BASE}source-hoodie.webp` },
-        { name: 'Noir Fleece', hex: '#191817', image: `${ASSETS_BASE}source-hoodie-black.webp` },
+        { name: 'Heather Grey', hex: '#B2AFA9', image: `${ASSETS_BASE}source-hoodie.webp`, mediaFilter: '' },
+        { name: 'Noir Fleece', hex: '#191817', image: `${ASSETS_BASE}source-hoodie-black.webp`, mediaFilter: '' },
       ],
       sizes: ['S', 'M', 'L', 'XL'],
       variants: [
@@ -547,14 +604,15 @@ export const CATALOG_DATA = {
         { id: 56836002218289, a: true, o: ['L'] },
         { id: 56836002283825, a: true, o: ['XL'] },
       ],
-      url: 'https://nike-makknzjs.myshopify.com/products/hoodie',
+      url: '/products/hoodie',
     },
 
     // 05. Headwear (Men / Unisex)
     {
       id: 'utility-twill-cap',
+      sku: 'ATL-MAC-051',
       name: 'Utility Twill Cap',
-      brand: 'Nike Headwear',
+      brand: 'Atelier Headwear',
       type: 'Washed 6-panel cotton',
       gender: 'men',
       category: 'headwear',
@@ -564,22 +622,26 @@ export const CATALOG_DATA = {
       optionLabel: 'Fit',
       price: 55,
       image: './assets/product-utility-cap.jpg',
-      hoverImage: './assets/product-knit-marvin.jpg',
+      hoverImage: './assets/product-utility-cap.jpg',
+      fabric: 'Peached heavy cotton twill with tonal brass slide adjuster.',
+      fitNote: 'Adjustable crown strap.',
+      care: 'Spot clean with damp sponge.',
       swatches: [
-        { name: 'Washed Olive', hex: '#5D5D4F', image: './assets/product-utility-cap.jpg' },
-        { name: 'Oatmeal Merino', hex: '#C8BFB2', image: './assets/product-knit-marvin.jpg' },
+        { name: 'Washed Olive', hex: '#5D5D4F', image: './assets/product-utility-cap.jpg', mediaFilter: '' },
+        { name: 'Oatmeal Stone', hex: '#C8BFB2', image: './assets/product-utility-cap.jpg', mediaFilter: 'sepia(0.28) saturate(0.6) brightness(1.24)', isColorPreview: true },
       ],
       sizes: ['S/M', 'L/XL'],
       variants: [
         { id: 57100100400001, a: true, o: ['S/M'] },
         { id: 57100100400002, a: true, o: ['L/XL'] },
       ],
-      url: '#collection',
+      url: '/products/utility-twill-cap',
     },
     {
       id: 'ribbed-knit-marvin',
+      sku: 'ATL-MAC-052',
       name: 'Ribbed Knit Marvin',
-      brand: 'Nike Headwear',
+      brand: 'Atelier Headwear',
       type: 'Heavy merino-cotton cuff beanie',
       gender: 'men',
       category: 'headwear',
@@ -589,20 +651,24 @@ export const CATALOG_DATA = {
       optionLabel: 'Fit',
       price: 65,
       image: './assets/product-knit-marvin.jpg',
-      hoverImage: './assets/product-utility-cap.jpg',
+      hoverImage: './assets/product-knit-marvin.jpg',
+      fabric: '100% Australian merino and long-staple cotton shallow-turn rib knit.',
+      fitNote: 'Adaptive unisex stretch.',
+      care: 'Hand wash cold; dry flat.',
       swatches: [
-        { name: 'Stone Merino', hex: '#C5BDB0', image: './assets/product-knit-marvin.jpg' },
-        { name: 'Washed Olive', hex: '#5D5D4F', image: './assets/product-utility-cap.jpg' },
+        { name: 'Stone Merino', hex: '#C5BDB0', image: './assets/product-knit-marvin.jpg', mediaFilter: '' },
+        { name: 'Washed Olive', hex: '#5D5D4F', image: './assets/product-knit-marvin.jpg', mediaFilter: 'sepia(0.35) hue-rotate(28deg) saturate(0.95) brightness(0.72)', isColorPreview: true },
       ],
       sizes: ['One Size'],
       variants: [{ id: 57100100500001, a: true, o: ['One Size'] }],
-      url: '#collection',
+      url: '/products/ribbed-knit-marvin',
     },
   ],
   womenItems: [
     // 01. Women's Footwear
     {
       id: 'w-espresso-loafers',
+      sku: 'ATL-WFW-011',
       name: 'Espresso Leather Loafers',
       brand: 'Atelier Footwear',
       type: 'Burnished calfskin penny loafer',
@@ -615,9 +681,12 @@ export const CATALOG_DATA = {
       price: 185,
       image: '/src/assets/images/women_prod_loafers_1795791116553.jpg',
       hoverImage: '/src/assets/images/women_look_1_1795791115020.jpg',
+      fabric: 'Vegetable-tanned Italian calfskin upper with stacked leather heel and stitched storm welt.',
+      fitNote: 'True to EU size with almond toe box.',
+      care: 'Buff with neutral beeswax polish.',
       swatches: [
-        { name: 'Espresso Calf', hex: '#3D271E', image: '/src/assets/images/women_prod_loafers_1795791116553.jpg' },
-        { name: 'Onyx Leather', hex: '#181615', image: '/src/assets/images/women_prod_boots_1795791117970.jpg' },
+        { name: 'Espresso Calf', hex: '#3D271E', image: '/src/assets/images/women_prod_loafers_1795791116553.jpg', mediaFilter: '' },
+        { name: 'Onyx Leather', hex: '#181615', image: '/src/assets/images/women_prod_loafers_1795791116553.jpg', mediaFilter: 'grayscale(0.9) brightness(0.68) contrast(1.18)', isColorPreview: true },
       ],
       sizes: ['36', '37', '38', '39', '40', '41'],
       variants: [
@@ -628,10 +697,11 @@ export const CATALOG_DATA = {
         { id: 58100100100005, a: true, o: ['40'] },
         { id: 58100100100006, a: true, o: ['41'] },
       ],
-      url: '#collection',
+      url: '/products/w-espresso-loafers',
     },
     {
       id: 'w-ankle-boots',
+      sku: 'ATL-WFW-012',
       name: 'Pointed Ankle Boots',
       brand: 'Atelier Footwear',
       type: 'Architectural kitten-heel calf boot',
@@ -644,9 +714,12 @@ export const CATALOG_DATA = {
       price: 220,
       image: '/src/assets/images/women_prod_boots_1795791117970.jpg',
       hoverImage: '/src/assets/images/women_look_3_1795791115506.jpg',
+      fabric: 'Supple full-grain nappa leather with concealed inner zip and 45mm sculpted heel.',
+      fitNote: 'Elongated toe; size up half if wearing thicker merino socks.',
+      care: 'Treat with hydrating calf cream and keep trees inserted.',
       swatches: [
-        { name: 'Noir Nappa', hex: '#181615', image: '/src/assets/images/women_prod_boots_1795791117970.jpg' },
-        { name: 'Espresso Calf', hex: '#3D271E', image: '/src/assets/images/women_prod_loafers_1795791116553.jpg' },
+        { name: 'Noir Nappa', hex: '#181615', image: '/src/assets/images/women_prod_boots_1795791117970.jpg', mediaFilter: '' },
+        { name: 'Espresso Calf', hex: '#4B2F22', image: '/src/assets/images/women_prod_boots_1795791117970.jpg', mediaFilter: 'sepia(0.55) hue-rotate(-14deg) saturate(1.25) brightness(0.92)', isColorPreview: true },
       ],
       sizes: ['36', '37', '38', '39', '40', '41'],
       variants: [
@@ -657,10 +730,11 @@ export const CATALOG_DATA = {
         { id: 58100100200005, a: true, o: ['40'] },
         { id: 58100100200006, a: true, o: ['41'] },
       ],
-      url: '#collection',
+      url: '/products/w-ankle-boots',
     },
     {
       id: 'w-court-sneakers',
+      sku: 'ATL-WFW-013',
       name: 'Minimal Court Sneakers',
       brand: 'Atelier Footwear',
       type: 'Tumbled calfskin & suede low-top',
@@ -673,9 +747,12 @@ export const CATALOG_DATA = {
       price: 155,
       image: `${ASSETS_BASE}source-tatum-5-orbit-copy.webp`,
       hoverImage: '/src/assets/images/women_look_2_1795791114796.jpg',
+      fabric: 'Minimalist white tumbled calfskin paired with natural cork footbed.',
+      fitNote: 'True to EU size; padded collar for all-day gallery wear.',
+      care: 'Spot clean suede trim lightly with a soft brush.',
       swatches: [
-        { name: 'Chalk White', hex: '#ECE9E2', image: `${ASSETS_BASE}source-tatum-5-orbit-copy.webp` },
-        { name: 'Cream Suede', hex: '#D8CFC2', image: `${ASSETS_BASE}source-tatum-5-orbit.webp` },
+        { name: 'Chalk White', hex: '#ECE9E2', image: `${ASSETS_BASE}source-tatum-5-orbit-copy.webp`, mediaFilter: '' },
+        { name: 'Cream Suede', hex: '#D8CFC2', image: `${ASSETS_BASE}source-tatum-5-orbit-copy.webp`, mediaFilter: 'sepia(0.24) saturate(1.15) brightness(0.97)', isColorPreview: true },
       ],
       sizes: ['36', '37', '38', '39', '40', '41'],
       variants: [
@@ -686,12 +763,13 @@ export const CATALOG_DATA = {
         { id: 58100100300005, a: true, o: ['40'] },
         { id: 58100100300006, a: true, o: ['41'] },
       ],
-      url: '#collection',
+      url: '/products/w-court-sneakers',
     },
 
     // 02. Women's Trousers, Denim & Skirts
     {
       id: 'w-cream-trousers',
+      sku: 'ATL-WBT-021',
       name: 'Cream Wide Wool Trousers',
       brand: 'Atelier Tailoring',
       type: 'Double-pleated brushed virgin wool',
@@ -704,9 +782,12 @@ export const CATALOG_DATA = {
       price: 175,
       image: '/src/assets/images/women_prod_cream_trousers_1795791117300.jpg',
       hoverImage: '/src/assets/images/women_look_1_1795791115020.jpg',
+      fabric: '100% Italian virgin wool flannel lined to the knee in cupro silk.',
+      fitNote: 'High-waisted full-volume leg with deep pleats.',
+      care: 'Dry clean only; press lightly under cloth.',
       swatches: [
-        { name: 'Ivory Cream', hex: '#EFECE6', image: '/src/assets/images/women_prod_cream_trousers_1795791117300.jpg' },
-        { name: 'Slate Charcoal', hex: '#434548', image: './assets/product-charcoal-denim.jpg' },
+        { name: 'Ivory Cream', hex: '#EFECE6', image: '/src/assets/images/women_prod_cream_trousers_1795791117300.jpg', mediaFilter: '' },
+        { name: 'Slate Charcoal', hex: '#434548', image: '/src/assets/images/women_prod_cream_trousers_1795791117300.jpg', mediaFilter: 'grayscale(0.95) brightness(0.42) contrast(1.2)', isColorPreview: true },
       ],
       sizes: ['24', '26', '28', '30', '32'],
       variants: [
@@ -716,10 +797,11 @@ export const CATALOG_DATA = {
         { id: 58100200100004, a: true, o: ['30'] },
         { id: 58100200100005, a: true, o: ['32'] },
       ],
-      url: '#collection',
+      url: '/products/w-cream-trousers',
     },
     {
       id: 'w-satin-maxi-skirt',
+      sku: 'ATL-WBT-022',
       name: 'Chocolate Bias Satin Skirt',
       brand: 'Atelier Silk',
       type: 'Heavyweight matte silk-viscose drape',
@@ -732,9 +814,12 @@ export const CATALOG_DATA = {
       price: 165,
       image: '/src/assets/images/women_prod_satin_skirt_1795791117937.jpg',
       hoverImage: '/src/assets/images/women_look_3_1795791115506.jpg',
+      fabric: 'Bias-cut 22-momme silk crepe-back satin with concealed elasticized inner waist.',
+      fitNote: 'Fluid ankle length that skims the hip cleanly.',
+      care: 'Delicate dry clean only; steam from reverse.',
       swatches: [
-        { name: 'Chocolate Silk', hex: '#4D3328', image: '/src/assets/images/women_prod_satin_skirt_1795791117937.jpg' },
-        { name: 'Ivory Cream', hex: '#EFECE6', image: '/src/assets/images/women_prod_cream_trousers_1795791117300.jpg' },
+        { name: 'Chocolate Silk', hex: '#4D3328', image: '/src/assets/images/women_prod_satin_skirt_1795791117937.jpg', mediaFilter: '' },
+        { name: 'Pearl Ivory', hex: '#EAE5DC', image: '/src/assets/images/women_prod_satin_skirt_1795791117937.jpg', mediaFilter: 'grayscale(0.92) brightness(1.95) contrast(0.92)', isColorPreview: true },
       ],
       sizes: ['24', '26', '28', '30', '32'],
       variants: [
@@ -744,10 +829,11 @@ export const CATALOG_DATA = {
         { id: 58100200200004, a: true, o: ['30'] },
         { id: 58100200200005, a: true, o: ['32'] },
       ],
-      url: '#collection',
+      url: '/products/w-satin-maxi-skirt',
     },
     {
       id: 'w-relaxed-denim',
+      sku: 'ATL-WBT-023',
       name: 'High-Rise Relaxed Denim',
       brand: 'Atelier Denim',
       type: 'Organic stone-washed wide-leg cotton',
@@ -760,9 +846,12 @@ export const CATALOG_DATA = {
       price: 158,
       image: './assets/product-blue-wide-denim.jpg',
       hoverImage: '/src/assets/images/women_look_2_1795791114796.jpg',
+      fabric: '13oz certified organic non-stretch cotton denim with brushed nickel hardware.',
+      fitNote: 'High rise fitted at waist, relaxing into a clean puddle hem.',
+      care: 'Cold wash inside out; air dry flat.',
       swatches: [
-        { name: 'Vintage Wash', hex: '#6383A6', image: './assets/product-blue-wide-denim.jpg' },
-        { name: 'Charcoal Slate', hex: '#3C3D40', image: './assets/product-charcoal-denim.jpg' },
+        { name: 'Vintage Wash', hex: '#6383A6', image: './assets/product-blue-wide-denim.jpg', mediaFilter: '' },
+        { name: 'Charcoal Slate', hex: '#3C3D40', image: './assets/product-charcoal-denim.jpg', mediaFilter: '' },
       ],
       sizes: ['24', '26', '28', '30', '32'],
       variants: [
@@ -772,10 +861,11 @@ export const CATALOG_DATA = {
         { id: 58100200300004, a: true, o: ['30'] },
         { id: 58100200300005, a: true, o: ['32'] },
       ],
-      url: '#collection',
+      url: '/products/w-relaxed-denim',
     },
     {
       id: 'w-charcoal-trousers',
+      sku: 'ATL-WBT-024',
       name: 'Charcoal Tailored Trousers',
       brand: 'Atelier Tailoring',
       type: 'Fluid worsted wool-blend drape',
@@ -788,9 +878,12 @@ export const CATALOG_DATA = {
       price: 170,
       image: './assets/product-charcoal-denim.jpg',
       hoverImage: '/src/assets/images/women_look_5_1795791116415.jpg',
+      fabric: 'Fluid worsted wool-twill tailored with clean hook-and-bar waistband.',
+      fitNote: 'Tailored waist with draped wide-straight leg.',
+      care: 'Dry clean only.',
       swatches: [
-        { name: 'Charcoal Wool', hex: '#3E4044', image: './assets/product-charcoal-denim.jpg' },
-        { name: 'Ivory Cream', hex: '#EFECE6', image: '/src/assets/images/women_prod_cream_trousers_1795791117300.jpg' },
+        { name: 'Charcoal Wool', hex: '#3E4044', image: './assets/product-charcoal-denim.jpg', mediaFilter: '' },
+        { name: 'Ivory Cream', hex: '#EFECE6', image: '/src/assets/images/women_prod_cream_trousers_1795791117300.jpg', mediaFilter: '' },
       ],
       sizes: ['24', '26', '28', '30', '32'],
       variants: [
@@ -800,12 +893,13 @@ export const CATALOG_DATA = {
         { id: 58100200400004, a: true, o: ['30'] },
         { id: 58100200400005, a: true, o: ['32'] },
       ],
-      url: '#collection',
+      url: '/products/w-charcoal-trousers',
     },
 
     // 03. Women's Base Layers
     {
       id: 'w-ivory-ribbed-tank',
+      sku: 'ATL-WTP-031',
       name: 'Ivory Ribbed Cotton Tank',
       brand: 'Atelier Essentials',
       type: '2x2 organic combed cotton rib',
@@ -818,9 +912,12 @@ export const CATALOG_DATA = {
       price: 78,
       image: '/src/assets/images/women_prod_ribbed_tank_1795791126604.jpg',
       hoverImage: '/src/assets/images/women_look_6_1795791116695.jpg',
+      fabric: '2x2 organic combed cotton rib knit with clean high scoop neckline.',
+      fitNote: 'Close sculpted fit engineered to layer smoothly under blazers and knitwear.',
+      care: 'Machine wash cold gentle bag; dry flat.',
       swatches: [
-        { name: 'Ivory Rib', hex: '#F2EDE3', image: '/src/assets/images/women_prod_ribbed_tank_1795791126604.jpg' },
-        { name: 'Optic White', hex: '#FFFFFF', image: `${ASSETS_BASE}source-tshirt.webp` },
+        { name: 'Ivory Rib', hex: '#F2EDE3', image: '/src/assets/images/women_prod_ribbed_tank_1795791126604.jpg', mediaFilter: '' },
+        { name: 'Optic White', hex: '#FFFFFF', image: '/src/assets/images/women_prod_ribbed_tank_1795791126604.jpg', mediaFilter: 'saturate(0.45) brightness(1.06) contrast(1.04)', isColorPreview: true },
       ],
       sizes: ['XXS', 'XS', 'S', 'M', 'L'],
       variants: [
@@ -830,10 +927,11 @@ export const CATALOG_DATA = {
         { id: 58100300100004, a: true, o: ['M'] },
         { id: 58100300100005, a: true, o: ['L'] },
       ],
-      url: '#collection',
+      url: '/products/w-ivory-ribbed-tank',
     },
     {
       id: 'w-boxy-black-tee',
+      sku: 'ATL-WTP-032',
       name: 'Boxy Heavyweight Studio Tee',
       brand: 'Atelier Essentials',
       type: 'Dropped-shoulder 280gsm jersey',
@@ -846,9 +944,12 @@ export const CATALOG_DATA = {
       price: 85,
       image: `${ASSETS_BASE}source-tshirt.webp`,
       hoverImage: '/src/assets/images/women_look_2_1795791114796.jpg',
+      fabric: '280gsm organic carded jersey with matte compact collar rib.',
+      fitNote: 'Relaxed cropped-boxy drape pairs cleanly with high-rise denim.',
+      care: 'Cold wash gentle cycle; dry flat.',
       swatches: [
-        { name: 'Pitch Noir', hex: '#181615', image: `${ASSETS_BASE}source-hoodie-black.webp` },
-        { name: 'Ivory Rib', hex: '#F2EDE3', image: '/src/assets/images/women_prod_ribbed_tank_1795791126604.jpg' },
+        { name: 'Pitch Noir', hex: '#181615', image: `${ASSETS_BASE}source-tshirt.webp`, mediaFilter: 'invert(0.88) hue-rotate(180deg) contrast(1.08)', isColorPreview: true },
+        { name: 'Chalk White', hex: '#F3F2EE', image: `${ASSETS_BASE}source-tshirt.webp`, mediaFilter: '' },
       ],
       sizes: ['XXS', 'XS', 'S', 'M', 'L'],
       variants: [
@@ -858,12 +959,13 @@ export const CATALOG_DATA = {
         { id: 58100300200004, a: true, o: ['M'] },
         { id: 58100300200005, a: true, o: ['L'] },
       ],
-      url: '#collection',
+      url: '/products/w-boxy-black-tee',
     },
 
     // 04. Women's Knitwear & Outerwear
     {
       id: 'w-burgundy-merino-knit',
+      sku: 'ATL-WKN-041',
       name: 'Burgundy Merino Crewneck',
       brand: 'Atelier Knitwear',
       type: 'Fine-gauge Italian merino wool',
@@ -876,9 +978,12 @@ export const CATALOG_DATA = {
       price: 195,
       image: '/src/assets/images/women_prod_merino_knit_1795791118987.jpg',
       hoverImage: '/src/assets/images/women_look_5_1795791116415.jpg',
+      fabric: '12-gauge 100% extra-fine Italian merino wool spun in Biella.',
+      fitNote: 'Slightly relaxed shoulder with neat waist ribbing.',
+      care: 'Hand wash cold; dry flat away from direct heat.',
       swatches: [
-        { name: 'Bordeaux', hex: '#5D1E27', image: '/src/assets/images/women_prod_merino_knit_1795791118987.jpg' },
-        { name: 'Heather Oatmeal', hex: '#C8BEB0', image: '/src/assets/images/women_prod_cardigan_1795791186237.jpg' },
+        { name: 'Bordeaux', hex: '#5D1E27', image: '/src/assets/images/women_prod_merino_knit_1795791118987.jpg', mediaFilter: '' },
+        { name: 'Espresso Plum', hex: '#382226', image: '/src/assets/images/women_prod_merino_knit_1795791118987.jpg', mediaFilter: 'brightness(0.72) contrast(1.12) saturate(0.78)', isColorPreview: true },
       ],
       sizes: ['XXS', 'XS', 'S', 'M', 'L'],
       variants: [
@@ -888,10 +993,11 @@ export const CATALOG_DATA = {
         { id: 58100400100004, a: true, o: ['M'] },
         { id: 58100400100005, a: true, o: ['L'] },
       ],
-      url: '#collection',
+      url: '/products/w-burgundy-merino-knit',
     },
     {
       id: 'w-oatmeal-cardigan',
+      sku: 'ATL-WKN-042',
       name: 'Oatmeal Cashmere Cardigan',
       brand: 'Atelier Knitwear',
       type: 'Ribbed cashmere-merino horn button knit',
@@ -904,9 +1010,12 @@ export const CATALOG_DATA = {
       price: 215,
       image: '/src/assets/images/women_prod_cardigan_1795791186237.jpg',
       hoverImage: '/src/assets/images/women_look_6_1795791116695.jpg',
+      fabric: '70% fine merino, 30% Inner Mongolian cashmere with carved horn buttons.',
+      fitNote: 'Draped boxy cardigan designed for effortless open or buttoned styling.',
+      care: 'Dry clean or gentle cold hand wash flat.',
       swatches: [
-        { name: 'Heather Oatmeal', hex: '#C8BEB0', image: '/src/assets/images/women_prod_cardigan_1795791186237.jpg' },
-        { name: 'Bordeaux', hex: '#5D1E27', image: '/src/assets/images/women_prod_merino_knit_1795791118987.jpg' },
+        { name: 'Heather Oatmeal', hex: '#C8BEB0', image: '/src/assets/images/women_prod_cardigan_1795791186237.jpg', mediaFilter: '' },
+        { name: 'Warm Stone', hex: '#A59B8C', image: '/src/assets/images/women_prod_cardigan_1795791186237.jpg', mediaFilter: 'brightness(0.86) saturate(0.8) contrast(1.06)', isColorPreview: true },
       ],
       sizes: ['XXS', 'XS', 'S', 'M', 'L'],
       variants: [
@@ -916,10 +1025,11 @@ export const CATALOG_DATA = {
         { id: 58100400200004, a: true, o: ['M'] },
         { id: 58100400200005, a: true, o: ['L'] },
       ],
-      url: '#collection',
+      url: '/products/w-oatmeal-cardigan',
     },
     {
       id: 'w-charcoal-blazer',
+      sku: 'ATL-WKN-043',
       name: 'Oversized Charcoal Blazer',
       brand: 'Atelier Outerwear',
       type: 'Single-breasted melange virgin wool',
@@ -932,9 +1042,12 @@ export const CATALOG_DATA = {
       price: 295,
       image: '/src/assets/images/women_prod_blazer_1795791235307.jpg',
       hoverImage: '/src/assets/images/women_look_1_1795791115020.jpg',
+      fabric: '420gsm melange virgin wool canvas with horsehair chest interlining and Bemberg lining.',
+      fitNote: 'Intentionally oversized boxy tailoring. Size down once for closer shoulders.',
+      care: 'Dry clean only; hang on wide wooden shoulder hanger.',
       swatches: [
-        { name: 'Charcoal Melange', hex: '#3B3B3D', image: '/src/assets/images/women_prod_blazer_1795791235307.jpg' },
-        { name: 'Olive Taupe', hex: '#6B6554', image: '/src/assets/images/women_prod_trench_1795791235987.jpg' },
+        { name: 'Charcoal Melange', hex: '#3B3B3D', image: '/src/assets/images/women_prod_blazer_1795791235307.jpg', mediaFilter: '' },
+        { name: 'Warm Taupe Wool', hex: '#7A7164', image: '/src/assets/images/women_prod_blazer_1795791235307.jpg', mediaFilter: 'sepia(0.32) saturate(0.85) brightness(1.16)', isColorPreview: true },
       ],
       sizes: ['XXS', 'XS', 'S', 'M', 'L'],
       variants: [
@@ -944,10 +1057,11 @@ export const CATALOG_DATA = {
         { id: 58100400300004, a: true, o: ['M'] },
         { id: 58100400300005, a: true, o: ['L'] },
       ],
-      url: '#collection',
+      url: '/products/w-charcoal-blazer',
     },
     {
       id: 'w-olive-trench',
+      sku: 'ATL-WKN-044',
       name: 'Olive-Taupe Gabardine Trench',
       brand: 'Atelier Outerwear',
       type: 'Belted water-repellent cotton twill',
@@ -960,9 +1074,12 @@ export const CATALOG_DATA = {
       price: 340,
       image: '/src/assets/images/women_prod_trench_1795791235987.jpg',
       hoverImage: '/src/assets/images/women_look_4_1795791115889.jpg',
+      fabric: 'High-density PFC-free water-repellent organic cotton gabardine with storm flap.',
+      fitNote: 'Sweeping raglan sleeve cut for layering effortlessly over blazers and thick knits.',
+      care: 'Dry clean only; re-proof annually.',
       swatches: [
-        { name: 'Olive Taupe', hex: '#6B6554', image: '/src/assets/images/women_prod_trench_1795791235987.jpg' },
-        { name: 'Charcoal Melange', hex: '#3B3B3D', image: '/src/assets/images/women_prod_blazer_1795791235307.jpg' },
+        { name: 'Olive Taupe', hex: '#6B6554', image: '/src/assets/images/women_prod_trench_1795791235987.jpg', mediaFilter: '' },
+        { name: 'Charcoal Gabardine', hex: '#3B3B3D', image: '/src/assets/images/women_prod_trench_1795791235987.jpg', mediaFilter: 'grayscale(0.92) brightness(0.72) contrast(1.15)', isColorPreview: true },
       ],
       sizes: ['XXS', 'XS', 'S', 'M', 'L'],
       variants: [
@@ -972,12 +1089,13 @@ export const CATALOG_DATA = {
         { id: 58100400400004, a: true, o: ['M'] },
         { id: 58100400400005, a: true, o: ['L'] },
       ],
-      url: '#collection',
+      url: '/products/w-olive-trench',
     },
 
     // 05. Women's Bags & Accessories
     {
       id: 'w-taupe-tote',
+      sku: 'ATL-WAC-051',
       name: 'Pebbled Leather Shoulder Tote',
       brand: 'Atelier Leather',
       type: 'Structured full-grain pebbled calfskin',
@@ -990,18 +1108,40 @@ export const CATALOG_DATA = {
       price: 245,
       image: '/src/assets/images/women_prod_tote_bag_1795791237013.jpg',
       hoverImage: '/src/assets/images/lookbook_women_campaign_1795791237395.jpg',
+      fabric: 'Full-grain Italian drum-dyed pebbled calfskin lined in unbleached cotton canvas.',
+      fitNote: 'Fits 14-inch laptop cleanly; drop handle rests comfortably over trench shoulders.',
+      care: 'Protect from rain and store stuffed inside cotton dust bag.',
       swatches: [
-        { name: 'Warm Taupe', hex: '#8C7D6B', image: '/src/assets/images/women_prod_tote_bag_1795791237013.jpg' },
-        { name: 'Stone Merino', hex: '#C5BDB0', image: './assets/product-knit-marvin.jpg' },
+        { name: 'Warm Taupe', hex: '#8C7D6B', image: '/src/assets/images/women_prod_tote_bag_1795791237013.jpg', mediaFilter: '' },
+        { name: 'Stone Pebbled', hex: '#C5BDB0', image: '/src/assets/images/women_prod_tote_bag_1795791237013.jpg', mediaFilter: 'saturate(0.45) brightness(1.16) contrast(0.96)', isColorPreview: true },
       ],
       sizes: ['One Size'],
       variants: [{ id: 58100500100001, a: true, o: ['One Size'] }],
-      url: '#collection',
+      url: '/products/w-taupe-tote',
     },
   ],
 };
 
 export const ALL_COLLECTION_ITEMS = [...CATALOG_DATA.womenItems, ...CATALOG_DATA.items];
+
+export function getLookSlug(look) {
+  if (!look) return '';
+  if (look.slug) return look.slug;
+  return String(look.name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export function getProductById(id) {
+  return ALL_COLLECTION_ITEMS.find((it) => it.id === id) || null;
+}
+
+export function getSwatchForItem(item, colorName = '') {
+  if (!item || !Array.isArray(item.swatches) || item.swatches.length === 0) return null;
+  if (!colorName) return item.swatches[0];
+  return item.swatches.find((sw) => sw.name === colorName) || item.swatches[0];
+}
 
 export function getLooksByGender(gender = 'women') {
   return gender === 'men' ? CATALOG_DATA.looks : CATALOG_DATA.womenLooks;
@@ -1036,7 +1176,7 @@ export function queryCollectionItems(
   const q = typeof searchQuery === 'string' ? searchQuery.trim().toLowerCase() : '';
   if (q) {
     result = result.filter((item) => {
-      const hay = `${item.name} ${item.type || ''} ${item.brand || ''} ${item.category || ''} ${item.gender || ''}`.toLowerCase();
+      const hay = `${item.name} ${item.type || ''} ${item.brand || ''} ${item.category || ''} ${item.gender || ''} ${item.fabric || ''} ${item.sku || ''}`.toLowerCase();
       return hay.includes(q);
     });
   }
@@ -1065,6 +1205,68 @@ export function computeBagTotals(entries, variantMap) {
   return { count, subtotal };
 }
 
+export function computeCartSummary(
+  entries,
+  variantMap,
+  looks = [...CATALOG_DATA.womenLooks, ...CATALOG_DATA.looks]
+) {
+  const { count, subtotal } = computeBagTotals(entries, variantMap);
+  const itemQtyByProduct = new Map();
+  const byId = new Map(ALL_COLLECTION_ITEMS.map((it) => [it.id, it]));
+
+  for (const entry of entries) {
+    if (!entry || !Number.isSafeInteger(entry.quantity) || entry.quantity < 1) continue;
+    const found = variantMap.get(entry.id);
+    if (!found) continue;
+    const prev = itemQtyByProduct.get(found.item.id) || 0;
+    itemQtyByProduct.set(found.item.id, prev + entry.quantity);
+  }
+
+  // Greedy match complete looks with highest subtotal first without double-discounting shared items
+  const remainingQty = new Map(itemQtyByProduct);
+  const sortedLooks = [...looks].sort((a, b) => {
+    const aSum = a.products.reduce((s, id) => s + ((byId.get(id) && byId.get(id).price) || 0), 0);
+    const bSum = b.products.reduce((s, id) => s + ((byId.get(id) && byId.get(id).price) || 0), 0);
+    return bSum - aSum;
+  });
+
+  const matchedLooks = [];
+  let bundleDiscount = 0;
+
+  for (const look of sortedLooks) {
+    let minAvail = Infinity;
+    for (const prodId of look.products) {
+      const avail = remainingQty.get(prodId) || 0;
+      if (avail < minAvail) minAvail = avail;
+    }
+    if (minAvail > 0 && Number.isFinite(minAvail)) {
+      const lookSubtotal = look.products.reduce((s, id) => s + ((byId.get(id) && byId.get(id).price) || 0), 0);
+      const unitSavings = Math.round(lookSubtotal * FULL_LOOK_DISCOUNT_RATE * 100) / 100;
+      const totalSavings = Math.round(unitSavings * minAvail * 100) / 100;
+      bundleDiscount = Math.round((bundleDiscount + totalSavings) * 100) / 100;
+      matchedLooks.push({
+        slug: getLookSlug(look),
+        name: look.name,
+        gender: look.gender,
+        sets: minAvail,
+        savings: totalSavings,
+      });
+      for (const prodId of look.products) {
+        remainingQty.set(prodId, (remainingQty.get(prodId) || 0) - minAvail);
+      }
+    }
+  }
+
+  const finalTotal = Math.max(0, Math.round((subtotal - bundleDiscount) * 100) / 100);
+  return {
+    count,
+    subtotal,
+    bundleDiscount,
+    finalTotal,
+    matchedLooks,
+  };
+}
+
 export function computeFreeShippingProgress(subtotal, threshold = FREE_SHIPPING_THRESHOLD) {
   const safeSub = Number.isFinite(subtotal) && subtotal > 0 ? subtotal : 0;
   const safeThreshold = Number.isFinite(threshold) && threshold > 0 ? threshold : FREE_SHIPPING_THRESHOLD;
@@ -1089,7 +1291,7 @@ export function computeLookBundlePricing(itemIds, items = ALL_COLLECTION_ITEMS) 
     }
     subtotal += item.price;
   }
-  const bundleTotal = Math.round(subtotal * 0.9 * 100) / 100;
+  const bundleTotal = Math.round(subtotal * (1 - FULL_LOOK_DISCOUNT_RATE) * 100) / 100;
   return { subtotal, bundleTotal };
 }
 

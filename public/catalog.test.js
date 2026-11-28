@@ -12,7 +12,11 @@ import {
   queryCollectionItems,
   getLooksByGender,
   getPinSpecsByGender,
+  getProductById,
+  getSwatchForItem,
+  getLookSlug,
   computeBagTotals,
+  computeCartSummary,
   computeFreeShippingProgress,
   computeLookBundlePricing,
   validateLookOrdering,
@@ -83,6 +87,55 @@ test('all Women runway pins match product order and strictly ascend bottom-to-to
   });
 });
 
+test('product data hygiene: no placeholder vendor strings, prototype titles, or external URLs', () => {
+  for (const item of ALL_COLLECTION_ITEMS) {
+    assert.ok(!/password/i.test(item.brand), `Invalid brand string on ${item.id}: ${item.brand}`);
+    assert.ok(!/nikey/i.test(item.brand), `Invalid brand string on ${item.id}: ${item.brand}`);
+    assert.ok(!/from the original lookbook/i.test(item.type), `Placeholder copy on ${item.id}`);
+    assert.ok(item.url.startsWith('/products/'), `Expected internal PDP URL on ${item.id}, got ${item.url}`);
+    assert.ok(item.fabric && item.fitNote && item.care, `Missing atelier fabric/fit/care specs on ${item.id}`);
+  }
+});
+
+test('variant swatch integrity: no cross-silhouette or cross-category image mismatches', () => {
+  const tote = getProductById('w-taupe-tote');
+  assert.ok(tote.swatches.every((s) => !s.image.includes('marvin') && !s.image.includes('cap')));
+
+  const loafers = getProductById('w-espresso-loafers');
+  assert.ok(loafers.swatches.every((s) => s.image.includes('loafers')));
+
+  const boots = getProductById('w-ankle-boots');
+  assert.ok(boots.swatches.every((s) => s.image.includes('boots')));
+
+  const skirt = getProductById('w-satin-maxi-skirt');
+  assert.ok(skirt.swatches.every((s) => s.image.includes('skirt')));
+
+  const creamTrousers = getProductById('w-cream-trousers');
+  assert.ok(creamTrousers.swatches.every((s) => s.image.includes('cream_trousers')));
+
+  const tee = getProductById('tshirt');
+  const wTee = getProductById('w-boxy-black-tee');
+  assert.ok(tee.swatches.every((s) => !s.image.includes('hoodie')));
+  assert.ok(wTee.swatches.every((s) => !s.image.includes('hoodie')));
+
+  const tank = getProductById('w-ivory-ribbed-tank');
+  assert.ok(tank.swatches.every((s) => s.image.includes('ribbed_tank')));
+
+  const blazer = getProductById('w-charcoal-blazer');
+  assert.ok(blazer.swatches.every((s) => s.image.includes('blazer')));
+
+  const trench = getProductById('w-olive-trench');
+  assert.ok(trench.swatches.every((s) => s.image.includes('trench')));
+
+  const cap = getProductById('utility-twill-cap');
+  assert.ok(cap.swatches.every((s) => s.image.includes('cap')));
+
+  const marvin = getProductById('ribbed-knit-marvin');
+  assert.ok(marvin.swatches.every((s) => s.image.includes('marvin')));
+
+  assert.equal(getSwatchForItem(tote, 'Stone Pebbled').isColorPreview, true);
+});
+
 test('bundle pricing computes exact 10% savings per look for Men and Women', () => {
   const fourPiece = computeLookBundlePricing(CATALOG_DATA.looks[0].products);
   assert.equal(fourPiece.subtotal, 712);
@@ -95,6 +148,29 @@ test('bundle pricing computes exact 10% savings per look for Men and Women', () 
   const womenLook1 = computeLookBundlePricing(CATALOG_DATA.womenLooks[0].products);
   assert.equal(womenLook1.subtotal, 733);
   assert.equal(womenLook1.bundleTotal, 659.7);
+});
+
+test('computeCartSummary applies automatic 10% Full Look Edit bundle discount when all pieces of a look are in bag', () => {
+  const variantMap = new Map();
+  for (const item of ALL_COLLECTION_ITEMS) {
+    for (const variant of item.variants) {
+      variantMap.set(variant.id, { item, variant });
+    }
+  }
+  const byId = new Map(ALL_COLLECTION_ITEMS.map((i) => [i.id, i]));
+  const look1Entries = CATALOG_DATA.womenLooks[0].products.map((id) => ({
+    id: byId.get(id).variants[0].id,
+    quantity: 1,
+  }));
+
+  const summary = computeCartSummary(look1Entries, variantMap);
+  assert.equal(summary.count, 4);
+  assert.equal(summary.subtotal, 733);
+  assert.equal(summary.bundleDiscount, 73.3);
+  assert.equal(summary.finalTotal, 659.7);
+  assert.equal(summary.matchedLooks.length, 1);
+  assert.equal(summary.matchedLooks[0].slug, 'tailored-atelier');
+  assert.equal(getLookSlug(CATALOG_DATA.womenLooks[0]), 'tailored-atelier');
 });
 
 test('filterProductsByCategory supports all, footwear, bottoms, tops, and headwear', () => {
@@ -181,12 +257,11 @@ test('computeBagTotals sums quantities and line-item prices accurately across Me
   }
   const totals = computeBagTotals(
     [
-      { id: 57100100100001, quantity: 2 }, // Relaxed Wash Denim ($165 * 2 = $330)
-      { id: 57100100500001, quantity: 1 }, // Ribbed Knit Marvin ($65)
-      { id: 58100100100003, quantity: 1 }, // Women Espresso Leather Loafers ($185)
+      { id: 57100100100001, quantity: 2 },
+      { id: 57100100500001, quantity: 1 },
+      { id: 58100100100003, quantity: 1 },
     ],
     variantMap
   );
   assert.deepEqual(totals, { count: 4, subtotal: 580 });
 });
-
