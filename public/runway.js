@@ -1079,8 +1079,10 @@ import {
       if (guideBtn) {
         guideBtn.addEventListener('click', () => {
           if (!activeItem) return;
+          const trigger = lastTrigger;
+          lastTrigger = null;
           close();
-          SizeGuideModal.open(activeItem.sizeGuide || 'apparel', lastTrigger);
+          SizeGuideModal.open(activeItem.sizeGuide || 'apparel', trigger);
         });
       }
 
@@ -1771,21 +1773,25 @@ import {
             pickerThumb.width = 48;
             pickerThumb.height = 60;
             pickerThumb.referrerPolicy = 'no-referrer';
+            const pickerMeta = document.createElement('div');
+            pickerMeta.className = 'rw__picker-meta';
             const pickerTitle = document.createElement('span');
             pickerTitle.className = 'rw__picker-title';
             pickerTitle.textContent = item.name;
             const pickerPrice = document.createElement('span');
             pickerPrice.className = 'rw__picker-price';
             pickerPrice.textContent = moneyFmt.format(item.price);
+            pickerMeta.appendChild(pickerTitle);
+            pickerMeta.appendChild(pickerPrice);
+
             const pickClose = document.createElement('button');
             pickClose.type = 'button';
-            pickClose.className = 'rw__pick-close';
+            pickClose.className = 'rw__picker-close';
             pickClose.setAttribute('data-rw-pick-close', '');
             pickClose.setAttribute('aria-label', 'Close size picker');
             pickClose.textContent = '×';
             pickerHead.appendChild(pickerThumb);
-            pickerHead.appendChild(pickerTitle);
-            pickerHead.appendChild(pickerPrice);
+            pickerHead.appendChild(pickerMeta);
             pickerHead.appendChild(pickClose);
             picker.appendChild(pickerHead);
 
@@ -3424,7 +3430,6 @@ import {
         popover.appendChild(popClose);
 
         const popImg = document.createElement('img');
-        popImg.src = '';
         popImg.alt = '';
         popImg.referrerPolicy = 'no-referrer';
         popover.appendChild(popImg);

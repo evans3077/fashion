@@ -449,21 +449,6 @@ runway-section.rw {
   max-width: 56ch;
 }
 
-.rw__grade-btn {
-  border: 0;
-  background: transparent;
-  color: var(--rw-muted);
-  min-height: 36px;
-  padding: 0 14px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color .2s ease, color .2s ease;
-}
-
 /* Stage */
 .rw__stage {
   position: relative;
@@ -2784,8 +2769,8 @@ runway-section.rw {
 
   .rw__left {
     flex: 0 0 auto;
-    height: clamp(460px, 64svh, 620px);
-    min-height: 460px;
+    height: clamp(410px, 56svh, 580px);
+    min-height: 410px;
     z-index: 1;
     padding-bottom: var(--rw-bar-r, 20px);
   }
@@ -2845,14 +2830,27 @@ runway-section.rw {
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    padding: 12px 20px 6px;
+    padding: 14px 20px 4px;
   }
 
+  .rw__eyebrow {
+    font-size: var(--rw-eyebrow, 10px);
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--rw-muted);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .rw__mtitle,
   .rw__mhead-title {
+    margin: 0;
     font-family: var(--rw-hf);
     font-weight: var(--rw-hw);
     font-size: var(--rw-ph);
     line-height: 1.15;
+    color: var(--rw-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2979,12 +2977,6 @@ runway-section.rw {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 10px 12px;
     padding: 16px 12px 0 20px;
-  }
-
-  .rw__grade-btn {
-    min-height: 44px;
-    padding: 0 12px;
-    font-size: 10px;
   }
 
   .rw__lb-close {
@@ -3133,7 +3125,6 @@ runway-section.rw {
   #bag-status,
   .rw__left,
   .rw__art img,
-  .rw__grade-btn,
   .rw__size-guide-btn,
   .sg-tab {
     transition: none !important;
@@ -3442,6 +3433,7 @@ html {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .lb-frame {
@@ -3607,6 +3599,10 @@ html {
   justify-content: space-between;
   gap: 16px;
   padding-top: 4px;
+}
+
+.lb-meta > div {
+  min-width: 0;
 }
 
 .lb-eyebrow {
@@ -4670,6 +4666,11 @@ html {
     gap: 36px;
   }
 
+  .lb-meta {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
   .lb-popover {
     grid-template-columns: 52px 1fr;
     padding: 12px 34px 12px 12px;
@@ -4781,6 +4782,10 @@ html {
   .bag-drawer-foot {
     padding-left: 16px;
     padding-right: 16px;
+  }
+
+  .sf-tools {
+    flex-wrap: wrap;
   }
 }
 
