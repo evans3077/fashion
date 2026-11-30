@@ -7,9 +7,10 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node -e \"import('fs').then(fs => { if (!fs.existsSync('public/index.html')) process.exit(1); console.log('Static build verified'); })\"",
-    "lint": "node --check server.js && node --check public/size-guide.js && node --check public/catalog.js && node --check public/look-filters.js && node --check public/router.js && node --check public/search.js && node --check public/runway.js && node --check public/store-views.js"
+    "lint": "node --check server.js && node --check public/size-guide.js && node --check public/catalog.js && node --check public/look-filters.js && node --check public/router.js && node --check public/search.js && node --check public/runway.js && node --check public/store-views.js && node --check public/fitting-room/fit-math.js && node --check public/fitting-room/clothing-mask.js && node --check public/fitting-room/skeleton-rig.js && node --check public/fitting-room/materials.js && node --check public/fitting-room/accessories.js && node --check public/fitting-room/scene.js"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "three": "^0.187.0"
   }
 }

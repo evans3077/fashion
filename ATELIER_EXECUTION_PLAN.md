@@ -42,7 +42,7 @@ Before implementing changes, every finding in `docs/fashion-atelier-theme-audit-
 ---
 
 ### Phase 2 — Multi-View Architecture, Dedicated PDPs, URL State & Predictive Search
-- **Status:** `[ ] Pending`
+- **Status:** `[x] Completed`
 - **Scope:**
   1. Implement History-API SPA router (`public/router.js` + unit tests `public/router.test.js`) supporting `/`, `/collections/:gender`, `/products/:id`, `/looks/:slug`, `/fitting-room`, `/search`, and `/pages/about|shipping|contact`.
   2. Sync active gender (`women` / `men`), runway look (`?look=01..06`), and collection filters persistently across Header, Runway, Archive Grid, and URL query state.
@@ -56,7 +56,7 @@ Before implementing changes, every finding in `docs/fashion-atelier-theme-audit-
 ---
 
 ### Phase 3 — Atelier Fitting Room (3D WebGL / Three.js)
-- **Status:** `[ ] Pending`
+- **Status:** `[x] Completed`
 - **Scope:**
   1. Install `three` npm package and expose `/vendor/three` cleanly via `server.js` with an import map in `public/index.html` (zero external CDN dependency, zero 404s).
   2. Build modular 3D engine under `public/fitting-room/`:
@@ -74,7 +74,7 @@ Before implementing changes, every finding in `docs/fashion-atelier-theme-audit-
 ---
 
 ### Phase 4 — Mobile Refinement, Accessibility, Performance & Audit Sign-Off
-- **Status:** `[ ] Pending`
+- **Status:** `[x] Completed`
 - **Scope:**
   1. Audit and refine responsive layouts at `375px`, `390px`, `430px`, and `1440px` across Homepage Runway, PDP, Collection Grid, Cart/Checkout Drawer, Search, Supporting Pages, and 3D Fitting Room.
   2. Verify keyboard focus management, ARIA roles/labels, WCAG contrast, zero `backdrop-filter` over WebGL, and zero horizontal overflow.
@@ -90,3 +90,6 @@ Before implementing changes, every finding in `docs/fashion-atelier-theme-audit-
 *(Updated after each completed phase)*
 - **Baseline (2026-11-28):** Local repository initialized, audit specification archived under `docs/fashion-atelier-theme-audit-1.md`, master plan recorded in `ATELIER_EXECUTION_PLAN.md`.
 - **Phase 1 Completed (2026-11-28):** Standardized all 27 catalog SKUs (removed prototype vendors/names/URLs), eliminated cross-silhouette swatch mismatches using calibrated `mediaFilter` + preview labels, mounted the Runway lighting filter bar (`Studio` · `Warm` · `Cool` · `Noir`), fixed `Add all pieces`, implemented 10% Full Look Edit bundle discount detection (`computeCartSummary`), and built the Checkout & Order Confirmation flow. Verified with `npm run lint`, `node --test public/*.test.js` (22/22 passing), and headless Chromium verification + visual screenshot inspection (`0` console/page errors, `Order #ATL-2947`).
+- **Phase 2 Completed (2026-11-29):** Implemented History-API SPA router (`public/router.js`), predictive & full-page catalog search (`public/search.js`), dedicated `/products/:id` PDP view (`#pdp-view` with multi-angle gallery, swatch filter notes, size selector, accordion details, `"View in 3D Fitting Room"`, `"Complete the Look"` cards, and `schema.org/Product` JSON-LD), supporting `/pages/about|shipping|contact` routes, `/fitting-room` launchpad scaffold, bidirectional URL/Runway/Archive gender & look sync, and Save/Share Look actions inside `#bag-dialog`. Verified with `npm run lint`, `node --test public/*.test.js` (27/27 passing), and headless Chromium + visual screenshot inspection (`p2-men-look03.png`, `p2-pdp-trench.png`, `p2-search.png`; `0` console/404 errors, `overflow: false`, `3` filtered women's footwear cards).
+- **Phase 3 Completed (2026-11-29):** Installed `three` (`^0.187.0`), mounted `/vendor/three` cleanly in `server.js`, and implemented the modular WebGL Fitting Room engine (`public/fitting-room/fit-math.js`, `materials.js`, `mannequin.js`, `garments.js`, `scene.js`) with multi-part articulated Women's & Men's mannequins (`LatheGeometry` limbs/torso/head + travertine plinth), procedural canvas fabric shaders (`SRGBColorSpace` albedo + bump/roughness maps), all 27 catalog pieces layered across Ranks `01–05`, real-time body proportion morphing (`heightCm`, `shoulder`, `waist`, `hip`), `Daylight Gallery` / `Warm Golden Hour` / `Noir Runway` studio presets, `OrbitControls` + 4 camera framing presets, raycast garment inspection, layer visibility toggles, colorway swaps, `isSoftwareGl` rendering cadence, and PNG snapshot export. Verified cleanly in headless Chromium (`0` WebGL/console errors) and unit-tested (`fit-math.test.js`).
+- **Phase 4 Completed (2026-11-29):** Executed full multi-viewport responsiveness and accessibility sweep across `375x812`, `390x844`, `430x932`, and `1440x900` (`/` , `/collections/women`, `/products/w-olive-trench`, `/search?q=merino`, `/pages/contact`, `/fitting-room`) with `0` horizontal overflows and `0` unlabeled controls, refined mobile `< 420px` header sizing and mobile Fitting Room HUD stacking above the canvas, calibrated Full Look camera framing (`[0.34, 1.05, 4.35]`, target `[0, 0.64, 0]`), removed temporary verification artifacts, and passed `npm run lint`, `node --test` (`33/33`), `compile_applet`, and `lint_applet`.

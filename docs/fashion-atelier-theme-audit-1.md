@@ -216,15 +216,15 @@ The footer exists but feels like placeholder content. There are no real About, C
 
 The theme can be considered ready for marketplace listing or direct sale when:
 
-- [ ] Product pages are fully functional with correct variant → media mapping
-- [ ] Cart and checkout flow work (single items + full-look bundles)
-- [ ] At least one collection template exists and is flexible
-- [ ] Women / Men (or equivalent) filtering works and persists
-- [ ] Mobile experience is polished
-- [ ] “Try the Look” interaction is reliable and delightful
-- [ ] Atelier Fitting Room (3D) is present at least for hero looks (strong differentiator)
-- [ ] Theme passes Shopify Theme Store performance and accessibility checks (or is close)
-- [ ] Documentation and setup guide exist
+- [x] Product pages are fully functional with correct variant → media mapping
+- [x] Cart and checkout flow work (single items + full-look bundles)
+- [x] At least one collection template exists and is flexible
+- [x] Women / Men (or equivalent) filtering works and persists
+- [x] Mobile experience is polished
+- [x] “Try the Look” interaction is reliable and delightful
+- [x] Atelier Fitting Room (3D) is present at least for hero looks (strong differentiator)
+- [x] Theme passes Shopify Theme Store performance and accessibility checks (or is close)
+- [x] Documentation and setup guide exist
 
 ---
 

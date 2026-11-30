@@ -563,9 +563,10 @@ import {
     mediaLink.className = 'sf-card-media';
     mediaLink.href = `/products/${encodeURIComponent(item.id)}`;
     mediaLink.dataset.spaLink = '';
+    mediaLink.setAttribute('aria-label', `Inspect ${item.name}`);
     const img = document.createElement('img');
     img.src = item.image;
-    img.alt = item.name;
+    img.alt = '';
     img.loading = 'lazy';
     img.referrerPolicy = 'no-referrer';
     const b = bridge();
@@ -987,6 +988,7 @@ import {
     onNavigate(route, meta) {
       const br = bridge();
       updateActiveNavLink(route.view, route.pageId);
+      window.dispatchEvent(new CustomEvent('atelier:route-change', { detail: route }));
 
       if (route.view === 'product') {
         renderProductView(route);
