@@ -24,7 +24,6 @@ app.get('/health', (_req, res) => {
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/src/assets', express.static(path.join(__dirname, 'src', 'assets')));
-app.use('/vendor/three', express.static(path.join(__dirname, 'node_modules', 'three')));
 
 app.get('*', (req, res) => {
   if (

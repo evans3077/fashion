@@ -4,24 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#FAF8F5">
-  <title>Try the Look — Runway</title>
-  <meta name="description" content="Six looks, styled head to toe. Explore the runway, isolate a look, and tap a pin to see the piece.">
-  <meta property="og:title" content="Try the Look — Runway">
-  <meta property="og:description" content="Six looks, styled head to toe. Explore the runway, isolate a look, and tap a pin to see the piece.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23181615'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-size='16' fill='%23FAF8F5'%3EA%3C/text%3E%3C/svg%3E">
+  <title>Maison Atelier — Runway Archive</title>
+  <meta name="description" content="Twelve runway looks across Women’s &amp; Men’s capsules, styled head to toe. Explore the runway, isolate a silhouette, and tap a pin to inspect every piece.">
+  <meta property="og:title" content="Maison Atelier — Runway Archive">
+  <meta property="og:description" content="Twelve runway looks across Women’s &amp; Men’s capsules, styled head to toe. Explore the runway, isolate a silhouette, and tap a pin to inspect every piece.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23181615'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-size='16' fill='%23FAF8F5'%3EMA%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
   <link rel="preload" as="image" href="/assets/women-look-1.webp" fetchpriority="high">
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "/vendor/three/build/three.module.js",
-      "three/addons/": "/vendor/three/examples/jsm/"
-    }
-  }
-  </script>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -57,9 +49,12 @@
   </div>
 
   <header class="site-header shopify-section-group-header-group">
-    <a href="/" class="brand" data-spa-link aria-label="Atelier Runway home">
-      <img src="https://reel-ref-try-the-look.vercel.app/assets/nike-logo.svg" width="52" height="18" alt="Nike Atelier" referrerpolicy="no-referrer">
-      <span class="brand-wordmark">Atelier</span>
+    <a href="/" class="brand" data-spa-link aria-label="Maison Atelier Runway home">
+      <svg class="brand-mark" width="32" height="22" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true">
+        <rect x="1" y="1" width="34" height="22"/>
+        <path d="M8 17V7l4.5 6.5L17 7v10M21 17l4-10 4 10M22.4 13.5h5.2"/>
+      </svg>
+      <span class="brand-wordmark">Maison Atelier</span>
     </a>
     <div class="header-gender-bar" role="radiogroup" aria-label="Runway edition">
       <button type="button" class="header-gender-btn is-active" role="radio" aria-checked="true" data-rw-gender="women">Women</button>
@@ -70,7 +65,7 @@
       <a href="/#lookbook" data-spa-scroll="lookbook">Lookbook</a>
       <a href="/collections/all" data-spa-link data-nav-view="collection">Collection</a>
       <a href="/#style-guide" data-spa-scroll="style-guide">Style Guide</a>
-      <a href="/pages/about" data-spa-link data-nav-view="about">Atelier</a>
+      <a href="/pages/about" data-spa-link data-nav-view="about">Our Craft</a>
       <button type="button" class="nav-guide-btn" id="nav-size-guide" data-sf-guide-auto aria-haspopup="dialog" aria-controls="size-guide-dialog">Size Guide</button>
     </nav>
     <div class="header-actions">
@@ -106,7 +101,7 @@
         <a href="/#lookbook" data-spa-scroll="lookbook" data-mobile-nav-link>Lookbook</a>
         <a href="/collections/all" data-spa-link data-mobile-nav-link>Collection</a>
         <a href="/#style-guide" data-spa-scroll="style-guide" data-mobile-nav-link>Style Guide</a>
-        <a href="/pages/about" data-spa-link data-mobile-nav-link>Atelier</a>
+        <a href="/pages/about" data-spa-link data-mobile-nav-link>Our Craft</a>
         <button type="button" class="mobile-nav-guide-btn" data-sf-guide-auto data-mobile-nav-link aria-haspopup="dialog" aria-controls="size-guide-dialog">Size Guide</button>
       </nav>
     </div>
@@ -145,7 +140,10 @@
                 <h1 class="rw__title">Try the Look.</h1>
                 <p class="rw__sub">Twelve runway looks across Women &amp; Men, styled from the shoes up. Tap a pin to inspect any layer.</p>
               </div>
-              <div class="rw__grade-bar" role="group" aria-label="Runway lighting preset" data-rw-grade-bar></div>
+              <div class="rw__head-controls">
+                <div class="rw__grade-bar" role="group" aria-label="Runway lighting preset" data-rw-grade-bar></div>
+                <div class="rw__preset-bar" role="group" aria-label="Theme aesthetic preset" data-atelier-preset-bar></div>
+              </div>
               <span class="rw__sr" aria-live="polite" aria-atomic="true" data-rw-live></span>
             </div>
 
@@ -326,7 +324,7 @@
                 </div>
                 <div class="sf-layer-actions">
                   <button type="button" class="sf-link-btn" data-sf-filter-jump="footwear">Shop 01</button>
-                  <button type="button" class="sf-link-btn" data-sf-guide-jump="women-footwear">Sizing</button>
+                  <button type="button" class="sf-link-btn" data-sf-guide-category="footwear" aria-haspopup="dialog" aria-controls="size-guide-dialog">Sizing</button>
                 </div>
               </li>
               <li class="sf-layer">
@@ -337,7 +335,7 @@
                 </div>
                 <div class="sf-layer-actions">
                   <button type="button" class="sf-link-btn" data-sf-filter-jump="bottoms">Shop 02</button>
-                  <button type="button" class="sf-link-btn" data-sf-guide-jump="women-bottoms">Waist guide</button>
+                  <button type="button" class="sf-link-btn" data-sf-guide-category="bottoms" aria-haspopup="dialog" aria-controls="size-guide-dialog">Waist guide</button>
                 </div>
               </li>
               <li class="sf-layer">
@@ -348,7 +346,7 @@
                 </div>
                 <div class="sf-layer-actions">
                   <button type="button" class="sf-link-btn" data-sf-filter-jump="tops">Shop 03</button>
-                  <button type="button" class="sf-link-btn" data-sf-guide-jump="women-apparel">Sizing</button>
+                  <button type="button" class="sf-link-btn" data-sf-guide-category="apparel" aria-haspopup="dialog" aria-controls="size-guide-dialog">Sizing</button>
                 </div>
               </li>
               <li class="sf-layer">
@@ -495,8 +493,11 @@
     <div class="sf-container">
       <div class="sf-footer-grid">
         <div class="sf-footer-brand">
-          <img src="https://reel-ref-try-the-look.vercel.app/assets/nike-logo.svg" width="56" height="20" alt="Nike Atelier" referrerpolicy="no-referrer">
-          <h2 id="atelier-heading" class="sf-footer-heading">Runway Atelier</h2>
+          <svg class="brand-mark brand-mark--footer" width="44" height="28" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1" y="1" width="34" height="22"/>
+            <path d="M8 17V7l4.5 6.5L17 7v10M21 17l4-10 4 10M22.4 13.5h5.2"/>
+          </svg>
+          <h2 id="atelier-heading" class="sf-footer-heading">Maison Atelier</h2>
           <p class="sf-footer-copy">Curated Women’s &amp; Men’s capsule wardrobes engineered bottom-to-top for architectural drape, texture, and daily modular rotation.</p>
         </div>
 
@@ -507,7 +508,7 @@
             <li><a href="/collections/men" data-spa-link>Men’s Collection</a></li>
             <li><a href="/#style-guide" data-spa-scroll="style-guide">Style Guide</a></li>
             <li><a href="/search" data-spa-link>Search Archive</a></li>
-            <li><a href="/pages/about" data-spa-link>Our Story &amp; Craft</a></li>
+            <li><a href="/pages/about" data-spa-link>Our Craft &amp; Story</a></li>
           </ul>
         </div>
 
@@ -516,7 +517,7 @@
           <ul>
             <li><button type="button" class="sf-footer-link" data-sf-filter-jump="footwear">01 · Footwear</button></li>
             <li><button type="button" class="sf-footer-link" data-sf-filter-jump="bottoms">02 · Trousers &amp; Skirts</button></li>
-            <li><button type="button" class="sf-footer-link" data-sf-guide-jump="women-footwear">Size Conversion Charts</button></li>
+            <li><button type="button" class="sf-footer-link" data-sf-guide-category="footwear" aria-haspopup="dialog" aria-controls="size-guide-dialog">Size Conversion Charts</button></li>
             <li><a href="/pages/shipping" data-spa-link>Shipping &amp; Returns</a></li>
             <li><a href="/pages/contact" data-spa-link>Private Styling Contact</a></li>
           </ul>
@@ -535,7 +536,7 @@
       </div>
 
       <div class="sf-footer-base">
-        <span>Try the Look — Runway Archive</span>
+        <span>Maison Atelier — Runway Archive</span>
         <span>Season 26 · Women’s &amp; Men’s Bottom-to-Top Fit Spec</span>
       </div>
     </div>
@@ -725,7 +726,6 @@
   <div id="bag-status" role="status" aria-live="polite"></div>
 
   <script type="module" src="/runway.js"></script>
-  <script type="module" src="/fitting-room/scene.js"></script>
   <script type="module" src="/store-views.js"></script>
 </body>
 </html>

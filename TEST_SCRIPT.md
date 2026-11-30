@@ -12,15 +12,15 @@ Run these commands from the project root before any manual browser pass.
 ```bash
 npm run lint
 ```
-- **Expected:** Exits `0` after syntax-checking `server.js`, `public/size-guide.js`, `public/catalog.js`, and `public/runway.js`.
+- **Expected:** Exits `0` after syntax-checking `server.js`, `public/theme-presets.js`, `public/size-guide.js`, `public/catalog.js`, `public/look-filters.js`, `public/router.js`, `public/search.js`, `public/runway-layout.js`, `public/runway.js`, and `public/store-views.js`.
 
 ### 1.2 Unit & Catalog Logic Suite
 ```bash
 node --test public/*.test.js
 ```
-- **Expected:** `19/19` tests pass across:
-  - `public/catalog.test.js`: 6 Men's looks & 6 Women's looks strict bottom-to-top ordering (`1 Footwear -> 2 Bottoms -> 3 Tee/Tank -> 4 Knit/Outerwear`), pin Y-coordinate ordering, 10% bundle pricing & bag bundle discount deduction, canonical colorway resolution, category filtering across all 27 SKUs (13 Men / 14 Women), collection search/gender/wishlist/sort queries, lookbook hotspot & primary swatch parity, clean copy/URL hygiene, `$250` free-shipping progress math, and bag subtotal calculation.
-  - `public/size-guide.test.js`: Men & Women footwear/bottoms/apparel size charts and category mapping.
+- **Expected:** `35/35` tests pass across:
+  - `public/catalog.test.js`: 6 Men's looks & 6 Women's looks strict bottom-to-top ordering (`1 Footwear -> 2 Bottoms -> 3 Tee/Tank -> 4 Knit/Outerwear`), pin Y-coordinate ordering, 10% bundle pricing & bag bundle discount deduction (including partial removal & multi-look edge cases), canonical colorway resolution, category filtering across all 27 SKUs (13 Men / 14 Women), collection search/gender/wishlist/sort queries, lookbook hotspot & primary swatch parity, clean copy/URL hygiene, `$250` free-shipping progress math, and smart midpoint default size & variant swap helpers.
+  - `public/size-guide.test.js`, `public/theme-presets.test.js`, `public/look-filters.test.js`, `public/router.test.js`, `public/runway-layout.test.js`, and `public/search.test.js`.
 
 ### 1.3 Production Static Build Check
 ```bash
@@ -116,9 +116,9 @@ Test each checkpoint at **Desktop (`1440×900`)**, **Short Desktop (`1280×620`)
 | ID | Viewport | Check | Pass Criteria |
 |---|---|---|---|
 | UI-01 | All | Announcement bar | Centered single-line uppercase copy, prev/next chevrons and close `×` aligned cleanly with no text overlap at `320px`–`1440px`. |
-| UI-02 | Desktop (`1440px`) | Header composition | Shows Nike swoosh + `Atelier` wordmark, `Women \| Men` switcher immediately after brand, all 5 nav links (`Runway`, `Lookbook`, `Collection`, `Layering`, `Atelier`), and Bag button (`0`) on one single line (`76px` tall). |
-| UI-03 | Tablet (`900px`) | Header wrapping | `.brand-wordmark` and 4th/5th nav links hide cleanly below `960px`; `Women \| Men` stays visible and never wraps onto a second row. |
-| UI-04 | Mobile (`375px` & `320px`) | Header overflow | `375px`: displays swoosh, `Women \| Men`, `Runway`, `Lookbook`, and Bag icon without horizontal scroll. `320px`: nav collapses (`display: none`) so logo, `Women \| Men`, and Bag still fit cleanly. |
+| UI-02 | Desktop (`1440px`) | Header composition | Shows inline Maison Atelier SVG emblem + `Maison Atelier` wordmark, `Women \| Men` switcher immediately after brand, clean deduplicated nav links (`Runway`, `Lookbook`, `Collection`, `Style Guide`, `Our Craft`, `Size Guide`), search trigger, and Bag button (`0`) on one single line (`76px` tall). |
+| UI-03 | Tablet (`900px`) | Header wrapping | `.brand-wordmark` and secondary nav links adapt cleanly; `Women \| Men` stays visible and never wraps onto a second row. |
+| UI-04 | Mobile (`390px` & `320px`) | Header overflow | Displays emblem, `Women \| Men`, Search, Bag icon, and Mobile Menu button (`44x44` hit targets) opening `#mobile-nav-drawer` with zero horizontal scroll. |
 
 ### 3.2 Hero Runway Stage & Model Headroom
 | ID | Viewport | Check | Pass Criteria |

@@ -6,6 +6,7 @@ import {
   computeLookBundlePricing,
 } from './catalog.js';
 import { createRouter, formatLookParam } from './router.js';
+import { formatDiscountPercent } from './theme-presets.js';
 import {
   searchAtelierCatalog,
   getRelatedLooksForProduct,
@@ -164,7 +165,7 @@ import {
 
     if (!item) {
       updateSeoMeta({
-        title: 'Piece Not Found — Runway Atelier',
+        title: 'Piece Not Found — Maison Atelier',
         description: 'Explore our full Women’s and Men’s runway archive.',
       });
       const notFound = document.createElement('div');
@@ -183,15 +184,15 @@ import {
     }
 
     updateSeoMeta({
-      title: `${item.name} — Runway Atelier`,
-      description: `${item.type}. ${item.fabric || ''} Shop Women’s & Men’s capsule silhouettes at Runway Atelier.`.trim(),
+      title: `${item.name} — Maison Atelier`,
+      description: `${item.type}. ${item.fabric || ''} Shop Women’s & Men’s capsule silhouettes at Maison Atelier.`.trim(),
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'Product',
         name: item.name,
         sku: item.sku || item.id,
         description: item.type || item.fabric,
-        brand: { '@type': 'Brand', name: item.brand || 'Runway Atelier' },
+        brand: { '@type': 'Brand', name: item.brand || 'Maison Atelier' },
         image: item.image,
         offers: {
           '@type': 'Offer',
@@ -217,7 +218,7 @@ import {
     crumbNav.setAttribute('aria-label', 'Breadcrumb');
     const genderLabel = item.gender === 'women' ? 'Women' : 'Men';
     crumbNav.innerHTML = `
-      <a href="/" data-spa-link>Runway Atelier</a>
+      <a href="/" data-spa-link>Maison Atelier</a>
       <span aria-hidden="true">/</span>
       <a href="/collections/${item.gender}" data-spa-link>${genderLabel}</a>
       <span aria-hidden="true">/</span>
@@ -517,14 +518,15 @@ import {
       recHead.appendChild(recTitleWrap);
 
       if (relatedLooks[0]) {
-        const pricing = computeLookBundlePricing(relatedLooks[0].look.products, ALL_COLLECTION_ITEMS);
+        const discountRate = bridge()?.getBundleDiscountRate?.() || 0.1;
+        const pricing = computeLookBundlePricing(relatedLooks[0].look.products, ALL_COLLECTION_ITEMS, discountRate);
         const lookCtaWrap = document.createElement('div');
         lookCtaWrap.className = 'pdp-recs-look-actions';
         const openLookLink = document.createElement('a');
         openLookLink.className = 'sf-link-btn';
         openLookLink.href = `/looks/${relatedLooks[0].slug}`;
         openLookLink.dataset.spaLink = '';
-        openLookLink.textContent = `Open ${relatedLooks[0].look.name} (${formatPrice(pricing.bundleTotal)} · 10% Bundle)`;
+        openLookLink.textContent = `Open ${relatedLooks[0].look.name} (${formatPrice(pricing.bundleTotal)} · ${formatDiscountPercent(discountRate)} Bundle)`;
         lookCtaWrap.appendChild(openLookLink);
         recHead.appendChild(lookCtaWrap);
       }
@@ -548,8 +550,10 @@ import {
     const card = document.createElement('article');
     card.className = 'sf-card sf-card--compact';
 
+    const media = document.createElement('div');
+    media.className = 'sf-card-media';
     const mediaLink = document.createElement('a');
-    mediaLink.className = 'sf-card-media';
+    mediaLink.className = 'sf-card-media-link';
     mediaLink.href = `/products/${encodeURIComponent(item.id)}`;
     mediaLink.dataset.spaLink = '';
     mediaLink.setAttribute('aria-label', `Inspect ${item.name}`);
@@ -564,13 +568,14 @@ import {
     const b = bridge();
     if (b && typeof b.applyImgFramingClass === 'function') b.applyImgFramingClass(img, item.image);
     mediaLink.appendChild(img);
-    card.appendChild(mediaLink);
+    media.appendChild(mediaLink);
+    card.appendChild(media);
 
     const body = document.createElement('div');
     body.className = 'sf-card-body';
     const kicker = document.createElement('span');
     kicker.className = 'sf-card-kicker';
-    kicker.textContent = ORDER_NAMES[item.orderRank] || 'Atelier';
+    kicker.textContent = ORDER_NAMES[item.orderRank] || 'Maison Atelier';
     const top = document.createElement('div');
     top.className = 'sf-card-top';
     const h3 = document.createElement('h3');
@@ -587,26 +592,121 @@ import {
     top.appendChild(h3);
     top.appendChild(pr);
 
-    const addBtn = document.createElement('button');
-    addBtn.type = 'button';
-    addBtn.className = 'sf-add-btn';
-    addBtn.textContent = 'Quick Add';
-    addBtn.addEventListener('click', () => {
-      const br = bridge();
-      if (!br) return;
-      const defVar = br.getDefaultVariant(item);
-      if (!defVar) return;
-      const color = Array.isArray(item.swatches) && item.swatches[0] ? item.swatches[0].name : '';
-      br.addToBag([{ id: defVar.id, quantity: 1, color }]);
-      addBtn.textContent = 'Added ✓';
-      window.setTimeout(() => {
-        addBtn.textContent = 'Quick Add';
-      }, 1400);
-    });
+    const controls = document.createElement('div');
+    controls.className = 'sf-card-controls sf-card-controls--compact';
+    const availVariants = Array.isArray(item.variants) ? item.variants.filter((v) => v.a) : [];
+    const defaultColor = Array.isArray(item.swatches) && item.swatches[0] ? item.swatches[0].name : '';
+
+    if (availVariants.length <= 1 && availVariants[0]) {
+      const singleVar = availVariants[0];
+      const bar = document.createElement('div');
+      bar.className = 'sf-card-compact-bar';
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'sf-add-btn';
+      addBtn.textContent = `Add · ${singleVar.o.join(' / ')}`;
+      addBtn.addEventListener('click', () => {
+        const br = bridge();
+        if (!br) return;
+        br.addToBag([{ id: singleVar.id, quantity: 1, color: defaultColor }]);
+        addBtn.textContent = 'Added ✓';
+        window.setTimeout(() => {
+          addBtn.textContent = `Add · ${singleVar.o.join(' / ')}`;
+        }, 1400);
+      });
+
+      const qvBtn = document.createElement('button');
+      qvBtn.type = 'button';
+      qvBtn.className = 'sf-guide-btn';
+      qvBtn.textContent = 'Quick View';
+      qvBtn.addEventListener('click', () => {
+        const br = bridge();
+        if (br) br.openQuickView(item.id, { triggerEl: qvBtn });
+      });
+
+      bar.appendChild(addBtn);
+      bar.appendChild(qvBtn);
+      controls.appendChild(bar);
+    } else {
+      const bar = document.createElement('div');
+      bar.className = 'sf-card-compact-bar';
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'sf-select-toggle-btn';
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.textContent = 'Select size';
+
+      const qvBtn = document.createElement('button');
+      qvBtn.type = 'button';
+      qvBtn.className = 'sf-guide-btn';
+      qvBtn.textContent = 'Quick View';
+      qvBtn.addEventListener('click', () => {
+        const br = bridge();
+        if (br) br.openQuickView(item.id, { triggerEl: qvBtn });
+      });
+
+      bar.appendChild(toggleBtn);
+      bar.appendChild(qvBtn);
+      controls.appendChild(bar);
+
+      const drawer = document.createElement('div');
+      drawer.className = 'sf-card-size-drawer';
+      drawer.hidden = true;
+
+      const sizeSelect = document.createElement('select');
+      sizeSelect.className = 'sf-size-select';
+      sizeSelect.setAttribute('aria-label', `Select ${item.optionLabel || 'Size'} for ${item.name}`);
+
+      const ph = document.createElement('option');
+      ph.value = '';
+      ph.textContent = `Choose ${item.optionLabel || 'size'}…`;
+      sizeSelect.appendChild(ph);
+
+      for (const v of availVariants) {
+        const opt = document.createElement('option');
+        opt.value = String(v.id);
+        opt.textContent = v.o.join(' / ');
+        sizeSelect.appendChild(opt);
+      }
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'sf-add-btn';
+      addBtn.textContent = 'Add to bag';
+      addBtn.addEventListener('click', () => {
+        if (!sizeSelect.value) {
+          sizeSelect.focus();
+          return;
+        }
+        const br = bridge();
+        if (!br) return;
+        const vid = Number(sizeSelect.value);
+        if (!Number.isSafeInteger(vid)) return;
+        br.addToBag([{ id: vid, quantity: 1, color: defaultColor }]);
+        addBtn.textContent = 'Added ✓';
+        window.setTimeout(() => {
+          addBtn.textContent = 'Add to bag';
+        }, 1400);
+      });
+
+      drawer.appendChild(sizeSelect);
+      drawer.appendChild(addBtn);
+      controls.appendChild(drawer);
+
+      toggleBtn.addEventListener('click', () => {
+        const nextOpen = drawer.hidden;
+        drawer.hidden = !nextOpen;
+        toggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        toggleBtn.textContent = nextOpen ? 'Close sizing' : 'Select size';
+        if (nextOpen) sizeSelect.focus();
+      });
+    }
 
     body.appendChild(kicker);
     body.appendChild(top);
-    body.appendChild(addBtn);
+    body.appendChild(controls);
     card.appendChild(body);
     return card;
   }
@@ -617,7 +717,7 @@ import {
     const query = route.q || '';
     const results = searchAtelierCatalog(query);
     updateSeoMeta({
-      title: query ? `Search: ${query} — Runway Atelier` : 'Search Archive — Runway Atelier',
+      title: query ? `Search: ${query} — Maison Atelier` : 'Search Archive — Maison Atelier',
       description: 'Search Women’s and Men’s runway garments, Italian fabrics, footwear, and complete looks.',
     });
 
@@ -630,7 +730,7 @@ import {
     header.innerHTML = `
       <div class="sf-head-copy">
         <span class="sf-eyebrow">Archive Discovery</span>
-        <h1 id="search-page-title" class="sf-title">Search Runway Atelier</h1>
+        <h1 id="search-page-title" class="sf-title">Search Maison Atelier</h1>
         <p class="sf-lead">Filter across 27 seasonal SKUs, natural fabrics, SKU codes, and 12 styled runway looks.</p>
       </div>
     `;
@@ -734,7 +834,7 @@ import {
     if (!infoPageViewEl) return;
     const spec = PAGE_COPY[route.pageId] || PAGE_COPY.about;
     updateSeoMeta({
-      title: `${spec.title} — Runway Atelier`,
+      title: `${spec.title} — Maison Atelier`,
       description: spec.lead,
     });
 
@@ -928,7 +1028,7 @@ import {
 
       if (route.view === 'collection') {
         updateSeoMeta({
-          title: `${route.gender === 'women' ? 'Women’s' : route.gender === 'men' ? 'Men’s' : 'Archive'} Collection — Runway Atelier`,
+          title: `${route.gender === 'women' ? 'Women’s' : route.gender === 'men' ? 'Men’s' : 'Archive'} Collection — Maison Atelier`,
           description: 'Explore Women’s and Men’s five-layer capsule pieces.',
         });
         if (br && br.catalog) {
@@ -960,7 +1060,7 @@ import {
           if (br && br.catalog) br.catalog.setFilterState({ gender: targetGender });
           suppressRunwaySync = false;
           updateSeoMeta({
-            title: `${foundLook.name} — Runway Atelier`,
+            title: `${foundLook.name} — Maison Atelier`,
             description: foundLook.description,
           });
         }
@@ -970,7 +1070,7 @@ import {
 
       // Default home '/'
       updateSeoMeta({
-        title: 'Try the Look — Runway',
+        title: 'Maison Atelier — Runway Archive',
         description: 'Twelve looks, styled head to toe. Explore Women’s & Men’s runways, switch lighting presets, and inspect every garment layer.',
       });
       if (rw) {

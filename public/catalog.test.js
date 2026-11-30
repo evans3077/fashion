@@ -133,9 +133,11 @@ test('variant swatch integrity: no cross-silhouette or cross-category image mism
   assert.ok(cap.swatches.every((s) => s.image.includes('cap')));
 
   const marvin = getProductById('ribbed-knit-marvin');
-  assert.ok(marvin.swatches.every((s) => s.image.includes('marvin')));
+  assert.ok(marvin.swatches.every((s) => s.image.includes('marvin') || s.image.includes('beanie')));
+  assert.equal(getSwatchForItem(marvin, 'Charcoal Merino').isColorPreview, undefined);
 
   assert.equal(getSwatchForItem(tote, 'Stone Pebbled').isColorPreview, true);
+  assert.equal(getSwatchForItem(tote, 'Espresso Calf').isColorPreview, undefined);
 });
 
 test('bundle pricing computes exact 10% savings per look for Men and Women', () => {

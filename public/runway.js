@@ -20,6 +20,15 @@ import {
 } from './catalog.js';
 import { parseRoute } from './router.js';
 import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
+import {
+  DEFAULT_THEME_PRESET_ID,
+  THEME_PRESETS,
+  resolveThemePreset,
+  getThemePreset,
+  getPresetCssVariables,
+  getAnnouncementMessages,
+  formatDiscountPercent,
+} from './theme-presets.js';
 
 (() => {
   'use strict';
@@ -29,6 +38,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
   const SAVED_LOOKS_STORAGE_KEY = 'runway-saved-looks-v1';
   const GENDER_STORAGE_KEY = 'runway-gender-v1';
   const GRADE_STORAGE_KEY = 'runway-look-grade-v1';
+  const THEME_PRESET_STORAGE_KEY = 'atelier-theme-preset-v1';
   const ORDERS_STORAGE_KEY = 'runway-orders-v1';
   const PIN_HINT_STORAGE_KEY = 'runway-pin-hint-dismissed-v1';
 
@@ -283,6 +293,39 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
     savedSlugs = load();
     return { has, toggle, getSlugs, getLooks, syncUI, onChange, LOOK_BY_SLUG };
   })();
+
+  let activeThemePreset = getThemePreset(DEFAULT_THEME_PRESET_ID);
+  try {
+    activeThemePreset = getThemePreset(localStorage.getItem(THEME_PRESET_STORAGE_KEY));
+  } catch {
+    activeThemePreset = getThemePreset(DEFAULT_THEME_PRESET_ID);
+  }
+
+  function getActiveBundleDiscountRate() {
+    return activeThemePreset && Number.isFinite(activeThemePreset.bundleDiscountRate)
+      ? activeThemePreset.bundleDiscountRate
+      : 0.1;
+  }
+
+  function applyThemePresetTokens(preset) {
+    const vars = getPresetCssVariables(preset);
+    const rootStyle = document.documentElement.style;
+    const rwEl = document.getElementById('runway');
+    for (const [prop, val] of Object.entries(vars)) {
+      rootStyle.setProperty(prop, val);
+      if (rwEl && prop.startsWith('--rw-')) {
+        rwEl.style.setProperty(prop, val);
+      }
+    }
+    document.documentElement.dataset.themePreset = preset.id;
+    document.documentElement.style.colorScheme = preset.id === 'noir-architectural' ? 'dark' : 'light';
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta && vars['--sf-paper']) {
+      themeMeta.setAttribute('content', vars['--sf-paper']);
+    }
+  }
+
+  applyThemePresetTokens(activeThemePreset);
 
   const StylingBag = (() => {
     let entries = [];
@@ -650,13 +693,14 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
         updateShippingProgress(0);
         const emptyCard = document.createElement('div');
         emptyCard.className = 'bag-empty-card';
+        const discountPct = formatDiscountPercent(getActiveBundleDiscountRate());
         const emptyTitle = document.createElement('h3');
         emptyTitle.className = 'bag-empty-title';
         emptyTitle.textContent = 'Your Styling Edit is Empty';
         const emptyCopy = document.createElement('p');
         emptyCopy.className = 'bag-note';
         emptyCopy.textContent =
-          'Complete any Women’s or Men’s runway look to unlock an automatic 10% Full Look Edit savings and complimentary express shipping over $250.';
+          `Complete any Women’s or Men’s runway look to unlock an automatic ${discountPct} Full Look Edit savings and complimentary express shipping over $250.`;
         const browseBtn = document.createElement('button');
         browseBtn.type = 'button';
         browseBtn.className = 'bag-empty-cta';
@@ -839,7 +883,14 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
         itemsEl.appendChild(row);
       }
 
-      const summary = computeCartSummary(entries, variantMap);
+      const discountRate = getActiveBundleDiscountRate();
+      const discountPct = formatDiscountPercent(discountRate);
+      const summary = computeCartSummary(
+        entries,
+        variantMap,
+        [...CATALOG_DATA.womenLooks, ...CATALOG_DATA.looks],
+        discountRate
+      );
       updateShippingProgress(summary.finalTotal);
 
       if (summaryBreakdownEl) {
@@ -856,7 +907,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
             const discRow = document.createElement('div');
             discRow.className = 'bag-summary-row is-discount';
             const lbl = document.createElement('span');
-            lbl.textContent = `Full Look Edit (${lk.name} · 10% off)`;
+            lbl.textContent = `Full Look Edit (${lk.name} · ${discountPct} off)`;
             const val = document.createElement('span');
             val.textContent = `−${moneyFmt.format(lk.savings)}`;
             discRow.appendChild(lbl);
@@ -905,7 +956,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
     function buildShortlistText() {
       const { variantMap } = ensureCatalog();
       const lines = [
-        'RUNWAY ATELIER — STYLING SHORTLIST',
+        'MAISON ATELIER — STYLING SHORTLIST',
         'Reference prices; no order or payment has been placed.',
         '',
       ];
@@ -967,7 +1018,14 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
     function openCheckout() {
       if (entries.length === 0) return;
       const { variantMap } = ensureCatalog();
-      const summary = computeCartSummary(entries, variantMap);
+      const discountRate = getActiveBundleDiscountRate();
+      const discountPct = formatDiscountPercent(discountRate);
+      const summary = computeCartSummary(
+        entries,
+        variantMap,
+        [...CATALOG_DATA.womenLooks, ...CATALOG_DATA.looks],
+        discountRate
+      );
       const shippingProgress = computeFreeShippingProgress(summary.finalTotal, FREE_SHIPPING_THRESHOLD);
       const shippingCost = shippingProgress.unlocked ? 0 : 18;
       const orderTotal = summary.finalTotal + shippingCost;
@@ -978,7 +1036,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
           [`Items (${summary.count})`, moneyFmt.format(summary.subtotal)],
         ];
         if (summary.bundleDiscount > 0) {
-          rows.push(['Full Look Edit Savings (10%)', `−${moneyFmt.format(summary.bundleDiscount)}`]);
+          rows.push([`Full Look Edit Savings (${discountPct})`, `−${moneyFmt.format(summary.bundleDiscount)}`]);
         }
         rows.push(['Express Shipping', shippingCost === 0 ? 'Complimentary' : moneyFmt.format(shippingCost)]);
         rows.push(['Order Total', moneyFmt.format(orderTotal)]);
@@ -1091,7 +1149,12 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
           }
 
           const { variantMap } = ensureCatalog();
-          const summary = computeCartSummary(entries, variantMap);
+          const summary = computeCartSummary(
+            entries,
+            variantMap,
+            [...CATALOG_DATA.womenLooks, ...CATALOG_DATA.looks],
+            getActiveBundleDiscountRate()
+          );
           const shippingProgress = computeFreeShippingProgress(summary.finalTotal, FREE_SHIPPING_THRESHOLD);
           const shippingCost = shippingProgress.unlocked ? 0 : 18;
           const totalPaid = summary.finalTotal + shippingCost;
@@ -1162,7 +1225,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
       if (clearBtn) clearBtn.addEventListener('click', clearBag);
     }
 
-    return { init, add, showToast, openDrawer };
+    return { init, add, showToast, openDrawer, refresh: render };
   })();
 
   StylingBag.init();
@@ -1553,11 +1616,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
   QuickViewModal.init();
 
   const AnnouncementBar = (() => {
-    const MESSAGES = [
-      'Complimentary express shipping on orders over $250',
-      'Season 26 Edit · Women’s & Men’s Archive Live',
-      'Select any complete runway look to save 10%',
-    ];
+    let messages = getAnnouncementMessages(activeThemePreset);
 
     const barEl = document.getElementById('announcement-bar');
     const textEl = document.getElementById('ann-text');
@@ -1578,9 +1637,18 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
     }
 
     function show(nextIdx) {
-      index = ((nextIdx % MESSAGES.length) + MESSAGES.length) % MESSAGES.length;
+      if (!messages.length) return;
+      index = ((nextIdx % messages.length) + messages.length) % messages.length;
       if (textEl) {
-        textEl.textContent = MESSAGES[index];
+        textEl.textContent = messages[index];
+      }
+    }
+
+    function setMessages(nextMessages) {
+      if (Array.isArray(nextMessages) && nextMessages.length > 0) {
+        messages = nextMessages.slice();
+        show(0);
+        startAuto();
       }
     }
 
@@ -1641,7 +1709,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
       });
     }
 
-    return { init };
+    return { init, setMessages };
   })();
 
   AnnouncementBar.init();
@@ -1826,6 +1894,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
       this._grade = savedGrade;
 
       this._cleanups = [];
+      applyThemePresetTokens(activeThemePreset);
       this._initGradeBar();
       this._setGrade(this._grade, false);
       this._buildGenderViews(this._gender, true);
@@ -2032,8 +2101,12 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
       } catch {
         // ignore
       }
+      const stageBg =
+        (activeThemePreset && activeThemePreset.tokens && activeThemePreset.tokens['--rw-c-stage']) ||
+        preset.stageBg ||
+        '#ffffff';
       this.style.setProperty('--rw-stage-filter', preset.cssFilter || 'none');
-      this.style.setProperty('--rw-c-stage', preset.stageBg || '#ffffff');
+      this.style.setProperty('--rw-c-stage', stageBg);
       if (this._gradeBar) {
         this._gradeBar.querySelectorAll('[data-rw-grade]').forEach((btn) => {
           const active = btn.dataset.rwGrade === preset.id;
@@ -2461,6 +2534,9 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
             const pickerPrice = document.createElement('span');
             pickerPrice.className = 'rw__picker-price';
             pickerPrice.textContent = moneyFmt.format(item.price);
+            const pickerFit = document.createElement('span');
+            pickerFit.className = 'rw__picker-fit';
+            pickerFit.textContent = item.fitNote || item.fabric || '';
             const pickerQv = document.createElement('button');
             pickerQv.type = 'button';
             pickerQv.className = 'rw__picker-qv';
@@ -2471,6 +2547,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
             });
             pickerMeta.appendChild(pickerTitle);
             pickerMeta.appendChild(pickerPrice);
+            if (pickerFit.textContent) pickerMeta.appendChild(pickerFit);
             pickerMeta.appendChild(pickerQv);
 
             const pickClose = document.createElement('button');
@@ -2544,7 +2621,9 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
           panel.appendChild(itemsList);
 
           // Bundle summary
-          const pricing = computeLookBundlePricing(look.products, ALL_COLLECTION_ITEMS);
+          const discountRate = getActiveBundleDiscountRate();
+          const discountPct = formatDiscountPercent(discountRate);
+          const pricing = computeLookBundlePricing(look.products, ALL_COLLECTION_ITEMS, discountRate);
           const bundle = document.createElement('div');
           bundle.className = 'rw__bundle has-rule';
 
@@ -2564,15 +2643,18 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
           bTitle.textContent = 'Full Look Edit';
           const bNote = document.createElement('span');
           bNote.className = 'rw__bundle-note';
-          bNote.textContent = 'Save 10% on complete styling';
+          bNote.setAttribute('data-rw-bundle-note', '');
+          bNote.textContent = `Save ${discountPct} on complete styling`;
           bCopy.appendChild(bTitle);
           bCopy.appendChild(bNote);
 
           const bPrice = document.createElement('div');
           bPrice.className = 'rw__bundle-price';
           const sEl = document.createElement('s');
+          sEl.setAttribute('data-rw-bundle-subtotal', '');
           sEl.textContent = moneyFmt.format(pricing.subtotal);
           const strongEl = document.createElement('strong');
+          strongEl.setAttribute('data-rw-bundle-total', '');
           strongEl.textContent = moneyFmt.format(pricing.bundleTotal);
           bPrice.appendChild(sEl);
           bPrice.appendChild(strongEl);
@@ -2604,6 +2686,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
           ctaAdd.textContent = `Add all ${look.products.length} pieces to bag`;
           const ctaM = document.createElement('span');
           ctaM.className = 'rw__cta-m';
+          ctaM.setAttribute('data-rw-cta-m', '');
           ctaM.textContent = `Add Look 0${li + 1} · ${moneyFmt.format(pricing.bundleTotal)}`;
           const ctaDone = document.createElement('span');
           ctaDone.className = 'rw__cta-done';
@@ -4810,6 +4893,15 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
         });
       });
 
+      document.querySelectorAll('[data-sf-guide-category]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const cat = trigger.dataset.sfGuideCategory || 'apparel';
+          const activeEdition = document.querySelector('.header-gender-btn.is-active')?.dataset.rwGender || activeGender;
+          const hint = activeEdition === 'men' ? cat : `women-${cat}`;
+          SizeGuideModal.open(hint, trigger);
+        });
+      });
+
       document.querySelectorAll('[data-sf-guide-auto]').forEach((trigger) => {
         trigger.addEventListener('click', () => {
           const activeEdition = document.querySelector('.header-gender-btn.is-active')?.dataset.rwGender || activeGender;
@@ -4874,12 +4966,115 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
 
   StorefrontCatalog.init();
 
+  const ThemePresetManager = (() => {
+    const barEl = document.querySelector('[data-atelier-preset-bar]');
+
+    function refreshRunwayBundles() {
+      const rwEl = document.getElementById('runway');
+      if (!rwEl) return;
+      const gender = typeof rwEl.getState === 'function' ? rwEl.getState().gender : 'women';
+      const looks = getLooksByGender(gender);
+      const rate = getActiveBundleDiscountRate();
+      const pct = formatDiscountPercent(rate);
+
+      rwEl.querySelectorAll('.rw__look-panel').forEach((panel, idx) => {
+        const look = looks[idx];
+        if (!look) return;
+        const pricing = computeLookBundlePricing(look.products, ALL_COLLECTION_ITEMS, rate);
+        const noteEl = panel.querySelector('[data-rw-bundle-note]');
+        const subEl = panel.querySelector('[data-rw-bundle-subtotal]');
+        const totEl = panel.querySelector('[data-rw-bundle-total]');
+        const ctaMEl = panel.querySelector('[data-rw-cta-m]');
+        if (noteEl) noteEl.textContent = `Save ${pct} on complete styling`;
+        if (subEl) subEl.textContent = moneyFmt.format(pricing.subtotal);
+        if (totEl) totEl.textContent = moneyFmt.format(pricing.bundleTotal);
+        if (ctaMEl) ctaMEl.textContent = `Add Look 0${idx + 1} · ${moneyFmt.format(pricing.bundleTotal)}`;
+      });
+
+      const bagIntroNote = document.querySelector('#bag-cart-view > .bag-note');
+      if (bagIntroNote) {
+        bagIntroNote.textContent = `Your curated shortlist. Add a complete runway look to unlock ${pct} Full Look Edit savings automatically.`;
+      }
+    }
+
+    function syncButtons() {
+      if (!barEl) return;
+      barEl.querySelectorAll('[data-atelier-preset]').forEach((btn) => {
+        const active = btn.dataset.atelierPreset === activeThemePreset.id;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function setPreset(presetId, { syncGrade = true } = {}) {
+      const resolvedId = resolveThemePreset(presetId);
+      activeThemePreset = getThemePreset(resolvedId);
+      try {
+        localStorage.setItem(THEME_PRESET_STORAGE_KEY, activeThemePreset.id);
+      } catch {
+        // ignore
+      }
+      applyThemePresetTokens(activeThemePreset);
+      syncButtons();
+      AnnouncementBar.setMessages(getAnnouncementMessages(activeThemePreset));
+      refreshRunwayBundles();
+      StylingBag.refresh();
+
+      if (syncGrade) {
+        const rwEl = document.getElementById('runway');
+        if (rwEl && typeof rwEl.setGrade === 'function' && activeThemePreset.defaultGrade) {
+          rwEl.setGrade(activeThemePreset.defaultGrade);
+        }
+      }
+    }
+
+    function init() {
+      if (barEl) {
+        barEl.textContent = '';
+        for (const preset of THEME_PRESETS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rw__preset-btn';
+          btn.dataset.atelierPreset = preset.id;
+          btn.title = preset.description;
+          btn.textContent = preset.label;
+          btn.setAttribute('aria-pressed', preset.id === activeThemePreset.id ? 'true' : 'false');
+          if (preset.id === activeThemePreset.id) btn.classList.add('is-active');
+          btn.addEventListener('click', () => setPreset(preset.id, { syncGrade: true }));
+          barEl.appendChild(btn);
+        }
+      }
+      applyThemePresetTokens(activeThemePreset);
+      refreshRunwayBundles();
+      StylingBag.refresh();
+
+      const rwEl = document.getElementById('runway');
+      if (rwEl) {
+        rwEl.addEventListener('click', (e) => {
+          if (e.target instanceof Element && e.target.closest('[data-rw-gender]')) {
+            requestAnimationFrame(refreshRunwayBundles);
+          }
+        });
+        window.addEventListener('atelier:genderchange', () => {
+          requestAnimationFrame(refreshRunwayBundles);
+        });
+      }
+    }
+
+    return { init, setPreset, getActivePreset: () => activeThemePreset };
+  })();
+
+  ThemePresetManager.init();
+
   window.__atelierBridge = {
     openQuickView: (id, opts) => QuickViewModal.open(id, opts),
     openSizeGuide: (hint, triggerEl) => SizeGuideModal.open(hint, triggerEl),
     openBagDrawer: (tab) => StylingBag.openDrawer(tab),
     addToBag: (items) => StylingBag.add(items),
     showToast: (msg) => StylingBag.showToast(msg),
+    getBundleDiscountRate: () => getActiveBundleDiscountRate(),
+    getActivePreset: () => activeThemePreset,
+    setThemePreset: (id) => ThemePresetManager.setPreset(id, { syncGrade: true }),
     wishlist: WishlistStore,
     savedLooks: SavedLooksStore,
     catalog: StorefrontCatalog,

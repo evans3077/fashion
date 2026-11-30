@@ -26,7 +26,7 @@ export const LOOK_GRADES = [
     id: 'noir',
     label: 'Noir',
     description: 'High-contrast monochrome lookbook',
-    cssFilter: 'grayscale(1) contrast(1.12) brightness(1.01)',
+    cssFilter: 'grayscale(1) contrast(1.04) brightness(1.01)',
     stageBg: '#ffffff',
   },
 ];

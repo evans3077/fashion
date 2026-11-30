@@ -469,7 +469,7 @@ export const CATALOG_DATA = {
       care: 'Wash cold with like colors; reshape flat while damp.',
       swatches: [
         { name: 'Optic White', hex: '#F3F2EE', image: `${ASSETS_BASE}source-tshirt.webp`, mediaFilter: '' },
-        { name: 'Obsidian Noir', hex: '#1B1A19', image: `${ASSETS_BASE}source-tshirt.webp`, mediaFilter: 'invert(0.88) hue-rotate(180deg) contrast(1.08)', isColorPreview: true },
+        { name: 'Obsidian Noir', hex: '#1B1A19', image: '/src/assets/images/product_boxy_black_tee_1795862138446.jpg', mediaFilter: '' },
       ],
       sizes: ['S', 'M', 'L', 'XL'],
       variants: [
@@ -628,7 +628,7 @@ export const CATALOG_DATA = {
       care: 'Spot clean with damp sponge.',
       swatches: [
         { name: 'Washed Olive', hex: '#5D5D4F', image: '/assets/product-utility-cap.jpg', mediaFilter: '' },
-        { name: 'Oatmeal Stone', hex: '#C8BFB2', image: '/assets/product-utility-cap.jpg', mediaFilter: 'sepia(0.28) saturate(0.6) brightness(1.24)', isColorPreview: true },
+        { name: 'Charcoal Twill', hex: '#37383A', image: '/src/assets/images/product_charcoal_cap_1795862139391.jpg', mediaFilter: '' },
       ],
       sizes: ['S/M', 'L/XL'],
       variants: [
@@ -657,7 +657,7 @@ export const CATALOG_DATA = {
       care: 'Hand wash cold; dry flat.',
       swatches: [
         { name: 'Stone Merino', hex: '#C5BDB0', image: '/assets/product-knit-marvin.jpg', mediaFilter: '' },
-        { name: 'Washed Olive', hex: '#5D5D4F', image: '/assets/product-knit-marvin.jpg', mediaFilter: 'sepia(0.35) hue-rotate(28deg) saturate(0.95) brightness(0.72)', isColorPreview: true },
+        { name: 'Charcoal Merino', hex: '#37383A', image: '/src/assets/images/product_charcoal_beanie_1795862139236.jpg', mediaFilter: '' },
       ],
       sizes: ['One Size'],
       variants: [{ id: 57100100500001, a: true, o: ['One Size'] }],
@@ -942,13 +942,13 @@ export const CATALOG_DATA = {
       sizeGuide: 'women-apparel',
       optionLabel: 'Size',
       price: 85,
-      image: `${ASSETS_BASE}source-tshirt.webp`,
+      image: '/src/assets/images/product_boxy_black_tee_1795862138446.jpg',
       hoverImage: '/src/assets/images/women_look_2_1795791114796.jpg',
       fabric: '280gsm organic carded jersey with matte compact collar rib.',
       fitNote: 'Relaxed cropped-boxy drape pairs cleanly with high-rise denim.',
       care: 'Cold wash gentle cycle; dry flat.',
       swatches: [
-        { name: 'Pitch Noir', hex: '#181615', image: `${ASSETS_BASE}source-tshirt.webp`, mediaFilter: 'invert(0.88) hue-rotate(180deg) contrast(1.08)', isColorPreview: true },
+        { name: 'Pitch Noir', hex: '#181615', image: '/src/assets/images/product_boxy_black_tee_1795862138446.jpg', mediaFilter: '' },
         { name: 'Chalk White', hex: '#F3F2EE', image: `${ASSETS_BASE}source-tshirt.webp`, mediaFilter: '' },
       ],
       sizes: ['XXS', 'XS', 'S', 'M', 'L'],
@@ -1113,6 +1113,7 @@ export const CATALOG_DATA = {
       care: 'Protect from rain and store stuffed inside cotton dust bag.',
       swatches: [
         { name: 'Warm Taupe', hex: '#8C7D6B', image: '/src/assets/images/women_prod_tote_bag_1795791237013.jpg', mediaFilter: '' },
+        { name: 'Espresso Calf', hex: '#3D271E', image: '/src/assets/images/product_espresso_tote_1795862138493.jpg', mediaFilter: '' },
         { name: 'Stone Pebbled', hex: '#C5BDB0', image: '/src/assets/images/women_prod_tote_bag_1795791237013.jpg', mediaFilter: 'saturate(0.45) brightness(1.16) contrast(0.96)', isColorPreview: true },
       ],
       sizes: ['One Size'],
