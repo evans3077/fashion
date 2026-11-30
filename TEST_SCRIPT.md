@@ -12,15 +12,14 @@ Run these commands from the project root before any manual browser pass.
 ```bash
 npm run lint
 ```
-- **Expected:** Exits `0` after syntax-checking `server.js`, `public/size-guide.js`, `public/catalog.js`, `public/look-filters.js`, and `public/runway.js`.
+- **Expected:** Exits `0` after syntax-checking `server.js`, `public/size-guide.js`, `public/catalog.js`, and `public/runway.js`.
 
 ### 1.2 Unit & Catalog Logic Suite
 ```bash
 node --test public/*.test.js
 ```
 - **Expected:** `19/19` tests pass across:
-  - `public/catalog.test.js`: 6 Men's looks & 6 Women's looks strict bottom-to-top ordering (`1 Footwear -> 2 Bottoms -> 3 Tee/Tank -> 4 Knit/Outerwear`), pin Y-coordinate ordering, 10% bundle pricing, category filtering across all 27 SKUs (13 Men / 14 Women), collection search/gender/wishlist/sort queries, lookbook hotspot & swatch integrity, `$250` free-shipping progress math, and bag subtotal calculation.
-  - `public/look-filters.test.js`: Studio, Warm, Cool, and Noir presets & fallback resolution.
+  - `public/catalog.test.js`: 6 Men's looks & 6 Women's looks strict bottom-to-top ordering (`1 Footwear -> 2 Bottoms -> 3 Tee/Tank -> 4 Knit/Outerwear`), pin Y-coordinate ordering, 10% bundle pricing & bag bundle discount deduction, canonical colorway resolution, category filtering across all 27 SKUs (13 Men / 14 Women), collection search/gender/wishlist/sort queries, lookbook hotspot & primary swatch parity, clean copy/URL hygiene, `$250` free-shipping progress math, and bag subtotal calculation.
   - `public/size-guide.test.js`: Men & Women footwear/bottoms/apparel size charts and category mapping.
 
 ### 1.3 Production Static Build Check
@@ -29,7 +28,7 @@ npm run build
 ```
 - **Expected:** Exits `0` with `Static build verified`.
 
-### 1.4 Stylesheet Integrity Audit (Braces & Custom Properties)
+### 1.4 Stylesheet Integrity & Class Parity Audit
 ```bash
 node -e '
 const fs = require("fs");
@@ -47,11 +46,13 @@ const js = fs.readFileSync("public/runway.js", "utf8");
 for (const m of js.matchAll(/setProperty\(\x27(--[a-zA-Z0-9_-]+)\x27/g)) defs.add(m[1]);
 const uses = [...css.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*(?:,|\))/g)].map(m => ({ name: m[1], hasFallback: m[0].endsWith(",") }));
 const missing = [...new Set(uses.filter(u => !u.hasFallback && !defs.has(u.name)).map(u => u.name))];
-console.log({ braceDepth: depth, minDepth, missingVarsNoFallback: missing });
-if (depth !== 0 || minDepth < 0 || missing.length) process.exit(1);
+const rwCss = [...new Set([...clean.matchAll(/\.(rw__[a-zA-Z0-9_-]+)/g)].map(m => m[1]))];
+const unusedRw = rwCss.filter(cls => !html.includes(cls) && !js.includes(cls));
+console.log({ braceDepth: depth, minDepth, missingVarsNoFallback: missing, unusedRwClasses: unusedRw });
+if (depth !== 0 || minDepth < 0 || missing.length || unusedRw.length) process.exit(1);
 '
 ```
-- **Expected:** `{ braceDepth: 0, minDepth: 0, missingVarsNoFallback: [] }`.
+- **Expected:** `{ braceDepth: 0, minDepth: 0, missingVarsNoFallback: [], unusedRwClasses: [] }`.
 
 ---
 
@@ -63,15 +64,17 @@ Start the server (`npm start` or verify port `3000` is active) and run the check
 | ID | Check / Request | Expected Result |
 |---|---|---|
 | BE-01 | `PORT=3000 npm start` | Process listens on `http://0.0.0.0:3000` with no startup exceptions. |
-| BE-02 | `curl -sI http://localhost:3000/` | `HTTP/1.1 200 OK`, `Content-Type: text/html; charset=UTF-8`. |
-| BE-03 | `curl -sI http://localhost:3000/styles.css` & `/runway.js` & `/catalog.js` & `/size-guide.js` | All return `200 OK` with matching CSS / JS MIME types (`text/css`, `text/javascript` or `application/javascript`). |
-| BE-04 | `curl -sI http://localhost:3000/assets/women-look-1.webp` & `/assets/editorial-studio-campaign.jpg` | Both return `200 OK` from `public/assets`. |
-| BE-05 | `curl -sI http://localhost:3000/src/assets/images/lookbook_women_campaign_1795791237395.jpg` | Returns `200 OK` from the `/src/assets` Express static mount. |
-| BE-06 | `curl -sI http://localhost:3000/non-existent-route` | Falls back cleanly via `app.get('*')` returning `200 OK` with `public/index.html` (no unhandled 500 or stack trace leak). |
-| BE-07 | Custom `PORT` override (`PORT=4123 node server.js`) | Server binds to `4123` instead of `3000` without hardcode failures. |
+| BE-02 | `curl -sI http://localhost:3000/` | `HTTP/1.1 200 OK`, `Content-Type: text/html; charset=UTF-8`, `X-Content-Type-Options: nosniff`. |
+| BE-03 | `curl -s http://localhost:3000/health` | `200 OK` returning `{"ok":true}`. |
+| BE-04 | `curl -sI http://localhost:3000/styles.css` & `/runway.js` & `/catalog.js` & `/size-guide.js` | All return `200 OK` with matching CSS / JS MIME types (`text/css`, `text/javascript` or `application/javascript`). |
+| BE-05 | `curl -sI http://localhost:3000/assets/women-look-1.webp` & `/assets/editorial-studio-campaign.jpg` | Both return `200 OK` (`image/*`) from `public/assets`. |
+| BE-06 | `curl -sI http://localhost:3000/src/assets/images/lookbook_women_campaign_1795791237395.jpg` | Returns `200 OK` (`image/jpeg`) from the `/src/assets` Express static mount. |
+| BE-07 | `curl -sI http://localhost:3000/assets/missing.jpg`, `/missing.js`, `/api/missing`, `/catalog.test.js` | All return `404 Not Found` (never `200 OK` HTML). |
+| BE-08 | `curl -sI http://localhost:3000/non-existent-route` | Clean extensionless client route returns `200 OK` with `public/index.html` (no unhandled 500 or stack trace leak). |
+| BE-09 | Custom `PORT` override (`PORT=4123 node server.js`) | Server binds to `4123` instead of `3000` without hardcode failures. |
 
 ### 2.2 Full Local & External Media Integrity Sweep
-Run this script against the live local server to ensure every referenced image across HTML and `public/catalog.js` loads with `200 OK`:
+Run this script against the live local server to ensure every referenced image across HTML and `public/catalog.js` loads with `200 OK` and an `image/*` MIME type:
 ```bash
 node --input-type=module -e '
 import { ALL_COLLECTION_ITEMS, CATALOG_DATA, LOOKBOOK_EDITS } from "./public/catalog.js";
@@ -91,13 +94,17 @@ let failed = 0;
 for (const u of urls) {
   const target = u.startsWith("http") ? u : new URL(u.replace(/^\.\//, "/"), base).toString();
   const res = await fetch(target, { method: "HEAD" });
-  if (!res.ok) { console.error("FAIL", res.status, target); failed++; }
+  const ct = res.headers.get("content-type") || "";
+  if (!res.ok || !ct.startsWith("image/")) {
+    console.error("FAIL", res.status, ct, target);
+    failed++;
+  }
 }
 console.log(`Checked ${urls.size} unique media URLs; failures: ${failed}`);
 if (failed) process.exit(1);
 '
 ```
-- **Expected:** `failures: 0` across all ~50+ unique product, swatch, lookbook, and runway URLs.
+- **Expected:** `failures: 0` across all ~50+ unique product, swatch, lookbook, and runway URLs, each serving `image/*`.
 
 ---
 
@@ -159,21 +166,22 @@ Test each checkpoint at **Desktop (`1440×900`)**, **Short Desktop (`1280×620`)
 1. **Desktop inline picker:** Click `+` beside a runway piece -> inline size pills + `Size guide` link expand smoothly inside `.rw__items`; `.rw__items` scrolls cleanly without pushing `.rw__bundle` outside the panel.
 2. **Mobile bottom sheet:** On `<= 749px`, tap `+` -> `.rw-sheet-host` opens fixed bottom sheet with drag handle, thumbnail, pills, `Add to bag`, and dark scrim (`Escape` or scrim click restores focus cleanly).
 3. **Single item add:** Pick a size pill and click `Add to bag` -> card morphs to checkmark state, header & drawer bag counts increment, toast `#bag-status` shows `"Piece added to your styling bag"`.
-4. **Add All Look (10% bundle):** Click `Add all X pieces to bag` on a look -> if all sizes have defaults/selections, adds all items together and switches CTA to `Complete Look in Bag ✓`; if sizes require selection on pending items, displays `"Pick a size for: ..."` and opens pickers cleanly.
+4. **Add All Look (1-click 10% bundle):** Click `Add all X pieces to bag` on a fresh look -> immediately adds all pre-selected sizes in 1 click without opening inline pickers and switches CTA to `Complete Look in Bag ✓` (and falls back cleanly to `"Pick a size for: ..."` only if a variant is sold out/unselected).
 
 ### 4.5 Slide-out Bag & Saved Wishlist Drawer (`#bag-dialog`)
-1. **Open & containment:** Click header bag icon -> drawer slides in from right (`inset: 0 0 0 auto`), backdrop blurs cleanly behind it, body (`#bag-items` + upsells) scrolls independently while tabs header and `#bag-drawer-foot` stay pinned inside the drawer with crisp `1px solid #E5DFD7` dividers.
-2. **Free shipping bar (`$250` threshold):**
+1. **Open & containment:** Click header bag icon -> drawer slides in from right (`inset: 0 0 0 auto`), focus moves cleanly inside drawer (`#close-bag`), backdrop blurs behind it, body (`#bag-items` + upsells) scrolls independently while tabs header and `#bag-drawer-foot` stay pinned inside the drawer with crisp `1px solid #E5DFD7` dividers.
+2. **10% Full-Look Discount & Deduplicated Colorways:** Adding all pieces of a look (e.g., Women Look 01) deducts 10% (`$733.00 -> $659.70`, showing `10% Bundle −$73.30 · Subtotal $659.70`) and applies the discounted subtotal to the `$250` free-shipping progress bar. Adding the same SKU + default colorway from Runway vs Collection merges into a single row (`Quantity 2`) rather than creating duplicate rows.
+3. **Free shipping bar (`$250` threshold):**
    - Empty / `< $250`: displays exact remaining amount (`Add $X.XX more for complimentary express shipping`) and proportional progress width.
    - `>= $250`: bar turns `#181615` (`is-unlocked`) and copy reads `"Complimentary express shipping unlocked on your edit."`
-3. **Quantity & removal:** Increment (`+`, capped at `20`) and decrement (`−`, removes line when reaching `0`), or click `×` -> subtotal, bag counter, and shipping bar update live.
-4. **Upsells (`Pair With Your Edit`):** Shows up to 3 accessories not currently in bag; clicking `Add` appends item immediately and hides that upsell row (when all 4 upsell IDs are in bag, section hides).
-5. **Shortlist actions:**
-   - `Download outfit shortlist` downloads `runway-outfit-shortlist.txt` containing item names, selected colorway, size, quantity, and URLs.
+4. **Quantity, Removal & Bidirectional Runway Sync:** Increment (`+`, capped at `20`), decrement (`−`, removes line at `0`), click `×`, or click `Clear bag` -> subtotal, bag counter, and shipping bar update live **and** any matching runway cards revert from `.is-added` / `is-complete` back to `+` / `Add all X pieces to bag`.
+5. **Upsells (`Pair With Your Edit`):** Shows up to 3 accessories not currently in bag; clicking `Add` appends item immediately and hides that upsell row (when all 4 upsell IDs are in bag, section hides).
+6. **Shortlist actions:**
+   - `Download outfit shortlist` downloads `runway-outfit-shortlist.txt` containing item names, selected colorway, size, quantity, bundle savings, and URLs.
    - `Copy shortlist` copies text and briefly reads `Copied ✓`.
    - `Clear bag` empties bag and disables action buttons.
-6. **Saved Tab:** Switch to `Saved (N)` -> displays bookmarked pieces with size selector, `Move to bag`, `Quick View`, and `×` unsave.
-7. **Reload persistence:** Refresh browser -> both bag items (`runway-styling-bag-v3`) and saved wishlist (`runway-wishlist-v1`) restore accurately.
+7. **Saved Tab:** Switch to `Saved (N)` -> displays bookmarked pieces with size selector, `Move to bag`, `Quick View`, and `×` unsave.
+8. **Reload persistence:** Refresh browser -> both bag items (`runway-styling-bag-v3`) and saved wishlist (`runway-wishlist-v1`) restore accurately, and runway items in bag stay marked added.
 
 ### 4.6 Editorial Lookbook Hotspots (`#lookbook`)
 1. Click hotspot dot (`1..5`) on either Travertine campaign photo -> `.lb-popover` appears inside bottom of frame with correctly framed piece image, name, brand, price, `Quick View`, `Add to bag`, and close `×` button.

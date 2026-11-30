@@ -7,32 +7,37 @@ import {
   getLookGradePreset,
 } from './look-filters.js';
 
-test('LOOK_GRADES exposes Studio, Warm, Cool, and Noir presets', () => {
+test('LOOK_GRADES includes studio, warm, cool, and noir presets with required fields', () => {
+  assert.equal(DEFAULT_GRADE, 'studio');
   assert.deepEqual(
     LOOK_GRADES.map((g) => g.id),
     ['studio', 'warm', 'cool', 'noir']
   );
-  for (const grade of LOOK_GRADES) {
-    assert.ok(grade.label.length > 0);
-    assert.ok(grade.cssFilter.length > 0);
-    assert.ok(grade.stageBg.startsWith('#'));
+  for (const preset of LOOK_GRADES) {
+    assert.ok(preset.label && typeof preset.label === 'string');
+    assert.ok(preset.description && typeof preset.description === 'string');
+    assert.ok(preset.cssFilter && typeof preset.cssFilter === 'string');
+    assert.ok(preset.stageBg && typeof preset.stageBg === 'string');
   }
 });
 
-test('resolveLookGrade normalizes valid ids and falls back to studio', () => {
-  assert.equal(resolveLookGrade('warm'), 'warm');
-  assert.equal(resolveLookGrade(' COOL '), 'cool');
+test('resolveLookGrade normalizes valid preset ids and falls back to studio', () => {
+  assert.equal(resolveLookGrade('studio'), 'studio');
+  assert.equal(resolveLookGrade('WARM'), 'warm');
+  assert.equal(resolveLookGrade('  Cool '), 'cool');
   assert.equal(resolveLookGrade('noir'), 'noir');
-  assert.equal(resolveLookGrade('unknown'), DEFAULT_GRADE);
-  assert.equal(resolveLookGrade(null), DEFAULT_GRADE);
+  assert.equal(resolveLookGrade('sepia'), 'studio');
+  assert.equal(resolveLookGrade(null), 'studio');
+  assert.equal(resolveLookGrade(undefined), 'studio');
 });
 
-test('getLookGradePreset returns matching filter preset object', () => {
-  const warm = getLookGradePreset('warm');
-  assert.equal(warm.id, 'warm');
-  assert.ok(warm.cssFilter.includes('sepia'));
+test('getLookGradePreset returns matching preset or studio fallback', () => {
+  const noir = getLookGradePreset('noir');
+  assert.equal(noir.id, 'noir');
+  assert.equal(noir.label, 'Noir');
+  assert.match(noir.cssFilter, /grayscale\(1\)/);
 
-  const fallback = getLookGradePreset('invalid');
+  const fallback = getLookGradePreset('unknown-preset');
   assert.equal(fallback.id, 'studio');
   assert.equal(fallback.cssFilter, 'none');
 });
