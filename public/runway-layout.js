@@ -7,12 +7,12 @@ export function clamp(n, min, max) {
 export function computeStageMetrics({ vw, W, H }) {
   const isPhone = vw <= 749;
   const isCompact = vw > 749 && vw <= 1024;
-  const fs = 1.08;
+  const fs = isPhone ? 1.12 : 1.08;
   const hy = isPhone
-    ? Math.max(14, Math.round(H * 0.045))
+    ? Math.max(6, Math.round(H * 0.015))
     : Math.max(18, Math.round(H * 0.045));
   const topAir = isPhone
-    ? Math.max(16, Math.round(H * 0.04))
+    ? Math.max(4, Math.round(H * 0.01))
     : Math.max(24, Math.round(H * 0.045));
   const minH = isPhone ? 140 : 160;
   const modelH = Math.max(minH, Math.round((H - hy - topAir) / fs));
@@ -54,19 +54,19 @@ export function computeBodyTransform({
   if (isPhone) {
     const cx = 0.5 * W;
     const modelW = (modelH || H * 0.8) * MODEL_ASPECT;
-    const offset1 = Math.min(0.365 * W, Math.max(112, 0.92 * modelW));
+    const offset1 = Math.min(0.39 * W, Math.max(118, 0.95 * modelW));
     const sinStep = Math.max(0.15, Math.sin(step));
     const rx = offset1 / sinStep;
     const x = cx + rx * Math.sin(phi);
 
-    const sideScale = 0.68;
+    const sideScale = 0.64;
     const t1 = Math.pow(Math.min(sl, 1), 0.85);
     const scale =
       sl <= 1
         ? fs - (fs - sideScale) * t1
         : sideScale * Math.pow(0.76, sl - 1);
 
-    const bottom = (hy || 16) + 20 * Math.min(sl, 2);
+    const bottom = (hy || 8) + 20 * Math.min(sl, 2);
 
     let opacity =
       sl <= 1

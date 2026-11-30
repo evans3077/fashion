@@ -2079,17 +2079,27 @@ import {
     }
 
     _initGradeBar() {
-      if (!this._gradeBar) return;
-      this._gradeBar.textContent = '';
-      for (const preset of LOOK_GRADES) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'rw__grade-btn';
-        btn.dataset.rwGrade = preset.id;
-        btn.title = preset.description;
-        btn.textContent = preset.label;
-        btn.setAttribute('aria-pressed', preset.id === this._grade ? 'true' : 'false');
-        this._gradeBar.appendChild(btn);
+      const gradeContainers = Array.from(document.querySelectorAll('[data-rw-grade-bar], [data-rw-grade-group]'));
+      for (const container of gradeContainers) {
+        const isHero = container.hasAttribute('data-rw-grade-bar');
+        container.textContent = '';
+        for (const preset of LOOK_GRADES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isHero ? 'rw__grade-btn' : 'studio-option-btn';
+          btn.dataset.rwGrade = preset.id;
+          btn.title = preset.description;
+          btn.textContent = preset.label;
+          btn.setAttribute('aria-pressed', preset.id === this._grade ? 'true' : 'false');
+          if (preset.id === this._grade) btn.classList.add('is-active');
+          if (!isHero) {
+            btn.addEventListener('click', () => {
+              this._engage();
+              this._setGrade(preset.id, true);
+            });
+          }
+          container.appendChild(btn);
+        }
       }
     }
 
@@ -2107,13 +2117,11 @@ import {
         '#ffffff';
       this.style.setProperty('--rw-stage-filter', preset.cssFilter || 'none');
       this.style.setProperty('--rw-c-stage', stageBg);
-      if (this._gradeBar) {
-        this._gradeBar.querySelectorAll('[data-rw-grade]').forEach((btn) => {
-          const active = btn.dataset.rwGrade === preset.id;
-          btn.classList.toggle('is-active', active);
-          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-      }
+      document.querySelectorAll('[data-rw-grade]').forEach((btn) => {
+        const active = btn.dataset.rwGrade === preset.id;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
       if (announce && this._liveEl) {
         this._liveEl.textContent = `Lighting preset: ${preset.label} — ${preset.description}`;
       }
@@ -4967,8 +4975,6 @@ import {
   StorefrontCatalog.init();
 
   const ThemePresetManager = (() => {
-    const barEl = document.querySelector('[data-atelier-preset-bar]');
-
     function refreshRunwayBundles() {
       const rwEl = document.getElementById('runway');
       if (!rwEl) return;
@@ -4998,11 +5004,13 @@ import {
     }
 
     function syncButtons() {
-      if (!barEl) return;
-      barEl.querySelectorAll('[data-atelier-preset]').forEach((btn) => {
+      document.querySelectorAll('[data-atelier-preset]').forEach((btn) => {
         const active = btn.dataset.atelierPreset === activeThemePreset.id;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-atelier-preset-desc]').forEach((el) => {
+        el.textContent = activeThemePreset.description || '';
       });
     }
 
@@ -5029,22 +5037,31 @@ import {
     }
 
     function init() {
-      if (barEl) {
-        barEl.textContent = '';
+      const presetContainers = Array.from(document.querySelectorAll('[data-atelier-preset-bar], [data-atelier-preset-group]'));
+      for (const container of presetContainers) {
+        const groupKind = container.dataset.atelierPresetGroup || 'hero';
+        const btnClass =
+          groupKind === 'hero'
+            ? 'rw__preset-btn'
+            : groupKind === 'footer'
+              ? 'sf-footer-theme-btn'
+              : 'studio-option-btn';
+        container.textContent = '';
         for (const preset of THEME_PRESETS) {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'rw__preset-btn';
+          btn.className = btnClass;
           btn.dataset.atelierPreset = preset.id;
           btn.title = preset.description;
           btn.textContent = preset.label;
           btn.setAttribute('aria-pressed', preset.id === activeThemePreset.id ? 'true' : 'false');
           if (preset.id === activeThemePreset.id) btn.classList.add('is-active');
           btn.addEventListener('click', () => setPreset(preset.id, { syncGrade: true }));
-          barEl.appendChild(btn);
+          container.appendChild(btn);
         }
       }
       applyThemePresetTokens(activeThemePreset);
+      syncButtons();
       refreshRunwayBundles();
       StylingBag.refresh();
 
@@ -5064,7 +5081,38 @@ import {
     return { init, setPreset, getActivePreset: () => activeThemePreset };
   })();
 
+  const StudioPresetsSheet = (() => {
+    const openBtn = document.getElementById('open-studio-presets');
+    const closeBtn = document.getElementById('close-studio-presets');
+    const dialog = document.getElementById('studio-presets-dialog');
+
+    function close() {
+      if (dialog && dialog.open) dialog.close();
+      if (openBtn) openBtn.focus();
+    }
+
+    function init() {
+      if (!openBtn || !dialog) return;
+      openBtn.addEventListener('click', () => {
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+      });
+      if (closeBtn) {
+        closeBtn.addEventListener('click', close);
+      }
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) {
+          close();
+        }
+      });
+    }
+
+    return { init };
+  })();
+
   ThemePresetManager.init();
+  StudioPresetsSheet.init();
 
   window.__atelierBridge = {
     openQuickView: (id, opts) => QuickViewModal.open(id, opts),

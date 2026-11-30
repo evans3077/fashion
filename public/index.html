@@ -104,6 +104,16 @@
         <a href="/pages/about" data-spa-link data-mobile-nav-link>Our Craft</a>
         <button type="button" class="mobile-nav-guide-btn" data-sf-guide-auto data-mobile-nav-link aria-haspopup="dialog" aria-controls="size-guide-dialog">Size Guide</button>
       </nav>
+      <div class="mobile-nav-studio" aria-label="Theme preset and runway lighting">
+        <div class="mobile-nav-studio-group">
+          <span class="mobile-nav-studio-label">Theme Preset</span>
+          <div class="studio-option-row" role="group" aria-label="Theme aesthetic preset" data-atelier-preset-group="drawer"></div>
+        </div>
+        <div class="mobile-nav-studio-group">
+          <span class="mobile-nav-studio-label">Runway Lighting</span>
+          <div class="studio-option-row" role="group" aria-label="Runway lighting preset" data-rw-grade-group="drawer"></div>
+        </div>
+      </div>
     </div>
   </dialog>
 
@@ -137,12 +147,30 @@
           <div class="rw__left">
             <div class="rw__head">
               <div class="rw__intro">
-                <h1 class="rw__title">Try the Look.</h1>
+                <div class="rw__head-row">
+                  <h1 class="rw__title">Try the Look.</h1>
+                  <button
+                    type="button"
+                    class="rw__studio-trigger"
+                    id="open-studio-presets"
+                    aria-haspopup="dialog"
+                    aria-controls="studio-presets-dialog"
+                    aria-label="Open theme presets and runway lighting"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="4" y1="7" x2="20" y2="7"/>
+                      <circle cx="9" cy="7" r="2.2" fill="currentColor"/>
+                      <line x1="4" y1="17" x2="20" y2="17"/>
+                      <circle cx="15" cy="17" r="2.2" fill="currentColor"/>
+                    </svg>
+                    <span>Theme &amp; Light</span>
+                  </button>
+                </div>
                 <p class="rw__sub">Twelve runway looks across Women &amp; Men, styled from the shoes up. Tap a pin to inspect any layer.</p>
               </div>
               <div class="rw__head-controls">
-                <div class="rw__grade-bar" role="group" aria-label="Runway lighting preset" data-rw-grade-bar></div>
-                <div class="rw__preset-bar" role="group" aria-label="Theme aesthetic preset" data-atelier-preset-bar></div>
+                <div class="rw__grade-bar" role="group" aria-label="Runway lighting preset" data-rw-grade-bar data-rw-grade-group="hero"></div>
+                <div class="rw__preset-bar" role="group" aria-label="Theme aesthetic preset" data-atelier-preset-bar data-atelier-preset-group="hero"></div>
               </div>
               <span class="rw__sr" aria-live="polite" aria-atomic="true" data-rw-live></span>
             </div>
@@ -537,6 +565,10 @@
 
       <div class="sf-footer-base">
         <span>Maison Atelier — Runway Archive</span>
+        <div class="sf-footer-theme-row" aria-label="Theme aesthetic preset">
+          <span class="sf-footer-theme-label">Theme Style</span>
+          <div class="sf-footer-theme-btns" role="group" aria-label="Footer theme aesthetic preset" data-atelier-preset-group="footer"></div>
+        </div>
         <span>Season 26 · Women’s &amp; Men’s Bottom-to-Top Fit Spec</span>
       </div>
     </div>
@@ -721,6 +753,34 @@
     </div>
     <div id="sg-panel" class="sg-table-wrap" role="tabpanel" aria-labelledby="sg-tab-footwear"></div>
     <p class="sg-fit-note">Between sizes? Size up for an intentional atelier drape.</p>
+  </dialog>
+
+  <!-- Mobile Studio & Theme Preset Sheet -->
+  <dialog id="studio-presets-dialog" class="studio-sheet" aria-labelledby="studio-sheet-title">
+    <div class="studio-sheet-shell">
+      <div class="studio-sheet-head">
+        <div>
+          <span class="studio-sheet-kicker">Shopify Theme Studio</span>
+          <h2 id="studio-sheet-title" class="studio-sheet-title">Theme &amp; Lighting</h2>
+        </div>
+        <button type="button" id="close-studio-presets" class="studio-sheet-close" aria-label="Close theme and lighting controls">×</button>
+      </div>
+      <div class="studio-sheet-body">
+        <div class="studio-sheet-section">
+          <div class="studio-sheet-label-row">
+            <span class="studio-sheet-label">Theme Preset</span>
+            <span class="studio-sheet-note" data-atelier-preset-desc></span>
+          </div>
+          <div class="studio-option-row" role="group" aria-label="Theme aesthetic preset" data-atelier-preset-group="sheet"></div>
+        </div>
+        <div class="studio-sheet-section">
+          <div class="studio-sheet-label-row">
+            <span class="studio-sheet-label">Runway Lighting</span>
+          </div>
+          <div class="studio-option-row" role="group" aria-label="Runway lighting preset" data-rw-grade-group="sheet"></div>
+        </div>
+      </div>
+    </div>
   </dialog>
 
   <div id="bag-status" role="status" aria-live="polite"></div>
