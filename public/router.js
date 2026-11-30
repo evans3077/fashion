@@ -68,17 +68,6 @@ export function parseRoute(pathname = '/', search = '') {
     };
   }
 
-  if (rawPath === '/fitting-room') {
-    return {
-      view: 'fitting-room',
-      path: '/fitting-room',
-      gender: gender === 'men' || gender === 'women' ? gender : null,
-      lookIdx,
-      productId: params.get('product') || null,
-      grade,
-    };
-  }
-
   if (rawPath === '/search') {
     return {
       view: 'search',
@@ -132,17 +121,6 @@ export function buildPath(state = {}) {
     if (state.q && String(state.q).trim()) params.set('q', String(state.q).trim());
     const qs = params.toString();
     return `/collections/${g}${qs ? `?${qs}` : ''}`;
-  }
-
-  if (view === 'fitting-room') {
-    if (state.gender === 'men' || state.gender === 'women') params.set('gender', state.gender);
-    if (Number.isInteger(state.lookIdx) && state.lookIdx >= 0 && state.lookIdx <= 5) {
-      params.set('look', formatLookParam(state.lookIdx));
-    }
-    if (state.productId) params.set('product', state.productId);
-    if (state.grade && state.grade !== 'studio') params.set('grade', state.grade);
-    const qs = params.toString();
-    return `/fitting-room${qs ? `?${qs}` : ''}`;
   }
 
   if (view === 'search') {

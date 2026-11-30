@@ -38,11 +38,21 @@
           <path d="M6 3l5 5-5 5"/>
         </svg>
       </button>
-      <button type="button" class="ann-close" id="ann-close" aria-label="Dismiss announcement">
-        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-          <path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>
-        </svg>
-      </button>
+      <div class="ann-controls-right">
+        <button type="button" class="ann-pause" id="ann-pause" aria-pressed="false" aria-label="Pause rotating announcements">
+          <svg class="ann-pause-icon" width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="3.5" y="3" width="3" height="10"/><rect x="9.5" y="3" width="3" height="10"/>
+          </svg>
+          <svg class="ann-play-icon" width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M4.5 3v10l8-5z"/>
+          </svg>
+        </button>
+        <button type="button" class="ann-close" id="ann-close" aria-label="Dismiss announcement">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -59,8 +69,9 @@
       <a href="/" data-spa-link data-nav-view="home" aria-current="page">Runway</a>
       <a href="/#lookbook" data-spa-scroll="lookbook">Lookbook</a>
       <a href="/collections/all" data-spa-link data-nav-view="collection">Collection</a>
-      <a href="/fitting-room" data-spa-link data-nav-view="fitting-room">3D Fitting</a>
+      <a href="/#style-guide" data-spa-scroll="style-guide">Style Guide</a>
       <a href="/pages/about" data-spa-link data-nav-view="about">Atelier</a>
+      <button type="button" class="nav-guide-btn" id="nav-size-guide" data-sf-guide-auto aria-haspopup="dialog" aria-controls="size-guide-dialog">Size Guide</button>
     </nav>
     <div class="header-actions">
       <button type="button" id="open-search" class="header-icon-btn" aria-label="Search atelier pieces and looks">
@@ -76,8 +87,30 @@
         </svg>
         <span data-cart-count>0</span>
       </button>
+      <button type="button" id="open-mobile-nav" class="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
     </div>
   </header>
+
+  <dialog id="mobile-nav-drawer" class="mobile-nav-drawer" aria-label="Mobile navigation">
+    <div class="mobile-nav-shell">
+      <div class="mobile-nav-head">
+        <span class="mobile-nav-kicker">Runway Atelier Navigation</span>
+        <button type="button" id="close-mobile-nav" class="mobile-nav-close" aria-label="Close navigation menu">×</button>
+      </div>
+      <nav class="mobile-nav-links" aria-label="Mobile sections">
+        <a href="/" data-spa-link data-mobile-nav-link>Runway</a>
+        <a href="/#lookbook" data-spa-scroll="lookbook" data-mobile-nav-link>Lookbook</a>
+        <a href="/collections/all" data-spa-link data-mobile-nav-link>Collection</a>
+        <a href="/#style-guide" data-spa-scroll="style-guide" data-mobile-nav-link>Style Guide</a>
+        <a href="/pages/about" data-spa-link data-mobile-nav-link>Atelier</a>
+        <button type="button" class="mobile-nav-guide-btn" data-sf-guide-auto data-mobile-nav-link aria-haspopup="dialog" aria-controls="size-guide-dialog">Size Guide</button>
+      </nav>
+    </div>
+  </dialog>
 
   <main>
     <div id="home-views">
@@ -337,12 +370,119 @@
         </div>
       </div>
     </section>
+
+    <section id="style-guide" class="sf-section" aria-labelledby="style-guide-heading">
+      <div class="sf-container">
+        <div class="sf-head">
+          <div class="sf-head-copy">
+            <span class="sf-eyebrow">04 / Sizing &amp; Fit Reference</span>
+            <h2 id="style-guide-heading" class="sf-title">Style Guide</h2>
+            <p class="sf-lead">Regional EU, US, UK, and centimetre conversion charts for both Women’s and Men’s capsules—select any category to inspect full sizing specs.</p>
+          </div>
+          <button type="button" class="sf-link-btn sg-head-modal-btn" data-sf-guide-auto aria-haspopup="dialog" aria-controls="size-guide-dialog">Open Size Conversion Modal</button>
+        </div>
+
+        <div class="sg-collections-grid">
+          <article class="sg-collection-col" aria-labelledby="sg-women-heading">
+            <div class="sg-collection-head">
+              <div>
+                <span class="sg-collection-kicker">Capsule 01 · EU 36–41 / XXS–L</span>
+                <h3 id="sg-women-heading" class="sg-collection-title">Women’s Sizing</h3>
+              </div>
+              <a href="/collections/women" class="sf-link-btn" data-spa-link>Shop Women</a>
+            </div>
+            <ul class="sg-guide-list">
+              <li class="sg-guide-row">
+                <span class="sg-guide-num">01</span>
+                <div class="sg-guide-copy">
+                  <h4>Women’s Footwear</h4>
+                  <p class="sg-guide-spec">EU 36–41 · US 6–11 · UK 3.5–8.5 · 23.0–26.8 cm</p>
+                  <p class="sg-guide-desc">True-to-EU Italian lasts shaped for tailored hems and ankle boots.</p>
+                </div>
+                <button type="button" class="sf-link-btn sg-chart-trigger" data-sf-guide-jump="women-footwear" aria-haspopup="dialog" aria-controls="size-guide-dialog">Footwear Chart</button>
+              </li>
+              <li class="sg-guide-row">
+                <span class="sg-guide-num">02</span>
+                <div class="sg-guide-copy">
+                  <h4>Women’s Bottoms</h4>
+                  <p class="sg-guide-spec">Waist 24–32 · FR 32–44 · Hip 86–109 cm</p>
+                  <p class="sg-guide-desc">High-rise wool trousers, selvedge denim, and bias-cut maxi skirts.</p>
+                </div>
+                <button type="button" class="sf-link-btn sg-chart-trigger" data-sf-guide-jump="women-bottoms" aria-haspopup="dialog" aria-controls="size-guide-dialog">Bottoms Chart</button>
+              </li>
+              <li class="sg-guide-row">
+                <span class="sg-guide-num">03</span>
+                <div class="sg-guide-copy">
+                  <h4>Women’s Apparel</h4>
+                  <p class="sg-guide-spec">XXS–L · FR 32–44 · Bust 78–103 cm</p>
+                  <p class="sg-guide-desc">Belted trenches, oversized blazers, fine merino knits, and jersey bases.</p>
+                </div>
+                <button type="button" class="sf-link-btn sg-chart-trigger" data-sf-guide-jump="women-apparel" aria-haspopup="dialog" aria-controls="size-guide-dialog">Apparel Chart</button>
+              </li>
+            </ul>
+          </article>
+
+          <article class="sg-collection-col" aria-labelledby="sg-men-heading">
+            <div class="sg-collection-head">
+              <div>
+                <span class="sg-collection-kicker">Capsule 02 · EU 40–46 / S–XL</span>
+                <h3 id="sg-men-heading" class="sg-collection-title">Men’s Sizing</h3>
+              </div>
+              <a href="/collections/men" class="sf-link-btn" data-spa-link>Shop Men</a>
+            </div>
+            <ul class="sg-guide-list">
+              <li class="sg-guide-row">
+                <span class="sg-guide-num">01</span>
+                <div class="sg-guide-copy">
+                  <h4>Men’s Footwear</h4>
+                  <p class="sg-guide-spec">EU 40–46 · US 7–12 · UK 6–11 · 25.0–30.0 cm</p>
+                  <p class="sg-guide-desc">Calfskin loafers, Goodyear-welted derbies, and court silhouettes.</p>
+                </div>
+                <button type="button" class="sf-link-btn sg-chart-trigger" data-sf-guide-jump="footwear" aria-haspopup="dialog" aria-controls="size-guide-dialog">Footwear Chart</button>
+              </li>
+              <li class="sg-guide-row">
+                <span class="sg-guide-num">02</span>
+                <div class="sg-guide-copy">
+                  <h4>Men’s Bottoms</h4>
+                  <p class="sg-guide-spec">Waist 28–36 · IT 44–52 · Inseam 78–82 cm</p>
+                  <p class="sg-guide-desc">Pleated wide-leg wool trousers and relaxed selvedge denim cuts.</p>
+                </div>
+                <button type="button" class="sf-link-btn sg-chart-trigger" data-sf-guide-jump="bottoms" aria-haspopup="dialog" aria-controls="size-guide-dialog">Bottoms Chart</button>
+              </li>
+              <li class="sg-guide-row">
+                <span class="sg-guide-num">03</span>
+                <div class="sg-guide-copy">
+                  <h4>Men’s Apparel</h4>
+                  <p class="sg-guide-spec">S–XL · IT 46–56 · Chest 88–124 cm</p>
+                  <p class="sg-guide-desc">Architectural overcoats, knitwear, heavyweight jersey, and headwear.</p>
+                </div>
+                <button type="button" class="sf-link-btn sg-chart-trigger" data-sf-guide-jump="apparel" aria-haspopup="dialog" aria-controls="size-guide-dialog">Apparel Chart</button>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="sg-guide-notes" aria-label="Fit and measurement notes">
+          <div class="sg-guide-note-item">
+            <h4>Measuring Footwear</h4>
+            <p>Measure heel to longest toe against a flat wall at the end of the day; match the centimetre column for the cleanest last fit.</p>
+          </div>
+          <div class="sg-guide-note-item">
+            <h4>Atelier Proportion</h4>
+            <p>Tailoring and coats are engineered with generous shoulder ease for layering over knitwear. Between sizes? Size up for relaxed drape.</p>
+          </div>
+          <div class="sg-guide-note-item">
+            <h4>Private Fit Assistance</h4>
+            <p>Need garment-by-garment chest, rise, or hem measurements before ordering? Reach our <a href="/pages/contact" class="sf-link-btn" data-spa-link>atelier styling desk</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
     </div>
 
     <section id="pdp-view" class="sf-pdp-view" aria-labelledby="pdp-title" hidden></section>
     <section id="search-view" class="sf-search-view" aria-labelledby="search-page-title" hidden></section>
     <section id="info-page-view" class="sf-info-view" aria-labelledby="info-page-title" hidden></section>
-    <section id="fitting-room-view" class="sf-fr-view" aria-labelledby="fr-title" hidden></section>
   </main>
 
   <footer id="atelier" class="site-footer" aria-labelledby="atelier-heading">
@@ -359,7 +499,7 @@
           <ul>
             <li><a href="/collections/women" data-spa-link>Women’s Collection</a></li>
             <li><a href="/collections/men" data-spa-link>Men’s Collection</a></li>
-            <li><a href="/fitting-room" data-spa-link>Atelier 3D Fitting Room</a></li>
+            <li><a href="/#style-guide" data-spa-scroll="style-guide">Style Guide</a></li>
             <li><a href="/search" data-spa-link>Search Archive</a></li>
             <li><a href="/pages/about" data-spa-link>Our Story &amp; Craft</a></li>
           </ul>
@@ -499,13 +639,13 @@
       <button type="button" class="qv-close" id="close-qv" aria-label="Close quick view">×</button>
       <div class="qv-media-col">
         <div class="qv-main-frame">
-          <img id="qv-main-img" alt="" referrerpolicy="no-referrer">
+          <img id="qv-main-img" alt="Garment preview" width="760" height="950" referrerpolicy="no-referrer">
         </div>
         <div class="qv-thumbs" id="qv-thumbs"></div>
       </div>
       <div class="qv-info-col">
-        <span class="qv-brand" id="qv-brand"></span>
-        <h2 class="qv-title" id="qv-title"></h2>
+        <span class="qv-brand" id="qv-brand">Atelier</span>
+        <h2 class="qv-title" id="qv-title">Quick View</h2>
         <p class="qv-price" id="qv-price"></p>
         <p class="qv-desc" id="qv-desc"></p>
 
@@ -536,7 +676,6 @@
         </div>
         <div class="qv-secondary-links">
           <a href="/products/" id="qv-pdp-link" class="sf-link-btn">View full details →</a>
-          <a href="/fitting-room" id="qv-3d-link" class="sf-link-btn">Try in 3D Fitting Room</a>
         </div>
       </div>
     </div>

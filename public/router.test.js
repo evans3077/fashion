@@ -42,12 +42,6 @@ test('parseRoute parses home deep links, collections, PDPs, looks, search, and p
   const page = parseRoute('/pages/shipping', '');
   assert.equal(page.view, 'page');
   assert.equal(page.pageId, 'shipping');
-
-  const fr = parseRoute('/fitting-room', '?gender=men&look=02&product=tatum-5-orbit');
-  assert.equal(fr.view, 'fitting-room');
-  assert.equal(fr.gender, 'men');
-  assert.equal(fr.lookIdx, 1);
-  assert.equal(fr.productId, 'tatum-5-orbit');
 });
 
 test('buildPath round-trips home, collection, product, and search URLs accurately', () => {

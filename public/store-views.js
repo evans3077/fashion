@@ -39,7 +39,7 @@ import {
         },
         {
           heading: 'Digital Atelier & Fit Transparency',
-          body: 'Every silhouette publishes honest tonal colorway notes, regional EU/US/UK/CM conversion charts, and 3D proportion previews so clients order with complete confidence.',
+          body: 'Every silhouette publishes honest tonal colorway notes, regional EU/US/UK/CM conversion charts, and proportion notes so clients order with complete confidence.',
         },
       ],
     },
@@ -113,7 +113,6 @@ import {
   const pdpViewEl = document.getElementById('pdp-view');
   const searchViewEl = document.getElementById('search-view');
   const infoPageViewEl = document.getElementById('info-page-view');
-  const fittingRoomViewEl = document.getElementById('fitting-room-view');
 
   const searchDialog = document.getElementById('search-dialog');
   const openSearchBtn = document.getElementById('open-search');
@@ -126,7 +125,7 @@ import {
   let suppressRunwaySync = false;
 
   function showOnlyContainer(targetEl) {
-    [homeViewsEl, pdpViewEl, searchViewEl, infoPageViewEl, fittingRoomViewEl].forEach((el) => {
+    [homeViewsEl, pdpViewEl, searchViewEl, infoPageViewEl].forEach((el) => {
       if (!el) return;
       el.hidden = el !== targetEl;
     });
@@ -138,7 +137,6 @@ import {
       const active =
         (viewName === 'home' && target === 'home') ||
         (viewName === 'collection' && target === 'collection') ||
-        (viewName === 'fitting-room' && target === 'fitting-room') ||
         (viewName === 'page' && pageId === 'about' && target === 'about');
       if (active) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -290,7 +288,8 @@ import {
       btn.setAttribute('aria-label', `View ${item.name} — ${m.label}`);
       const im = document.createElement('img');
       im.src = m.src;
-      im.alt = '';
+      im.alt = `${item.name} — ${m.label}`;
+      im.setAttribute('aria-hidden', 'true');
       if (m.filter) im.style.filter = m.filter;
       const b = bridge();
       if (b && typeof b.applyImgFramingClass === 'function') b.applyImgFramingClass(im, m.src);
@@ -470,17 +469,6 @@ import {
     actionsRow.appendChild(saveBtn);
     infoCol.appendChild(actionsRow);
 
-    const try3dBtn = document.createElement('a');
-    try3dBtn.className = 'pdp-3d-btn';
-    const relatedLooks = getRelatedLooksForProduct(item.id);
-    const primaryLookParam = relatedLooks[0]
-      ? `&look=${formatLookParam(relatedLooks[0].genderLookIndex)}`
-      : '';
-    try3dBtn.href = `/fitting-room?gender=${encodeURIComponent(item.gender)}${primaryLookParam}&product=${encodeURIComponent(item.id)}`;
-    try3dBtn.dataset.spaLink = '';
-    try3dBtn.textContent = 'View in 3D Fitting Room →';
-    infoCol.appendChild(try3dBtn);
-
     // Details accordions
     const specsWrap = document.createElement('div');
     specsWrap.className = 'pdp-accordions';
@@ -508,6 +496,7 @@ import {
     container.appendChild(layout);
 
     // Complete the Look recommendations
+    const relatedLooks = getRelatedLooksForProduct(item.id);
     const related = getComplementaryProducts(item.id);
     if (related.length > 0) {
       const recSec = document.createElement('div');
@@ -566,8 +555,11 @@ import {
     mediaLink.setAttribute('aria-label', `Inspect ${item.name}`);
     const img = document.createElement('img');
     img.src = item.image;
-    img.alt = '';
+    img.alt = item.name;
+    img.width = 640;
+    img.height = 800;
     img.loading = 'lazy';
+    img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
     const b = bridge();
     if (b && typeof b.applyImgFramingClass === 'function') b.applyImgFramingClass(img, item.image);
@@ -702,7 +694,8 @@ import {
           card.href = `/looks/${slug}`;
           card.dataset.spaLink = '';
           card.className = 'search-look-card';
-          card.innerHTML = `<img src="${look.thumbImage || look.image}" alt="" referrerpolicy="no-referrer"><div><span>${look.gender === 'women' ? 'Women' : 'Men'}</span><h3></h3><p></p></div>`;
+          card.innerHTML = `<img src="${look.thumbImage || look.image}" alt="" width="320" height="568" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span>${look.gender === 'women' ? 'Women' : 'Men'}</span><h3></h3><p></p></div>`;
+          card.querySelector('img').alt = `${look.name} runway look`;
           card.querySelector('h3').textContent = look.name;
           card.querySelector('p').textContent = look.description;
           lGrid.appendChild(card);
@@ -817,87 +810,6 @@ import {
     showOnlyContainer(infoPageViewEl);
   }
 
-  // ---- Fitting Room Launchpad View (/fitting-room — upgraded to live WebGL in Phase 3) ----
-  function renderFittingRoomView(route) {
-    if (!fittingRoomViewEl) return;
-    const gender = route.gender === 'men' ? 'men' : 'women';
-    const looks = gender === 'men' ? CATALOG_DATA.looks : CATALOG_DATA.womenLooks;
-    const lookIdx = Number.isInteger(route.lookIdx) ? route.lookIdx : 0;
-    const activeLook = looks[lookIdx] || looks[0];
-    const focusProduct = route.productId ? getProductById(route.productId) : null;
-
-    updateSeoMeta({
-      title: `Atelier 3D Fitting Room — ${activeLook ? activeLook.name : 'Interactive Studio'}`,
-      description: 'Inspect Women’s and Men’s five-layer runway silhouettes inside the interactive Atelier Fitting Room.',
-    });
-
-    fittingRoomViewEl.textContent = '';
-    const container = document.createElement('div');
-    container.className = 'sf-container fr-container';
-    container.innerHTML = `
-      <nav class="sf-breadcrumb" aria-label="Breadcrumb">
-        <a href="/" data-spa-link>Runway Atelier</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Atelier Fitting Room</span>
-      </nav>
-      <div class="fr-header">
-        <div>
-          <span class="sf-eyebrow">Interactive Architecture · Women &amp; Men</span>
-          <h1 id="fr-title" class="sf-title">Atelier Fitting Room</h1>
-          <p class="sf-lead">Review full 5-layer proportion harmony across ${gender === 'women' ? 'Women’s Tailoring' : 'Men’s Archive'}: Look 0${lookIdx + 1} · ${activeLook ? activeLook.name : ''}.</p>
-        </div>
-        <div class="fr-edition-switch">
-          <a href="/fitting-room?gender=women&look=01" data-spa-link class="header-gender-btn ${gender === 'women' ? 'is-active' : ''}">Women</a>
-          <a href="/fitting-room?gender=men&look=01" data-spa-link class="header-gender-btn ${gender === 'men' ? 'is-active' : ''}">Men</a>
-        </div>
-      </div>
-      <div id="fitting-room-stage-host" class="fr-stage-host" data-fr-gender="${gender}" data-fr-look-idx="${lookIdx}" data-fr-product="${focusProduct ? focusProduct.id : ''}"></div>
-    `;
-
-    const host = container.querySelector('#fitting-room-stage-host');
-    const lookSelector = document.createElement('div');
-    lookSelector.className = 'fr-look-strip';
-    looks.forEach((lk, idx) => {
-      const a = document.createElement('a');
-      a.href = `/fitting-room?gender=${gender}&look=${formatLookParam(idx)}`;
-      a.dataset.spaLink = '';
-      a.className = `fr-look-chip${idx === lookIdx ? ' is-active' : ''}`;
-      a.textContent = `0${idx + 1} · ${lk.name}`;
-      lookSelector.appendChild(a);
-    });
-    host.appendChild(lookSelector);
-
-    if (activeLook) {
-      const stack = document.createElement('div');
-      stack.className = 'fr-preview-grid';
-      const leadVisual = document.createElement('div');
-      leadVisual.className = 'fr-preview-hero';
-      leadVisual.innerHTML = `<img src="${activeLook.image}" alt="${activeLook.name}" referrerpolicy="no-referrer">`;
-      stack.appendChild(leadVisual);
-
-      const layersCol = document.createElement('div');
-      layersCol.className = 'fr-preview-layers';
-      activeLook.products.forEach((pid, pi) => {
-        const piece = getProductById(pid);
-        if (!piece) return;
-        const row = document.createElement('div');
-        row.className = `fr-layer-card${focusProduct && focusProduct.id === piece.id ? ' is-focused' : ''}`;
-        row.innerHTML = `<span class="fr-layer-num">0${pi + 1}</span><img src="${piece.image}" alt="" referrerpolicy="no-referrer"><div><strong>${piece.name}</strong><span>${piece.fabric || piece.type}</span></div><a href="/products/${encodeURIComponent(piece.id)}" data-spa-link class="sf-link-btn">Inspect</a>`;
-        layersCol.appendChild(row);
-      });
-      stack.appendChild(layersCol);
-      host.appendChild(stack);
-    }
-
-    fittingRoomViewEl.appendChild(container);
-    showOnlyContainer(fittingRoomViewEl);
-    window.dispatchEvent(
-      new CustomEvent('atelier:fitting-room-mounted', {
-        detail: { host, gender, lookIdx, productId: focusProduct ? focusProduct.id : null },
-      })
-    );
-  }
-
   // ---- Predictive Search Modal ----
   function renderPredictiveResults(q) {
     if (!predictiveResultsEl) return;
@@ -948,7 +860,8 @@ import {
         a.href = `/looks/${slug}`;
         a.dataset.spaLink = '';
         a.className = 'search-hit-row';
-        a.innerHTML = `<img src="${look.thumbImage || look.image}" alt="" referrerpolicy="no-referrer"><div><strong></strong><span></span></div>`;
+        a.innerHTML = `<img src="${look.thumbImage || look.image}" alt="" width="48" height="60" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong></strong><span></span></div>`;
+        a.querySelector('img').alt = `${look.name} runway look`;
         a.querySelector('strong').textContent = look.name;
         a.querySelector('span').textContent = `${look.gender === 'women' ? 'Women’s Runway' : 'Men’s Runway'} · ${look.products.length} layers`;
         a.addEventListener('click', () => {
@@ -971,7 +884,8 @@ import {
         a.href = `/products/${encodeURIComponent(item.id)}`;
         a.dataset.spaLink = '';
         a.className = 'search-hit-row';
-        a.innerHTML = `<img src="${item.image}" alt="" referrerpolicy="no-referrer"><div><strong></strong><span></span></div><span class="search-hit-price">${formatPrice(item.price)}</span>`;
+        a.innerHTML = `<img src="${item.image}" alt="" width="48" height="60" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong></strong><span></span></div><span class="search-hit-price">${formatPrice(item.price)}</span>`;
+        a.querySelector('img').alt = item.name;
         a.querySelector('strong').textContent = item.name;
         a.querySelector('span').textContent = `${item.gender === 'women' ? 'Women' : 'Men'} · ${item.brand}`;
         a.addEventListener('click', () => {
@@ -1004,12 +918,6 @@ import {
 
       if (route.view === 'page') {
         renderInfoPage(route);
-        if (meta.scroll) window.scrollTo({ top: 0, behavior: 'auto' });
-        return;
-      }
-
-      if (route.view === 'fitting-room') {
-        renderFittingRoomView(route);
         if (meta.scroll) window.scrollTo({ top: 0, behavior: 'auto' });
         return;
       }

@@ -17,6 +17,7 @@ import {
   queryCollectionItems,
 } from './catalog.js';
 import { parseRoute } from './router.js';
+import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
 
 (() => {
   'use strict';
@@ -506,7 +507,10 @@ import { parseRoute } from './router.js';
             row.className = 'saved-look-row';
             const img = document.createElement('img');
             img.src = lk.thumbImage || lk.image;
-            img.alt = '';
+            img.alt = `${lk.name} runway silhouette`;
+            img.width = 48;
+            img.height = 85;
+            img.loading = 'lazy';
             img.referrerPolicy = 'no-referrer';
             const info = document.createElement('div');
             info.className = 'saved-look-info';
@@ -1196,9 +1200,19 @@ import { parseRoute } from './router.js';
     function init() {
       if (!dialog) return;
 
-      tabs.forEach((tab) => {
+      tabs.forEach((tab, idx) => {
         tab.addEventListener('click', () => {
           renderCategory(tab.dataset.sgTab);
+        });
+        tab.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          e.preventDefault();
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          const nextTab = tabs[(idx + dir + tabs.length) % tabs.length];
+          if (nextTab) {
+            renderCategory(nextTab.dataset.sgTab);
+            nextTab.focus();
+          }
         });
       });
 
@@ -1311,7 +1325,10 @@ import { parseRoute } from './router.js';
           im.src = m.src;
           if (m.filter) im.style.filter = m.filter;
           applyImgFramingClass(im, m.src);
-          im.alt = '';
+          im.alt = `${item.name} — angle ${i + 1}`;
+          im.setAttribute('aria-hidden', 'true');
+          im.width = 56;
+          im.height = 70;
           im.referrerPolicy = 'no-referrer';
           btn.appendChild(im);
           btn.addEventListener('click', () => setMainImage(m.src, item.name, m.filter));
@@ -1400,18 +1417,6 @@ import { parseRoute } from './router.js';
           }
         };
       }
-      const fittingLinkEl = document.getElementById('qv-3d-link');
-      if (fittingLinkEl) {
-        fittingLinkEl.href = `/fitting-room?gender=${encodeURIComponent(item.gender)}&product=${encodeURIComponent(item.id)}`;
-        fittingLinkEl.onclick = (e) => {
-          if (window.__atelierBridge && typeof window.__atelierBridge.navigate === 'function') {
-            e.preventDefault();
-            close();
-            window.__atelierBridge.navigate(fittingLinkEl.getAttribute('href'));
-          }
-        };
-      }
-
       syncSaveState();
     }
 
@@ -1503,18 +1508,27 @@ import { parseRoute } from './router.js';
   const AnnouncementBar = (() => {
     const MESSAGES = [
       'Complimentary express shipping on orders over $250',
-      'Season 26 Edit · Women’s Tailoring & Men’s Archive Now Live',
-      'Select All Pieces in Any Runway Look & Save 10%',
+      'Season 26 Edit · Women’s & Men’s Archive Live',
+      'Select any complete runway look to save 10%',
     ];
 
     const barEl = document.getElementById('announcement-bar');
     const textEl = document.getElementById('ann-text');
     const prevBtn = document.getElementById('ann-prev');
     const nextBtn = document.getElementById('ann-next');
+    const pauseBtn = document.getElementById('ann-pause');
     const closeBtn = document.getElementById('ann-close');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let index = 0;
     let timer = 0;
+    let userPaused = reduceMotionQuery.matches;
+
+    function syncPauseUi() {
+      if (!pauseBtn) return;
+      pauseBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+      pauseBtn.setAttribute('aria-label', userPaused ? 'Resume rotating announcements' : 'Pause rotating announcements');
+      pauseBtn.classList.toggle('is-paused', userPaused);
+    }
 
     function show(nextIdx) {
       index = ((nextIdx % MESSAGES.length) + MESSAGES.length) % MESSAGES.length;
@@ -1532,13 +1546,14 @@ import { parseRoute } from './router.js';
 
     function startAuto() {
       stopAuto();
-      if (reduceMotion || !barEl || barEl.hidden) return;
+      if (userPaused || reduceMotionQuery.matches || !barEl || barEl.hidden) return;
       timer = window.setInterval(() => show(index + 1), 4500);
     }
 
     function init() {
       if (!barEl) return;
       show(0);
+      syncPauseUi();
       startAuto();
 
       if (prevBtn) {
@@ -1553,6 +1568,14 @@ import { parseRoute } from './router.js';
           startAuto();
         });
       }
+      if (pauseBtn) {
+        pauseBtn.addEventListener('click', () => {
+          userPaused = !userPaused;
+          syncPauseUi();
+          if (userPaused) stopAuto();
+          else startAuto();
+        });
+      }
       if (closeBtn) {
         closeBtn.addEventListener('click', () => {
           stopAuto();
@@ -1565,12 +1588,52 @@ import { parseRoute } from './router.js';
       }
       barEl.addEventListener('mouseenter', stopAuto);
       barEl.addEventListener('mouseleave', startAuto);
+      barEl.addEventListener('focusin', stopAuto);
+      barEl.addEventListener('focusout', (e) => {
+        if (!barEl.contains(e.relatedTarget)) startAuto();
+      });
     }
 
     return { init };
   })();
 
   AnnouncementBar.init();
+
+  const MobileNavDrawer = (() => {
+    const openBtn = document.getElementById('open-mobile-nav');
+    const closeBtn = document.getElementById('close-mobile-nav');
+    const drawer = document.getElementById('mobile-nav-drawer');
+
+    function close() {
+      if (drawer && drawer.open) drawer.close();
+      if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function init() {
+      if (!openBtn || !drawer) return;
+      openBtn.addEventListener('click', () => {
+        if (!drawer.open) {
+          drawer.showModal();
+          openBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+      if (closeBtn) {
+        closeBtn.addEventListener('click', close);
+      }
+      drawer.addEventListener('click', (e) => {
+        if (e.target === drawer || e.target.closest('[data-mobile-nav-link]')) {
+          close();
+        }
+      });
+      drawer.addEventListener('close', () => {
+        openBtn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    return { init };
+  })();
+
+  MobileNavDrawer.init();
 
   class RunwaySection extends HTMLElement {
     connectedCallback() {
@@ -1761,6 +1824,12 @@ import { parseRoute } from './router.js';
       if (this.dataset.autoplay === 'true' && !reduceMotion) {
         this._play(true);
       }
+
+      // Quietly prewarm initial active + flanking looks for the alternate gender edition
+      const warmTimer = window.setTimeout(() => {
+        this._prewarmGender(this._gender === 'women' ? 'men' : 'women');
+      }, 250);
+      this._cleanups.push(() => window.clearTimeout(warmTimer));
     }
 
     disconnectedCallback() {
@@ -1853,6 +1922,8 @@ import { parseRoute } from './router.js';
       this._buildGenderViews(resolved, false);
       this._measure();
       this._setIndex(0, false);
+      this._setStill(true);
+      this._renderAll();
       this._kick();
       this._emitStateChange();
 
@@ -1900,26 +1971,39 @@ import { parseRoute } from './router.js';
       if (announce) this._emitStateChange();
     }
 
+    _prewarmGender(gender) {
+      const looks = getLooksByGender(gender);
+      if (!looks || looks.length === 0) return;
+      const urls = new Set();
+      [0, 1, looks.length - 1].forEach((idx) => {
+        const lk = looks[idx];
+        if (!lk) return;
+        if (lk.thumbImage) urls.add(lk.thumbImage);
+        if (idx === 0 && lk.image) urls.add(lk.image);
+      });
+      urls.forEach((src) => {
+        const probe = new Image();
+        probe.referrerPolicy = 'no-referrer';
+        probe.decoding = 'async';
+        probe.src = src;
+      });
+    }
+
     _initDecodeImg(img) {
       const done = () => {
-        if (img.naturalWidth > 0) img.classList.add('is-decoded');
+        if (img.naturalWidth > 0) {
+          img.classList.add('is-decoded');
+          this._renderAll();
+        }
       };
       if (img.complete && img.naturalWidth > 0) {
-        if (typeof img.decode === 'function') {
-          img.decode().then(done).catch(done);
-        } else {
-          done();
-        }
+        done();
         return;
       }
       img.addEventListener(
         'load',
         () => {
-          if (typeof img.decode === 'function') {
-            img.decode().then(done).catch(done);
-          } else {
-            done();
-          }
+          done();
         },
         { once: true }
       );
@@ -1979,7 +2063,7 @@ import { parseRoute } from './router.js';
           img.height = 1956;
           img.draggable = false;
           img.referrerPolicy = 'no-referrer';
-          img.loading = isClone || idx > 0 ? 'lazy' : 'eager';
+          img.loading = 'eager';
           img.decoding = 'async';
           img.setAttribute('data-model-image', '');
           art.appendChild(img);
@@ -2049,8 +2133,10 @@ import { parseRoute } from './router.js';
           img.alt = look.name;
           img.width = 1100;
           img.height = 1956;
-          img.loading = idx === 0 ? 'eager' : 'lazy';
-          img.decoding = 'async';
+          const isImmediateEdge = idx === 0 || idx === 1 || idx === looks.length - 1;
+          img.loading = isImmediateEdge ? 'eager' : 'lazy';
+          img.decoding = idx === 0 ? 'sync' : 'async';
+          if (idx === 0) img.fetchPriority = 'high';
           img.referrerPolicy = 'no-referrer';
           img.setAttribute('data-model-image', '');
           art.appendChild(img);
@@ -2077,6 +2163,7 @@ import { parseRoute } from './router.js';
             pin.style.top = `${pinSpec.y}%`;
             pin.style.setProperty('--pi', String(pi + 1));
             pin.dataset.tip = item ? `0${pinSpec.num} · ${item.name}` : `Piece 0${pinSpec.num}`;
+            pin.setAttribute('aria-pressed', 'false');
             pin.setAttribute('aria-label', item ? `Highlight ${item.name}` : `Highlight piece ${pinSpec.num}`);
 
             const dot = document.createElement('span');
@@ -2161,6 +2248,7 @@ import { parseRoute } from './router.js';
             const liEl = document.createElement('li');
             liEl.className = 'rw__item';
             liEl.dataset.rwCard = String(ii + 1);
+            liEl.dataset.prodId = item.id;
             liEl.dataset.title = item.name;
             liEl.dataset.defaultColor =
               Array.isArray(item.swatches) && item.swatches[0] ? item.swatches[0].name : '';
@@ -2246,6 +2334,7 @@ import { parseRoute } from './router.js';
             const picker = document.createElement('div');
             picker.className = 'rw__picker';
             picker.setAttribute('data-rw-picker', '');
+            picker.dataset.prodId = item.id;
             picker.hidden = true;
 
             const pickerHead = document.createElement('div');
@@ -2254,9 +2343,11 @@ import { parseRoute } from './router.js';
             pickerThumb.className = 'rw__picker-thumb';
             pickerThumb.src = item.image;
             applyImgFramingClass(pickerThumb, item.image);
-            pickerThumb.alt = '';
+            pickerThumb.alt = `${item.name} — fit preview`;
             pickerThumb.width = 48;
             pickerThumb.height = 60;
+            pickerThumb.loading = 'lazy';
+            pickerThumb.decoding = 'async';
             pickerThumb.referrerPolicy = 'no-referrer';
             const pickerMeta = document.createElement('div');
             pickerMeta.className = 'rw__picker-meta';
@@ -2279,12 +2370,6 @@ import { parseRoute } from './router.js';
             pickerHead.appendChild(pickerMeta);
             pickerHead.appendChild(pickClose);
             picker.appendChild(pickerHead);
-
-            const variantsScript = document.createElement('script');
-            variantsScript.type = 'application/json';
-            variantsScript.setAttribute('data-rw-variants', '');
-            variantsScript.textContent = JSON.stringify(item.variants);
-            picker.appendChild(variantsScript);
 
             const fs = document.createElement('fieldset');
             fs.className = 'rw__opt';
@@ -2441,15 +2526,8 @@ import { parseRoute } from './router.js';
             }, 1600);
           });
 
-          const try3dLink = document.createElement('a');
-          try3dLink.className = 'rw__look-action-btn is-3d';
-          try3dLink.href = `/fitting-room?gender=${encodeURIComponent(gender)}&look=${String(li + 1).padStart(2, '0')}`;
-          try3dLink.dataset.spaLink = '';
-          try3dLink.textContent = '3D Try-On →';
-
           lookActions.appendChild(saveLookBtn);
           lookActions.appendChild(shareLookBtn);
-          lookActions.appendChild(try3dLink);
           bundle.appendChild(lookActions);
 
           panel.appendChild(bundle);
@@ -2519,24 +2597,13 @@ import { parseRoute } from './router.js';
       }
 
       const wasPhone = this._isPhone;
-      this._isPhone = vw <= 749;
+      const metrics = computeStageMetrics({ vw, W: 1, H: 1 });
+      this._isPhone = metrics.isPhone;
+      this._isCompact = metrics.isCompact;
 
-      if (wasPhone !== this._isPhone) {
-        if (this._isPhone) {
-          for (let a = 0; a < this._N; a++) {
-            const b = this._bodies[a];
-            if (!b) continue;
-            const goal = ((a - this._target) % this._N + this._N) % this._N;
-            b.x = goal;
-            b.g = goal;
-            b.v = 0;
-            b.trip = false;
-            b.lastGoal = goal;
-          }
-        } else if (!this._dragging) {
-          this._cur = this._target;
-          this._vel = 0;
-        }
+      if (wasPhone !== this._isPhone && !this._dragging) {
+        this._cur = this._target;
+        this._vel = 0;
       }
 
       if (wasPhone && !this._isPhone && this._activeSheetCard) {
@@ -2566,36 +2633,21 @@ import { parseRoute } from './router.js';
       this._W = W;
       this._H = H;
 
-      if (!this._isPhone) {
-        this._fs = 1.08;
-        const hy = Math.max(18, Math.round(H * 0.045));
-        const topAir = Math.max(24, Math.round(H * 0.045));
-        const modelH = Math.max(160, Math.round((H - hy - topAir) / 1.08));
-        this._hy = hy;
-        this._stage.style.setProperty('--rw-model-h', `${modelH}px`);
-        this._stage.style.setProperty('--rw-fs', String(this._fs));
-        const hx = 0.5 * W;
-        this._stage.style.setProperty('--rw-hx', `${hx}px`);
-        this._stage.style.setProperty('--rw-hy', `${hy}px`);
-        this.style.setProperty('--rw-ax', `${((hx / Math.max(1, W)) * 100).toFixed(2)}%`);
-        this._unit = Math.max(120, 0.3 * W);
-      } else {
-        this._fs = 1;
-        const hy = Math.max(14, Math.round(H * 0.045));
-        const topAir = Math.max(18, Math.round(H * 0.05));
-        const modelH = Math.max(140, Math.round(H - hy - topAir));
-        this._hy = hy;
-        this._stage.style.setProperty('--rw-model-h', `${modelH}px`);
-        this._stage.style.setProperty('--rw-fs', '1');
-        const hx = 0.3 * W;
-        this._stage.style.setProperty('--rw-hx', `${hx}px`);
-        this._stage.style.setProperty('--rw-hy', `${hy}px`);
-        this.style.setProperty('--rw-ax', `${((hx / Math.max(1, W)) * 100).toFixed(2)}%`);
-        this._unit = Math.max(90, W * 0.32 * 1.6);
-      }
+      const stageMetrics = computeStageMetrics({ vw, W, H });
+      this._isPhone = stageMetrics.isPhone;
+      this._isCompact = stageMetrics.isCompact;
+      this._fs = stageMetrics.fs;
+      this._hy = stageMetrics.hy;
+      this._stageModelH = stageMetrics.modelH;
+      this._stage.style.setProperty('--rw-model-h', `${stageMetrics.modelH}px`);
+      this._stage.style.setProperty('--rw-fs', String(stageMetrics.fs));
+      this._stage.style.setProperty('--rw-hx', `${stageMetrics.hx}px`);
+      this._stage.style.setProperty('--rw-hy', `${stageMetrics.hy}px`);
+      this.style.setProperty('--rw-ax', stageMetrics.axPct);
+      this._unit = stageMetrics.unit;
 
       for (const b of this._bodies) {
-        b.w = b.el.offsetWidth || Math.round(H * 0.5625);
+        b.w = b.el.offsetWidth || Math.round(stageMetrics.modelW);
       }
 
       if (this._zoomed) {
@@ -2631,17 +2683,7 @@ import { parseRoute } from './router.js';
       if (this._reduceMotion) {
         this._cur = this._target;
         this._vel = 0;
-        for (let a = 0; a < this._N; a++) {
-          const b = this._bodies[a];
-          if (!b) continue;
-          const goal = ((a - this._target) % this._N + this._N) % this._N;
-          b.x = goal;
-          b.g = goal;
-          b.v = 0;
-          b.trip = false;
-          b.lastGoal = goal;
-        }
-      } else if (!this._isPhone) {
+      } else {
         const h = dt / 3;
         for (let s = 0; s < 3; s++) {
           const acc = -this._K * (this._cur - this._target) - this._C * this._vel;
@@ -2653,40 +2695,6 @@ import { parseRoute } from './router.js';
           this._vel = 0;
         } else {
           moving = true;
-        }
-      } else {
-        const h = dt / 3;
-        for (let a = 0; a < this._N; a++) {
-          const b = this._bodies[a];
-          if (!b) continue;
-          const goal = ((a - this._target) % this._N + this._N) % this._N;
-
-          if (Math.abs(goal - b.lastGoal) > this._N / 2 || (!b.trip && Math.abs(goal - b.x) > this._N / 2)) {
-            b.trip = true;
-            b.from = b.x;
-          }
-          b.lastGoal = goal;
-
-          const tau = this._dragging ? 0.016 : b.trip ? 0.1 : 0.03 + 0.04 * Math.min(goal, 4);
-          b.g += (goal - b.g) * (1 - Math.exp(-dt / tau));
-
-          for (let s = 0; s < 3; s++) {
-            const acc = -this._K * (b.x - b.g) - this._C * b.v;
-            b.v += acc * h;
-            b.x += b.v * h;
-          }
-
-          if (b.trip && Math.abs(b.x - goal) < 0.02) {
-            b.trip = false;
-          }
-
-          if (this._dragging || Math.abs(b.x - goal) > 0.0006 || Math.abs(b.v) > 0.0006) {
-            moving = true;
-          } else {
-            b.x = goal;
-            b.g = goal;
-            b.v = 0;
-          }
         }
       }
 
@@ -2700,7 +2708,7 @@ import { parseRoute } from './router.js';
       }
     }
 
-    _put(b, x, bottom, scale, opacity, blur, z) {
+    _put(b, x, bottom, scale, opacity, blur, z, brightness = 1) {
       if (!b) return;
       if (x + (b.w * scale) / 2 < -4 || x - (b.w * scale) / 2 > this._W + 4) {
         opacity = 0;
@@ -2710,10 +2718,13 @@ import { parseRoute } from './router.js';
       b.el.style.zIndex = String(z);
       b.el.style.visibility = opacity < 0.01 ? 'hidden' : '';
       b.el.style.pointerEvents = opacity < 0.5 ? 'none' : '';
-      const blurStr = blur <= 0.05 ? '' : `blur(${blur.toFixed(1)}px)`;
-      if (b.lastBlur !== blurStr) {
-        b.el.style.filter = blurStr;
-        b.lastBlur = blurStr;
+      const filters = [];
+      if (blur > 0.05) filters.push(`blur(${blur.toFixed(1)}px)`);
+      if (brightness < 0.99) filters.push(`brightness(${brightness.toFixed(2)})`);
+      const filterStr = filters.join(' ');
+      if (b.lastBlur !== filterStr) {
+        b.el.style.filter = filterStr;
+        b.lastBlur = filterStr;
       }
     }
 
@@ -2722,106 +2733,50 @@ import { parseRoute } from './router.js';
       const H = this._H;
       if (!W || !H || this._bodies.length === 0) return;
 
-      if (!this._isPhone) {
-        const cx = 0.5 * W;
-        const R = 0.62 * W;
-        const P = 1.65 * W;
-        const floor = H - (this._hy || 28);
-        const horizon = 0.36 * H;
-        const step = (2 * Math.PI) / this._N;
+      const step = (2 * Math.PI) / this._N;
+      const activeHero = this._heroes?.[this._index];
+      const activeHeroImg = activeHero?.querySelector('img[data-model-image]');
+      const activeHeroReady = this._still && Boolean(activeHeroImg && activeHeroImg.classList.contains('is-decoded'));
 
-        for (let a = 0; a < this._N; a++) {
-          let phi = ((a - this._cur) * step) % (2 * Math.PI);
-          if (phi > Math.PI) phi -= 2 * Math.PI;
-          if (phi <= -Math.PI) phi += 2 * Math.PI;
+      for (let a = 0; a < this._N; a++) {
+        let phi = ((a - this._cur) * step) % (2 * Math.PI);
+        if (phi > Math.PI) phi -= 2 * Math.PI;
+        if (phi <= -Math.PI) phi += 2 * Math.PI;
 
-          const zDepth = R * (1 - Math.cos(phi));
-          const persp = P / (P + zDepth);
-          const sl = Math.abs(phi) / step;
-          const scale = persp * (1 + (this._fs - 1) * clamp(1 - sl, 0, 1));
-          const x = cx + R * Math.sin(phi) * persp;
-          const feet = horizon + (floor - horizon) * persp;
-          const bottom = H - feet;
-          const blur = sl <= 1 ? 1.8 * sl : Math.min(1.8 + (sl - 1) * 2, 6.5);
-          let opacity = clamp((Math.cos(phi) + 0.55) / 0.3, 0, 1);
-          if (this._still && sl < 0.02) {
-            opacity = 0;
-          }
-          const z = Math.round(scale * 1000);
-          this._put(this._bodies[a], x, bottom, scale, opacity, blur, z);
-        }
-      } else {
-        const ax = 0.3;
-        const ay = this._hy || 16;
-        const sx = 0.32;
-        const sy = 22;
-        const sr = 0.76;
-        const ex = 0.55;
-        const d = 4;
-
-        for (let a = 0; a < this._N; a++) {
-          const b = this._bodies[a];
-          if (!b) continue;
-          const goal = ((a - this._target) % this._N + this._N) % this._N;
-          let k = b.x;
-          let e = -1;
-
-          if (b.trip && Math.abs(goal - b.from) > 0.001) {
-            const u = Math.abs(b.x - b.from) / Math.abs(goal - b.from);
-            if (goal > b.from) {
-              if (u < 0.5) {
-                e = 2 * u * 1.4;
-              } else {
-                k = goal + 2 * (1 - u);
-              }
-            } else {
-              if (u < 0.5) {
-                k = b.from + 2 * u;
-              } else {
-                e = 2 * (1 - u) * 1.4;
-              }
-            }
-          } else if (k < 0) {
-            e = Math.min(-k, 1.4);
-          }
-
-          if (e >= 0) {
-            const x = W * (ax - ex * e);
-            const bottom = ay - 22 * e;
-            const scale = 1 + 0.14 * e;
-            const opacity = Math.max(0, 1 - 1.05 * e);
-            const blur = 4 * Math.min(e, 1);
-            this._put(b, x, bottom, scale, opacity, blur, 1100);
-          } else {
-            const x = W * (ax + sx * k);
-            const bottom = ay + sy * k;
-            const scale = Math.pow(sr, k);
-            let opacity = k <= d - 1 ? 1 - 0.13 * k : Math.max(0, 0.61 * (4 - k));
-            const blur = Math.min(0.9 * k, 3.2);
-            const z = 1000 - Math.round(10 * k);
-            if (this._still && Math.abs(k) < 0.02) {
-              opacity = 0;
-            }
-            this._put(b, x, bottom, scale, opacity, blur, z);
-          }
-        }
+        const t = computeBodyTransform({
+          phi,
+          step,
+          W,
+          H,
+          modelH: this._stageModelH,
+          hy: this._hy,
+          fs: this._fs,
+          isPhone: this._isPhone,
+          isCompact: this._isCompact,
+          isStill: activeHeroReady,
+        });
+        this._put(this._bodies[a], t.x, t.bottom, t.scale, t.opacity, t.blur, t.z, t.brightness);
       }
     }
 
     _getBodyRank(a) {
-      if (!this._isPhone) {
-        let r = ((a - Math.round(this._target)) % this._N + this._N) % this._N;
-        if (r > this._N / 2) r -= this._N;
-        return r;
-      }
-      return ((a - Math.round(this._target)) % this._N + this._N) % this._N;
+      let r = ((a - Math.round(this._target)) % this._N + this._N) % this._N;
+      if (r > this._N / 2) r -= this._N;
+      return r;
     }
 
     _setIndex(i, silent = false) {
       const idx = ((i % this._N_LOOKS) + this._N_LOOKS) % this._N_LOOKS;
       this._index = idx;
 
-      const maxReach = this._isPhone ? 3 : 2;
+      [idx, (idx + 1) % this._N_LOOKS, (idx - 1 + this._N_LOOKS) % this._N_LOOKS].forEach((hi) => {
+        const heroImg = this._heroes?.[hi]?.querySelector('img[data-model-image]');
+        if (heroImg && heroImg.loading !== 'eager') {
+          heroImg.loading = 'eager';
+        }
+      });
+
+      const maxReach = this._isPhone ? 1 : 2;
       for (let a = 0; a < this._N; a++) {
         const b = this._bodies[a];
         if (!b) continue;
@@ -2998,7 +2953,10 @@ import { parseRoute } from './router.js';
     }
 
     _clearHot() {
-      this.querySelectorAll('.is-hot').forEach((el) => el.classList.remove('is-hot'));
+      this.querySelectorAll('.is-hot').forEach((el) => {
+        el.classList.remove('is-hot');
+        if (el.classList.contains('rw__pin')) el.setAttribute('aria-pressed', 'false');
+      });
     }
 
     _hot(n, scroll = false) {
@@ -3006,7 +2964,10 @@ import { parseRoute } from './router.js';
       const pinContainer = this._zoomed ? this._lbStage : this._heroes[this._index];
       if (pinContainer) {
         const pin = pinContainer.querySelector(`[data-rw-pin="${n}"]`);
-        if (pin) pin.classList.add('is-hot');
+        if (pin) {
+          pin.classList.add('is-hot');
+          pin.setAttribute('aria-pressed', 'true');
+        }
       }
       const activePanel = this._panels[this._index];
       if (activePanel) {
@@ -3164,15 +3125,10 @@ import { parseRoute } from './router.js';
         card.querySelector('[data-rw-picker]') ||
         (this._activeSheetCard === card && this._sheetHost ? this._sheetHost.querySelector('[data-rw-picker]') : null);
       if (!picker) return;
-      const variantsScript = picker.querySelector('[data-rw-variants]');
-      if (!variantsScript) return;
-
-      let variants;
-      try {
-        variants = JSON.parse(variantsScript.textContent || '[]');
-      } catch {
-        return;
-      }
+      const prodId = card.dataset.prodId || picker.dataset.prodId;
+      const catalogItem = prodId ? ITEM_BY_ID.get(prodId) : null;
+      if (!catalogItem || !Array.isArray(catalogItem.variants)) return;
+      const variants = catalogItem.variants;
 
       const fieldsets = Array.from(picker.querySelectorAll('.rw__opt'));
       const selectedValues = fieldsets.map((fs) => {
@@ -3991,13 +3947,16 @@ import { parseRoute } from './router.js';
         popover.appendChild(popClose);
 
         const popImg = document.createElement('img');
-        popImg.alt = '';
+        popImg.alt = `${edit.title} piece preview`;
+        popImg.width = 58;
+        popImg.height = 74;
         popImg.referrerPolicy = 'no-referrer';
         popover.appendChild(popImg);
 
         const popCopy = document.createElement('div');
         popCopy.className = 'lb-pop-copy';
-        const popTitle = document.createElement('h4');
+        const popTitle = document.createElement('p');
+        popTitle.className = 'lb-pop-title';
         const popPrice = document.createElement('p');
         popCopy.appendChild(popTitle);
         popCopy.appendChild(popPrice);
@@ -4262,6 +4221,8 @@ import { parseRoute } from './router.js';
           img.style.filter = activeSwatch.mediaFilter;
         }
         img.alt = item.name;
+        img.width = 640;
+        img.height = 800;
         img.loading = 'lazy';
         img.decoding = 'async';
         img.referrerPolicy = 'no-referrer';
@@ -4284,7 +4245,10 @@ import { parseRoute } from './router.js';
           hoverImg.className = 'sf-card-img-hover';
           hoverImg.src = item.hoverImage;
           applyImgFramingClass(hoverImg, item.hoverImage);
-          hoverImg.alt = '';
+          hoverImg.alt = `${item.name} — alternate fit`;
+          hoverImg.setAttribute('aria-hidden', 'true');
+          hoverImg.width = 640;
+          hoverImg.height = 800;
           hoverImg.loading = 'lazy';
           hoverImg.decoding = 'async';
           hoverImg.referrerPolicy = 'no-referrer';
@@ -4521,6 +4485,14 @@ import { parseRoute } from './router.js';
       document.querySelectorAll('[data-sf-guide-jump]').forEach((trigger) => {
         trigger.addEventListener('click', () => {
           SizeGuideModal.open(trigger.dataset.sfGuideJump || 'apparel', trigger);
+        });
+      });
+
+      document.querySelectorAll('[data-sf-guide-auto]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const activeEdition = document.querySelector('.header-gender-btn.is-active')?.dataset.rwGender || activeGender;
+          const hint = activeEdition === 'men' ? 'apparel' : 'women-apparel';
+          SizeGuideModal.open(hint, trigger);
         });
       });
 
