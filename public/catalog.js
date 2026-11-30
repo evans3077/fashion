@@ -1,4 +1,4 @@
-export const ALLOWED_HOST = 'nike-makknzjs.myshopify.com';
+export const ALLOWED_HOST = 'maison-atelier.myshopify.com';
 export const ASSETS_BASE = 'https://reel-ref-try-the-look.vercel.app/assets/';
 export const FREE_SHIPPING_THRESHOLD = 250;
 export const FULL_LOOK_DISCOUNT_RATE = 0.1;
@@ -14,40 +14,40 @@ export const ORDER_RANKS = {
 export const LOOK_PIN_SPECS = [
   // Look 1: The City Edit (model-1) — Shoes -> Denim -> Inner Tee -> Charcoal Knit
   [
-    { num: 1, id: 'tatum-5-orbit-copy', x: 43, y: 93 },
+    { num: 1, id: 'steel-court-low', x: 43, y: 93 },
     { num: 2, id: 'relaxed-wash-denim', x: 47, y: 67 },
     { num: 3, id: 'tshirt', x: 47, y: 45 },
     { num: 4, id: 'sweatshirt', x: 44, y: 27 },
   ],
   // Look 2: Gallery Opening (model-5) — Shoes -> Faded Denim -> White Boxy Tee
   [
-    { num: 1, id: 'tatum-5-orbit', x: 64, y: 94 },
+    { num: 1, id: 'sand-nubuck-runner', x: 64, y: 94 },
     { num: 2, id: 'charcoal-wide-trousers', x: 46, y: 67 },
     { num: 3, id: 'tshirt', x: 49, y: 29 },
   ],
   // Look 3: Gallery Atelier (model-4) — Shoes -> Espresso Trousers -> Inner Tee -> Olive Rib Knit
   [
-    { num: 1, id: 'tatum-5-orbit', x: 42, y: 93 },
+    { num: 1, id: 'sand-nubuck-runner', x: 42, y: 93 },
     { num: 2, id: 'wide-espresso-trousers', x: 46, y: 67 },
     { num: 3, id: 'tshirt', x: 36, y: 47 },
     { num: 4, id: 'sweatshirt-plus', x: 46, y: 30 },
   ],
   // Look 4: Studio Day (model-6) — Shoes -> Light Wash Denim -> Black Boxy Tee
   [
-    { num: 1, id: 'tatum-5-orbit-copy', x: 40, y: 92 },
+    { num: 1, id: 'steel-court-low', x: 40, y: 92 },
     { num: 2, id: 'relaxed-wash-denim', x: 53, y: 67 },
     { num: 3, id: 'tshirt', x: 51, y: 28 },
   ],
   // Look 5: Studio Study (model-3) — Shoes -> Charcoal Trousers -> Inner Tee -> Russet Crewneck
   [
-    { num: 1, id: 'tatum-5-orbit', x: 44, y: 94 },
+    { num: 1, id: 'sand-nubuck-runner', x: 44, y: 94 },
     { num: 2, id: 'charcoal-wide-trousers', x: 47, y: 68 },
     { num: 3, id: 'tshirt', x: 51, y: 47 },
     { num: 4, id: 'sweatshirt', x: 50, y: 28 },
   ],
   // Look 6: Monochrome Edit (model-2) — Shoes -> Pale Wash Denim -> Inner Tee -> Heather Sweatshirt
   [
-    { num: 1, id: 'air-jordan-12-retro-copy', x: 39, y: 93 },
+    { num: 1, id: 'monochrome-court-low', x: 39, y: 93 },
     { num: 2, id: 'relaxed-wash-denim', x: 50, y: 68 },
     { num: 3, id: 'tshirt', x: 52, y: 49 },
     { num: 4, id: 'hoodie', x: 49, y: 29 },
@@ -126,7 +126,7 @@ export const LOOKBOOK_EDITS = [
     hotspots: [
       { num: 1, id: 'sweatshirt', x: 53, y: 39 },
       { num: 2, id: 'relaxed-wash-denim', x: 52, y: 66 },
-      { num: 3, id: 'tatum-5-orbit', x: 46, y: 88 },
+      { num: 3, id: 'sand-nubuck-runner', x: 46, y: 88 },
     ],
   },
 ];
@@ -138,55 +138,55 @@ export const CATALOG_DATA = {
       slug: 'the-city-edit',
       name: 'The City Edit',
       gender: 'men',
-      description: 'Steel-grey retro runners, wide indigo selvedge denim, combed jersey tee, and charcoal rib knit.',
+      description: 'Steel-grey quilted leather sneakers, wide indigo selvedge denim, combed jersey tee, and charcoal rib knit.',
       image: `${ASSETS_BASE}original-look-1.webp`,
       thumbImage: `${ASSETS_BASE}model-1-640.webp`,
-      products: ['tatum-5-orbit-copy', 'relaxed-wash-denim', 'tshirt', 'sweatshirt'],
+      products: ['steel-court-low', 'relaxed-wash-denim', 'tshirt', 'sweatshirt'],
     },
     {
       slug: 'gallery-opening',
       name: 'Gallery Opening',
       gender: 'men',
-      description: 'Sand suede court footwear, enzyme-washed charcoal trousers, and a structured boxy studio tee.',
+      description: 'Sand nubuck runners, enzyme-washed charcoal trousers, and a structured boxy studio tee.',
       image: `${ASSETS_BASE}original-look-5.webp`,
       thumbImage: `${ASSETS_BASE}model-5-640.webp`,
-      products: ['tatum-5-orbit', 'charcoal-wide-trousers', 'tshirt'],
+      products: ['sand-nubuck-runner', 'charcoal-wide-trousers', 'tshirt'],
     },
     {
       slug: 'gallery-atelier',
       name: 'Gallery Atelier',
       gender: 'men',
-      description: 'Earth suede footwear, espresso pleated trousers, combed jersey base, and olive merino knitwear.',
+      description: 'Sand nubuck footwear, espresso pleated trousers, combed jersey base, and olive merino knitwear.',
       image: `${ASSETS_BASE}original-look-4.webp`,
       thumbImage: `${ASSETS_BASE}model-4-640.webp`,
-      products: ['tatum-5-orbit', 'wide-espresso-trousers', 'tshirt', 'sweatshirt-plus'],
+      products: ['sand-nubuck-runner', 'wide-espresso-trousers', 'tshirt', 'sweatshirt-plus'],
     },
     {
       slug: 'studio-day',
       name: 'Studio Day',
       gender: 'men',
-      description: 'Low-profile retro footwear, relaxed-wash wide denim, and a 320gsm studio tee.',
+      description: 'Low-profile steel court footwear, relaxed-wash wide denim, and a 320gsm studio tee.',
       image: `${ASSETS_BASE}original-look-6.webp`,
       thumbImage: `${ASSETS_BASE}model-6-640.webp`,
-      products: ['tatum-5-orbit-copy', 'relaxed-wash-denim', 'tshirt'],
+      products: ['steel-court-low', 'relaxed-wash-denim', 'tshirt'],
     },
     {
       slug: 'studio-study',
       name: 'Studio Study',
       gender: 'men',
-      description: 'Matte suede court runners, charcoal wide trousers, base tee, and ribbed crewneck knit.',
+      description: 'Matte nubuck runners, charcoal wide trousers, base tee, and ribbed crewneck knit.',
       image: `${ASSETS_BASE}original-look-3.webp`,
       thumbImage: `${ASSETS_BASE}model-3-640.webp`,
-      products: ['tatum-5-orbit', 'charcoal-wide-trousers', 'tshirt', 'sweatshirt'],
+      products: ['sand-nubuck-runner', 'charcoal-wide-trousers', 'tshirt', 'sweatshirt'],
     },
     {
       slug: 'monochrome-edit',
       name: 'Monochrome Edit',
       gender: 'men',
-      description: 'Monochrome court sneakers, pale-wash selvedge denim, layered tee, and heather loopback fleece.',
+      description: 'Monochrome leather court sneakers, pale-wash selvedge denim, layered tee, and heather loopback fleece.',
       image: `${ASSETS_BASE}original-look-2.webp`,
       thumbImage: `${ASSETS_BASE}model-2-640.webp`,
-      products: ['air-jordan-12-retro-copy', 'relaxed-wash-denim', 'tshirt', 'hoodie'],
+      products: ['monochrome-court-low', 'relaxed-wash-denim', 'tshirt', 'hoodie'],
     },
   ],
   womenLooks: [
@@ -248,10 +248,10 @@ export const CATALOG_DATA = {
   items: [
     // 01. Footwear (Men)
     {
-      id: 'tatum-5-orbit-copy',
+      id: 'steel-court-low',
       sku: 'ATL-MFW-012',
-      name: 'Air Jordan 12 Retro',
-      brand: 'Nike Archive',
+      name: 'Steel Quilted Court Low',
+      brand: 'Atelier Footwear',
       type: 'Quilted full-grain leather court sneaker',
       gender: 'men',
       category: 'footwear',
@@ -279,13 +279,13 @@ export const CATALOG_DATA = {
         { id: 57015167189297, a: true, o: ['45'] },
         { id: 57015167222065, a: true, o: ['46'] },
       ],
-      url: '/products/tatum-5-orbit-copy',
+      url: '/products/steel-court-low',
     },
     {
-      id: 'tatum-5-orbit',
+      id: 'sand-nubuck-runner',
       sku: 'ATL-MFW-005',
-      name: 'Tatum 5 Orbit',
-      brand: 'Nike Archive',
+      name: 'Sand Nubuck Runner',
+      brand: 'Atelier Footwear',
       type: 'Sand nubuck & matte calfskin runner',
       gender: 'men',
       category: 'footwear',
@@ -300,7 +300,7 @@ export const CATALOG_DATA = {
       fitNote: 'Standard EU court fit with padded ankle collar.',
       care: 'Brush lightly with a soft suede crepe brush; avoid direct water saturation.',
       swatches: [
-        { name: 'Sand Orbit', hex: '#C4B69F', image: `${ASSETS_BASE}source-tatum-5-orbit.webp`, mediaFilter: '' },
+        { name: 'Sand Stone', hex: '#C4B69F', image: `${ASSETS_BASE}source-tatum-5-orbit.webp`, mediaFilter: '' },
         { name: 'Warm Clay', hex: '#8E735D', image: `${ASSETS_BASE}source-tatum-5-orbit.webp`, mediaFilter: 'sepia(0.32) saturate(1.18) brightness(0.76)', isColorPreview: true },
       ],
       sizes: ['40', '41', '42', '43', '44', '45', '46'],
@@ -313,13 +313,13 @@ export const CATALOG_DATA = {
         { id: 57015166894385, a: true, o: ['45'] },
         { id: 57015166927153, a: true, o: ['46'] },
       ],
-      url: '/products/tatum-5-orbit',
+      url: '/products/sand-nubuck-runner',
     },
     {
-      id: 'air-jordan-12-retro-copy',
+      id: 'monochrome-court-low',
       sku: 'ATL-MFW-019',
-      name: 'Luka 5 Court Runner',
-      brand: 'Nike Archive',
+      name: 'Slate Monochrome Court',
+      brand: 'Atelier Footwear',
       type: 'Monochrome matte leather court sneaker',
       gender: 'men',
       category: 'footwear',
@@ -347,7 +347,7 @@ export const CATALOG_DATA = {
         { id: 57015176528177, a: true, o: ['45'] },
         { id: 57015176560945, a: true, o: ['46'] },
       ],
-      url: '/products/air-jordan-12-retro-copy',
+      url: '/products/monochrome-court-low',
     },
 
     // 02. Trousers & Denim (Men)
@@ -1208,8 +1208,10 @@ export function computeBagTotals(entries, variantMap) {
 export function computeCartSummary(
   entries,
   variantMap,
-  looks = [...CATALOG_DATA.womenLooks, ...CATALOG_DATA.looks]
+  looks = [...CATALOG_DATA.womenLooks, ...CATALOG_DATA.looks],
+  discountRate = FULL_LOOK_DISCOUNT_RATE
 ) {
+  const rate = Number.isFinite(discountRate) && discountRate > 0 && discountRate < 1 ? discountRate : FULL_LOOK_DISCOUNT_RATE;
   const { count, subtotal } = computeBagTotals(entries, variantMap);
   const itemQtyByProduct = new Map();
   const byId = new Map(ALL_COLLECTION_ITEMS.map((it) => [it.id, it]));
@@ -1241,7 +1243,7 @@ export function computeCartSummary(
     }
     if (minAvail > 0 && Number.isFinite(minAvail)) {
       const lookSubtotal = look.products.reduce((s, id) => s + ((byId.get(id) && byId.get(id).price) || 0), 0);
-      const unitSavings = Math.round(lookSubtotal * FULL_LOOK_DISCOUNT_RATE * 100) / 100;
+      const unitSavings = Math.round(lookSubtotal * rate * 100) / 100;
       const totalSavings = Math.round(unitSavings * minAvail * 100) / 100;
       bundleDiscount = Math.round((bundleDiscount + totalSavings) * 100) / 100;
       matchedLooks.push({
@@ -1264,7 +1266,58 @@ export function computeCartSummary(
     bundleDiscount,
     finalTotal,
     matchedLooks,
+    discountRate: rate,
   };
+}
+
+export function getRecommendedDefaultVariant(item) {
+  if (!item || !Array.isArray(item.variants)) return null;
+  const avail = item.variants.filter((v) => v && v.a);
+  if (avail.length === 0) return null;
+  return avail[Math.floor(avail.length / 2)] || avail[0];
+}
+
+export function updateBagEntryVariant(entries, entryIndex, nextVariantId, variantMap) {
+  if (!Array.isArray(entries) || entryIndex < 0 || entryIndex >= entries.length) {
+    return Array.isArray(entries) ? entries.map((e) => ({ ...e })) : [];
+  }
+  const current = entries[entryIndex];
+  const curFound = current ? variantMap.get(current.id) : null;
+  const nextFound = variantMap.get(nextVariantId);
+  if (!current || !curFound || !nextFound || !nextFound.variant || !nextFound.variant.a) {
+    return entries.map((e) => ({ ...e }));
+  }
+  if (curFound.item.id !== nextFound.item.id) {
+    return entries.map((e) => ({ ...e }));
+  }
+  if (current.id === nextVariantId) {
+    return entries.map((e) => ({ ...e }));
+  }
+
+  const nextColor = typeof current.color === 'string' ? current.color : '';
+  const result = [];
+  let merged = false;
+  for (let i = 0; i < entries.length; i++) {
+    const row = entries[i];
+    if (i === entryIndex) continue;
+    if (!merged && row && row.id === nextVariantId && (row.color || '') === nextColor) {
+      result.push({
+        ...row,
+        quantity: Math.min(20, (row.quantity || 1) + (current.quantity || 1)),
+      });
+      merged = true;
+    } else if (row) {
+      result.push({ ...row });
+    }
+  }
+  if (!merged) {
+    result.splice(entryIndex, 0, {
+      ...current,
+      id: nextVariantId,
+      color: nextColor,
+    });
+  }
+  return result;
 }
 
 export function computeFreeShippingProgress(subtotal, threshold = FREE_SHIPPING_THRESHOLD) {
@@ -1281,7 +1334,8 @@ export function computeFreeShippingProgress(subtotal, threshold = FREE_SHIPPING_
   };
 }
 
-export function computeLookBundlePricing(itemIds, items = ALL_COLLECTION_ITEMS) {
+export function computeLookBundlePricing(itemIds, items = ALL_COLLECTION_ITEMS, discountRate = FULL_LOOK_DISCOUNT_RATE) {
+  const rate = Number.isFinite(discountRate) && discountRate > 0 && discountRate < 1 ? discountRate : FULL_LOOK_DISCOUNT_RATE;
   const byId = new Map(items.map((it) => [it.id, it]));
   let subtotal = 0;
   for (const id of itemIds) {
@@ -1291,8 +1345,8 @@ export function computeLookBundlePricing(itemIds, items = ALL_COLLECTION_ITEMS) 
     }
     subtotal += item.price;
   }
-  const bundleTotal = Math.round(subtotal * (1 - FULL_LOOK_DISCOUNT_RATE) * 100) / 100;
-  return { subtotal, bundleTotal };
+  const bundleTotal = Math.round(subtotal * (1 - rate) * 100) / 100;
+  return { subtotal, bundleTotal, discountRate: rate };
 }
 
 export function validateLookOrdering(looks = CATALOG_DATA.looks, items = ALL_COLLECTION_ITEMS) {

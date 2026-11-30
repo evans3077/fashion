@@ -19,6 +19,8 @@ import {
   computeCartSummary,
   computeFreeShippingProgress,
   computeLookBundlePricing,
+  getRecommendedDefaultVariant,
+  updateBagEntryVariant,
   validateLookOrdering,
 } from './catalog.js';
 
@@ -87,10 +89,10 @@ test('all Women runway pins match product order and strictly ascend bottom-to-to
   });
 });
 
-test('product data hygiene: no placeholder vendor strings, prototype titles, or external URLs', () => {
+test('product data hygiene: no placeholder vendor strings, third-party brands, or external URLs', () => {
   for (const item of ALL_COLLECTION_ITEMS) {
     assert.ok(!/password/i.test(item.brand), `Invalid brand string on ${item.id}: ${item.brand}`);
-    assert.ok(!/nikey/i.test(item.brand), `Invalid brand string on ${item.id}: ${item.brand}`);
+    assert.ok(!/nike|jordan|tatum|luka|nikey/i.test(`${item.brand} ${item.name} ${item.type} ${item.url}`), `Third-party brand token on ${item.id}`);
     assert.ok(!/from the original lookbook/i.test(item.type), `Placeholder copy on ${item.id}`);
     assert.ok(item.url.startsWith('/products/'), `Expected internal PDP URL on ${item.id}, got ${item.url}`);
     assert.ok(item.fabric && item.fitNote && item.care, `Missing atelier fabric/fit/care specs on ${item.id}`);
@@ -148,6 +150,10 @@ test('bundle pricing computes exact 10% savings per look for Men and Women', () 
   const womenLook1 = computeLookBundlePricing(CATALOG_DATA.womenLooks[0].products);
   assert.equal(womenLook1.subtotal, 733);
   assert.equal(womenLook1.bundleTotal, 659.7);
+
+  const customDiscount = computeLookBundlePricing(CATALOG_DATA.womenLooks[0].products, ALL_COLLECTION_ITEMS, 0.15);
+  assert.equal(customDiscount.subtotal, 733);
+  assert.equal(customDiscount.bundleTotal, 623.05);
 });
 
 test('computeCartSummary applies automatic 10% Full Look Edit bundle discount when all pieces of a look are in bag', () => {
@@ -208,7 +214,7 @@ test('queryCollectionItems filters by search query, gender, wishlistIds, and sor
 
   const savedOnly = queryCollectionItems(ALL_COLLECTION_ITEMS, {
     savedOnly: true,
-    wishlistIds: new Set(['w-olive-trench', 'tatum-5-orbit']),
+    wishlistIds: new Set(['w-olive-trench', 'sand-nubuck-runner']),
   });
   assert.equal(savedOnly.length, 2);
 });
@@ -264,4 +270,100 @@ test('computeBagTotals sums quantities and line-item prices accurately across Me
     variantMap
   );
   assert.deepEqual(totals, { count: 4, subtotal: 580 });
+});
+
+test('computeCartSummary handles partial removal, multiple look sets, mixed quantities, and shared items without double-discounting', () => {
+  const variantMap = new Map();
+  for (const item of ALL_COLLECTION_ITEMS) {
+    for (const variant of item.variants) {
+      variantMap.set(variant.id, { item, variant });
+    }
+  }
+  const byId = new Map(ALL_COLLECTION_ITEMS.map((i) => [i.id, i]));
+
+  // 1. Partial removal drops discount cleanly
+  const partialLook1 = CATALOG_DATA.womenLooks[0].products.slice(0, 3).map((id) => ({
+    id: byId.get(id).variants[0].id,
+    quantity: 1,
+  }));
+  const partialSummary = computeCartSummary(partialLook1, variantMap);
+  assert.equal(partialSummary.bundleDiscount, 0);
+  assert.equal(partialSummary.finalTotal, partialSummary.subtotal);
+  assert.equal(partialSummary.matchedLooks.length, 0);
+
+  // 2. Mixed quantities across pieces of a look discount only complete sets (min qty = 1)
+  const mixedLook2 = CATALOG_DATA.womenLooks[1].products.map((id, idx) => ({
+    id: byId.get(id).variants[0].id,
+    quantity: idx === 0 ? 2 : 1,
+  }));
+  const mixedSummary = computeCartSummary(mixedLook2, variantMap);
+  assert.equal(mixedSummary.matchedLooks.length, 1);
+  assert.equal(mixedSummary.matchedLooks[0].sets, 1);
+
+  // 3. Double quantity on every piece in a look yields 2x look savings
+  const doubleLook2 = CATALOG_DATA.womenLooks[1].products.map((id) => ({
+    id: byId.get(id).variants[0].id,
+    quantity: 2,
+  }));
+  const doubleSummary = computeCartSummary(doubleLook2, variantMap);
+  assert.equal(doubleSummary.matchedLooks.length, 1);
+  assert.equal(doubleSummary.matchedLooks[0].sets, 2);
+  assert.equal(doubleSummary.bundleDiscount, Math.round(mixedSummary.bundleDiscount * 2 * 100) / 100);
+
+  // 4. Shared item across two looks is never double-discounted
+  const combinedUniqueIds = Array.from(
+    new Set([...CATALOG_DATA.womenLooks[0].products, ...CATALOG_DATA.womenLooks[2].products])
+  );
+  const singleSharedEntries = combinedUniqueIds.map((id) => ({
+    id: byId.get(id).variants[0].id,
+    quantity: 1,
+  }));
+  const sharedSummary = computeCartSummary(singleSharedEntries, variantMap);
+  assert.ok(sharedSummary.bundleDiscount < sharedSummary.subtotal * 0.11);
+});
+
+test('getRecommendedDefaultVariant selects smart midpoint size rather than edge size', () => {
+  const loafers = getProductById('w-espresso-loafers');
+  const mid = getRecommendedDefaultVariant(loafers);
+  assert.equal(mid.o[0], '39');
+  assert.notEqual(mid.o[0], '36');
+
+  const tee = getProductById('tshirt');
+  const teeMid = getRecommendedDefaultVariant(tee);
+  assert.equal(teeMid.o[0], 'L');
+});
+
+test('updateBagEntryVariant swaps size in place, merges duplicate target variants, and rejects cross-item swaps', () => {
+  const variantMap = new Map();
+  for (const item of ALL_COLLECTION_ITEMS) {
+    for (const variant of item.variants) {
+      variantMap.set(variant.id, { item, variant });
+    }
+  }
+  const loafers = getProductById('w-espresso-loafers');
+  const boots = getProductById('w-ankle-boots');
+  const v36 = loafers.variants[0].id;
+  const v39 = loafers.variants[3].id;
+  const v40 = loafers.variants[4].id;
+
+  // Swap size 36 -> 39 cleanly
+  const initial = [{ id: v36, quantity: 1, color: 'Espresso Calf' }];
+  const swapped = updateBagEntryVariant(initial, 0, v39, variantMap);
+  assert.equal(swapped.length, 1);
+  assert.equal(swapped[0].id, v39);
+  assert.equal(swapped[0].color, 'Espresso Calf');
+
+  // Swapping to a size already present merges quantities (capped at 20)
+  const duplicateCase = [
+    { id: v36, quantity: 2, color: 'Espresso Calf' },
+    { id: v40, quantity: 3, color: 'Espresso Calf' },
+  ];
+  const merged = updateBagEntryVariant(duplicateCase, 0, v40, variantMap);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].id, v40);
+  assert.equal(merged[0].quantity, 5);
+
+  // Reject swapping to a variant belonging to a different product
+  const rejected = updateBagEntryVariant(initial, 0, boots.variants[0].id, variantMap);
+  assert.equal(rejected[0].id, v36);
 });

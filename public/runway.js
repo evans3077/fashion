@@ -14,6 +14,8 @@ import {
   computeCartSummary,
   computeFreeShippingProgress,
   computeLookBundlePricing,
+  getRecommendedDefaultVariant,
+  updateBagEntryVariant,
   queryCollectionItems,
 } from './catalog.js';
 import { parseRoute } from './router.js';
@@ -28,6 +30,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
   const GENDER_STORAGE_KEY = 'runway-gender-v1';
   const GRADE_STORAGE_KEY = 'runway-look-grade-v1';
   const ORDERS_STORAGE_KEY = 'runway-orders-v1';
+  const PIN_HINT_STORAGE_KEY = 'runway-pin-hint-dismissed-v1';
 
   const moneyFmt = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -105,10 +108,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
   }
 
   function getDefaultVariant(item) {
-    if (!item || !Array.isArray(item.variants)) return null;
-    const avail = item.variants.filter((v) => v.a);
-    if (avail.length === 0) return null;
-    return avail[Math.floor(avail.length / 2)] || avail[0];
+    return getRecommendedDefaultVariant(item);
   }
 
   const WishlistStore = (() => {
@@ -648,10 +648,30 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
 
       if (entries.length === 0) {
         updateShippingProgress(0);
-        const p = document.createElement('p');
-        p.className = 'bag-note';
-        p.textContent = 'Your styling bag is empty. Choose a size beside a runway piece or archive item to save it.';
-        itemsEl.appendChild(p);
+        const emptyCard = document.createElement('div');
+        emptyCard.className = 'bag-empty-card';
+        const emptyTitle = document.createElement('h3');
+        emptyTitle.className = 'bag-empty-title';
+        emptyTitle.textContent = 'Your Styling Edit is Empty';
+        const emptyCopy = document.createElement('p');
+        emptyCopy.className = 'bag-note';
+        emptyCopy.textContent =
+          'Complete any Women’s or Men’s runway look to unlock an automatic 10% Full Look Edit savings and complimentary express shipping over $250.';
+        const browseBtn = document.createElement('button');
+        browseBtn.type = 'button';
+        browseBtn.className = 'bag-empty-cta';
+        browseBtn.textContent = 'Browse Runway Looks';
+        browseBtn.addEventListener('click', () => {
+          if (dialog && dialog.open) dialog.close();
+          const runwayEl = document.getElementById('runway');
+          if (runwayEl) {
+            runwayEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+        emptyCard.appendChild(emptyTitle);
+        emptyCard.appendChild(emptyCopy);
+        emptyCard.appendChild(browseBtn);
+        itemsEl.appendChild(emptyCard);
         if (summaryBreakdownEl) {
           summaryBreakdownEl.hidden = true;
           summaryBreakdownEl.textContent = '';
@@ -665,7 +685,8 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
         return;
       }
 
-      for (const entry of entries) {
+      for (let entryIdx = 0; entryIdx < entries.length; entryIdx++) {
+        const entry = entries[entryIdx];
         const found = variantMap.get(entry.id);
         if (!found) continue;
         const { item, variant } = found;
@@ -716,6 +737,32 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
 
         const controlsRow = document.createElement('div');
         controlsRow.className = 'bag-row-meta';
+
+        const availVariants = Array.isArray(item.variants) ? item.variants.filter((v) => v.a) : [];
+        if (availVariants.length > 1) {
+          const inlineSizeSelect = document.createElement('select');
+          inlineSizeSelect.className = 'sf-size-select bag-size-select';
+          inlineSizeSelect.setAttribute('aria-label', `Change size for ${item.name}`);
+          for (const av of availVariants) {
+            const opt = document.createElement('option');
+            opt.value = String(av.id);
+            opt.textContent = av.o.join(' / ');
+            if (av.id === variant.id) opt.selected = true;
+            inlineSizeSelect.appendChild(opt);
+          }
+          inlineSizeSelect.addEventListener('change', () => {
+            const nextVarId = Number(inlineSizeSelect.value);
+            if (!Number.isSafeInteger(nextVarId) || nextVarId === entry.id) return;
+            const nextFound = variantMap.get(nextVarId);
+            entries = updateBagEntryVariant(entries, entryIdx, nextVarId, variantMap);
+            save();
+            render();
+            if (nextFound && nextFound.variant) {
+              showToast(`Updated ${item.name} to ${nextFound.variant.o.join(' / ')}`);
+            }
+          });
+          controlsRow.appendChild(inlineSizeSelect);
+        }
 
         const qtyStepper = document.createElement('div');
         qtyStepper.className = 'bag-qty';
@@ -1668,7 +1715,22 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
       this._lbStage = this.querySelector('[data-rw-lb-stage]');
       this._lbKicker = this.querySelector('[data-rw-lb-kicker]');
       this._lbName = this.querySelector('[data-rw-lb-name]');
+      this._pinHint = this.querySelector('[data-rw-pin-hint]');
+      this._pinHintClose = this.querySelector('[data-rw-pin-hint-close]');
       this._genderBtns = Array.from(document.querySelectorAll('[data-rw-gender]'));
+
+      if (this._pinHint) {
+        try {
+          if (localStorage.getItem(PIN_HINT_STORAGE_KEY) === '1') {
+            this._pinHint.hidden = true;
+          }
+        } catch {
+          // ignore
+        }
+        if (this._pinHintClose) {
+          this._pinHintClose.addEventListener('click', () => this._dismissPinHint());
+        }
+      }
 
       // Custom cursor only on desktop with fine hover
       if (!fineHover) {
@@ -1927,9 +1989,23 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
       this._kick();
       this._emitStateChange();
 
+      if (announce) {
+        window.dispatchEvent(new CustomEvent('atelier:genderchange', { detail: { gender: resolved } }));
+      }
+
       if (announce && this._liveEl) {
         const label = resolved === 'women' ? 'Women’s Tailoring' : 'Men’s Archive';
         this._liveEl.textContent = `Switched runway to ${label} — Look 01`;
+      }
+    }
+
+    _dismissPinHint() {
+      if (!this._pinHint || this._pinHint.hidden) return;
+      this._pinHint.hidden = true;
+      try {
+        localStorage.setItem(PIN_HINT_STORAGE_KEY, '1');
+      } catch {
+        // ignore
       }
     }
 
@@ -2234,9 +2310,24 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
           const mtitle = document.createElement('h3');
           mtitle.className = 'rw__mtitle';
           mtitle.textContent = look.name;
+          const mFitNote = document.createElement('p');
+          mFitNote.className = 'rw__fit-note';
+          mFitNote.textContent =
+            gender === 'women'
+              ? 'Model is 5’9” · wears S / Waist 26 / EU 39'
+              : 'Model is 6’1” · wears M / Waist 30 / EU 42';
           mhead.appendChild(eyebrow);
           mhead.appendChild(mtitle);
+          mhead.appendChild(mFitNote);
           panel.appendChild(mhead);
+
+          const desktopFitNote = document.createElement('p');
+          desktopFitNote.className = 'rw__fit-note rw__fit-note--panel';
+          desktopFitNote.textContent =
+            gender === 'women'
+              ? 'Model is 5’9” · wears Size S / Waist 26 / EU 39'
+              : 'Model is 6’1” · wears Size M / Waist 30 / EU 42';
+          panel.appendChild(desktopFitNote);
 
           const itemsList = document.createElement('ul');
           itemsList.className = 'rw__items';
@@ -2306,13 +2397,26 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
               QuickViewModal.open(item.id, { triggerEl: nameLink });
             });
 
+            const priceRow = document.createElement('div');
+            priceRow.className = 'rw__price-row';
+
             const priceDiv = document.createElement('div');
             priceDiv.className = 'rw__price';
             priceDiv.textContent = moneyFmt.format(item.price);
 
+            const inlineSizeBtn = document.createElement('button');
+            inlineSizeBtn.type = 'button';
+            inlineSizeBtn.className = 'rw__size-inline';
+            inlineSizeBtn.setAttribute('data-rw-add', '');
+            inlineSizeBtn.setAttribute('aria-label', `Edit size for ${item.name}`);
+            inlineSizeBtn.textContent = 'Size';
+
+            priceRow.appendChild(priceDiv);
+            priceRow.appendChild(inlineSizeBtn);
+
             info.appendChild(typeSpan);
             info.appendChild(nameLink);
-            info.appendChild(priceDiv);
+            info.appendChild(priceRow);
             liEl.appendChild(info);
 
             const addBtn = document.createElement('button');
@@ -2357,8 +2461,17 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
             const pickerPrice = document.createElement('span');
             pickerPrice.className = 'rw__picker-price';
             pickerPrice.textContent = moneyFmt.format(item.price);
+            const pickerQv = document.createElement('button');
+            pickerQv.type = 'button';
+            pickerQv.className = 'rw__picker-qv';
+            pickerQv.textContent = 'Full details & fit';
+            pickerQv.addEventListener('click', () => {
+              this._engage();
+              QuickViewModal.open(item.id, { triggerEl: pickerQv });
+            });
             pickerMeta.appendChild(pickerTitle);
             pickerMeta.appendChild(pickerPrice);
+            pickerMeta.appendChild(pickerQv);
 
             const pickClose = document.createElement('button');
             pickClose.type = 'button';
@@ -2467,6 +2580,20 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
           bRow.appendChild(bCopy);
           bRow.appendChild(bPrice);
           bundle.appendChild(bRow);
+
+          const bSizesRow = document.createElement('div');
+          bSizesRow.className = 'rw__bundle-sizes-row';
+          const bSizesText = document.createElement('span');
+          bSizesText.className = 'rw__bundle-sizes';
+          bSizesText.setAttribute('data-rw-bundle-sizes', '');
+          const editSizesBtn = document.createElement('button');
+          editSizesBtn.type = 'button';
+          editSizesBtn.className = 'rw__edit-sizes-btn';
+          editSizesBtn.setAttribute('data-rw-edit-sizes', '');
+          editSizesBtn.textContent = 'Edit sizes';
+          bSizesRow.appendChild(bSizesText);
+          bSizesRow.appendChild(editSizesBtn);
+          bundle.appendChild(bSizesRow);
 
           const ctaBtn = document.createElement('button');
           ctaBtn.type = 'button';
@@ -2959,7 +3086,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
       });
     }
 
-    _hot(n, scroll = false) {
+    _hot(n, scroll = false, { openInspect = false } = {}) {
       this._clearHot();
       const pinContainer = this._zoomed ? this._lbStage : this._heroes[this._index];
       if (pinContainer) {
@@ -2976,6 +3103,12 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
           card.classList.add('is-hot');
           if (scroll) {
             this._revealCard(card);
+          }
+          if (openInspect && !card.classList.contains('is-added')) {
+            const picker = card.querySelector('[data-rw-picker]');
+            if (this._isPhone || (picker && picker.hidden)) {
+              this._openPicker(card, card.querySelector('[data-rw-add]'));
+            }
           }
         }
       }
@@ -3157,21 +3290,40 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
       const confirmBtn = picker.querySelector('[data-rw-confirm]');
       const confirmLabel = picker.querySelector('[data-rw-confirm-label]');
 
+      const inlineBtn = card.querySelector('.rw__size-inline');
       if (match && match.a) {
         card.dataset.selected = String(match.id);
+        card.dataset.selectedLabel = match.o.join(' / ');
         delete card.dataset.soldout;
         if (confirmBtn) confirmBtn.disabled = false;
         if (confirmLabel) confirmLabel.textContent = confirmLabel.dataset.add || 'Add to bag';
+        if (inlineBtn) inlineBtn.textContent = `Size: ${match.o.join(' / ')} · Edit`;
       } else {
         delete card.dataset.selected;
+        delete card.dataset.selectedLabel;
         card.dataset.soldout = '1';
         if (confirmBtn) confirmBtn.disabled = true;
         if (confirmLabel) confirmLabel.textContent = this.dataset.msgSoldout || 'Sold out';
+        if (inlineBtn) inlineBtn.textContent = 'Sold out';
       }
 
       if (markTouched) {
         card.dataset.touched = '1';
       }
+
+      this._updateBundleSizeSummary(card.closest('.rw__look-panel'));
+    }
+
+    _updateBundleSizeSummary(panel) {
+      if (!panel) return;
+      const summaryEl = panel.querySelector('[data-rw-bundle-sizes]');
+      if (!summaryEl) return;
+      const parts = [];
+      panel.querySelectorAll('.rw__item').forEach((card, idx) => {
+        const lbl = card.dataset.selectedLabel || '—';
+        parts.push(`${idx + 1}: ${lbl}`);
+      });
+      summaryEl.textContent = parts.join(' · ');
     }
 
     _openPicker(card, triggerBtn) {
@@ -3502,7 +3654,8 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
       const pin = target.closest('[data-rw-pin]');
       if (pin) {
         this._engage();
-        this._hot(Number(pin.dataset.rwPin), true);
+        this._dismissPinHint();
+        this._hot(Number(pin.dataset.rwPin), true, { openInspect: true });
         return;
       }
 
@@ -3532,6 +3685,33 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
       if (confirmBtn) {
         const card = this._activeSheetCard || confirmBtn.closest('.rw__item');
         if (card) this._confirmCard(card);
+        return;
+      }
+
+      const editSizesBtn = target.closest('[data-rw-edit-sizes]');
+      if (editSizesBtn) {
+        this._engage();
+        const panel = editSizesBtn.closest('.rw__look-panel');
+        if (!panel) return;
+        const cards = Array.from(panel.querySelectorAll('.rw__item')).filter((c) => !c.classList.contains('is-added'));
+        if (cards.length === 0) return;
+        if (this._isPhone) {
+          this._openPicker(cards[0], cards[0].querySelector('[data-rw-add]'));
+        } else {
+          const anyHidden = cards.some((c) => {
+            const p = c.querySelector('[data-rw-picker]');
+            return p && p.hidden;
+          });
+          cards.forEach((c) => {
+            if (anyHidden) {
+              const p = c.querySelector('[data-rw-picker]');
+              if (p && p.hidden) this._openPicker(c, c.querySelector('[data-rw-add]'));
+            } else {
+              this._closeInlinePicker(c);
+            }
+          });
+          editSizesBtn.textContent = anyHidden ? 'Done editing' : 'Edit sizes';
+        }
         return;
       }
 
@@ -4111,6 +4291,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
 
     const gridEl = document.querySelector('[data-sf-grid]');
     const countEl = document.querySelector('[data-sf-count]');
+    const editionEl = document.querySelector('[data-sf-active-edition]');
     const genderButtons = Array.from(document.querySelectorAll('[data-sf-gender]'));
     const savedOnlyBtn = document.querySelector('[data-sf-saved-only]');
     const filterButtons = Array.from(document.querySelectorAll('[data-sf-filter]'));
@@ -4168,6 +4349,17 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
         countEl.textContent = `${items.length} ${items.length === 1 ? 'piece' : 'pieces'}`;
       }
 
+      if (editionEl) {
+        const genderLabel =
+          activeGender === 'women'
+            ? 'Women’s Edition'
+            : activeGender === 'men'
+              ? 'Men’s Edition'
+              : 'All Editions';
+        const savedSuffix = savedOnly ? ' · Saved Only' : '';
+        editionEl.textContent = `Showing: ${genderLabel}${savedSuffix} · ${items.length} ${items.length === 1 ? 'piece' : 'pieces'}`;
+      }
+
       gridEl.textContent = '';
 
       if (items.length === 0) {
@@ -4214,6 +4406,12 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
         const media = document.createElement('div');
         media.className = 'sf-card-media';
 
+        const mediaLink = document.createElement('a');
+        mediaLink.href = `/products/${encodeURIComponent(item.id)}`;
+        mediaLink.dataset.spaLink = '';
+        mediaLink.className = 'sf-card-media-link';
+        mediaLink.setAttribute('aria-label', `View ${item.name} details`);
+
         const img = document.createElement('img');
         img.src = primarySrc;
         applyImgFramingClass(img, primarySrc);
@@ -4237,7 +4435,7 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
           },
           { once: true }
         );
-        media.appendChild(img);
+        mediaLink.appendChild(img);
 
         if (item.hoverImage && item.hoverImage !== primarySrc && !(activeSwatch && activeSwatch.isColorPreview)) {
           media.classList.add('is-has-hover');
@@ -4252,8 +4450,10 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
           hoverImg.loading = 'lazy';
           hoverImg.decoding = 'async';
           hoverImg.referrerPolicy = 'no-referrer';
-          media.appendChild(hoverImg);
+          mediaLink.appendChild(hoverImg);
         }
+
+        media.appendChild(mediaLink);
 
         const wishBtn = document.createElement('button');
         wishBtn.type = 'button';
@@ -4361,51 +4561,165 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
         }
 
         const controls = document.createElement('div');
-        controls.className = 'sf-card-controls';
+        controls.className = 'sf-card-controls sf-card-controls--compact';
 
-        const sizeSelect = document.createElement('select');
-        sizeSelect.className = 'sf-size-select';
-        sizeSelect.setAttribute('aria-label', `Select ${item.optionLabel || 'Size'} for ${item.name}`);
-        for (const v of item.variants) {
-          if (!v.a) continue;
-          const opt = document.createElement('option');
-          opt.value = String(v.id);
-          opt.textContent = `${item.optionLabel ? `${item.optionLabel} ` : ''}${v.o.join(' / ')}`;
-          sizeSelect.appendChild(opt);
+        const availVariants = Array.isArray(item.variants) ? item.variants.filter((v) => v.a) : [];
+        const recVar = getDefaultVariant(item);
+
+        if (availVariants.length <= 1 && availVariants[0]) {
+          const singleVar = availVariants[0];
+          const singleRow = document.createElement('div');
+          singleRow.className = 'sf-card-compact-bar';
+
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'sf-add-btn';
+          addBtn.textContent = `Add · ${singleVar.o.join(' / ')}`;
+          let addedTimer = 0;
+          addBtn.addEventListener('click', () => {
+            const curIdx = cardSwatchState.get(item.id) || 0;
+            const curColor = swatches[curIdx] ? swatches[curIdx].name : '';
+            StylingBag.add([{ id: singleVar.id, quantity: 1, color: curColor }]);
+            addBtn.textContent = 'Added ✓';
+            addBtn.classList.add('is-added');
+            if (addedTimer) clearTimeout(addedTimer);
+            addedTimer = window.setTimeout(() => {
+              addBtn.textContent = `Add · ${singleVar.o.join(' / ')}`;
+              addBtn.classList.remove('is-added');
+              addedTimer = 0;
+            }, 1600);
+          });
+
+          const qvTextBtn = document.createElement('button');
+          qvTextBtn.type = 'button';
+          qvTextBtn.className = 'sf-guide-btn';
+          qvTextBtn.textContent = 'Quick View';
+          qvTextBtn.addEventListener('click', () => {
+            QuickViewModal.open(item.id, {
+              colorIndex: cardSwatchState.get(item.id) || 0,
+              triggerEl: qvTextBtn,
+            });
+          });
+
+          singleRow.appendChild(addBtn);
+          singleRow.appendChild(qvTextBtn);
+          controls.appendChild(singleRow);
+        } else {
+          const compactBar = document.createElement('div');
+          compactBar.className = 'sf-card-compact-bar';
+
+          const selectToggleBtn = document.createElement('button');
+          selectToggleBtn.type = 'button';
+          selectToggleBtn.className = 'sf-select-toggle-btn';
+          selectToggleBtn.setAttribute('aria-expanded', 'false');
+          selectToggleBtn.textContent = 'Select size';
+
+          const qvTextBtn = document.createElement('button');
+          qvTextBtn.type = 'button';
+          qvTextBtn.className = 'sf-guide-btn';
+          qvTextBtn.textContent = 'Quick View';
+          qvTextBtn.addEventListener('click', () => {
+            QuickViewModal.open(item.id, {
+              colorIndex: cardSwatchState.get(item.id) || 0,
+              triggerEl: qvTextBtn,
+            });
+          });
+
+          compactBar.appendChild(selectToggleBtn);
+          compactBar.appendChild(qvTextBtn);
+          controls.appendChild(compactBar);
+
+          const drawer = document.createElement('div');
+          drawer.className = 'sf-card-size-drawer';
+          drawer.hidden = true;
+
+          const sizeSelect = document.createElement('select');
+          sizeSelect.className = 'sf-size-select';
+          sizeSelect.setAttribute('aria-label', `Select ${item.optionLabel || 'Size'} for ${item.name}`);
+
+          const placeholderOpt = document.createElement('option');
+          placeholderOpt.value = '';
+          const recText = recVar ? recVar.o.join(' / ') : '';
+          placeholderOpt.textContent = recText
+            ? `Choose ${item.optionLabel || 'size'} (fit: ${recText})`
+            : `Choose ${item.optionLabel || 'size'}…`;
+          sizeSelect.appendChild(placeholderOpt);
+
+          for (const v of availVariants) {
+            const opt = document.createElement('option');
+            opt.value = String(v.id);
+            opt.textContent = `${item.optionLabel ? `${item.optionLabel} ` : ''}${v.o.join(' / ')}`;
+            sizeSelect.appendChild(opt);
+          }
+
+          const drawerStatus = document.createElement('p');
+          drawerStatus.className = 'sf-size-error';
+          drawerStatus.hidden = true;
+
+          sizeSelect.addEventListener('change', () => {
+            if (sizeSelect.value) {
+              drawerStatus.hidden = true;
+              sizeSelect.classList.remove('is-invalid');
+            }
+          });
+
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'sf-add-btn';
+          addBtn.textContent = 'Add to bag';
+          let addedTimer = 0;
+          addBtn.addEventListener('click', () => {
+            if (!sizeSelect.value) {
+              drawerStatus.textContent = `Please choose a ${(item.optionLabel || 'size').toLowerCase()} first.`;
+              drawerStatus.hidden = false;
+              sizeSelect.classList.add('is-invalid');
+              sizeSelect.focus();
+              return;
+            }
+            const variantId = Number(sizeSelect.value);
+            if (!Number.isSafeInteger(variantId)) return;
+            const curIdx = cardSwatchState.get(item.id) || 0;
+            const curColor = swatches[curIdx] ? swatches[curIdx].name : '';
+            StylingBag.add([{ id: variantId, quantity: 1, color: curColor }]);
+            addBtn.textContent = 'Added ✓';
+            addBtn.classList.add('is-added');
+            if (addedTimer) clearTimeout(addedTimer);
+            addedTimer = window.setTimeout(() => {
+              addBtn.textContent = 'Add to bag';
+              addBtn.classList.remove('is-added');
+              addedTimer = 0;
+            }, 1600);
+          });
+
+          const guideBtn = document.createElement('button');
+          guideBtn.type = 'button';
+          guideBtn.className = 'sf-guide-btn';
+          guideBtn.dataset.sfSizeGuide = item.sizeGuide || 'apparel';
+          guideBtn.textContent = 'Size Guide';
+          guideBtn.addEventListener('click', () => {
+            SizeGuideModal.open(item.sizeGuide || 'apparel', guideBtn);
+          });
+
+          const drawerActions = document.createElement('div');
+          drawerActions.className = 'sf-drawer-actions';
+          drawerActions.appendChild(addBtn);
+          drawerActions.appendChild(guideBtn);
+
+          drawer.appendChild(sizeSelect);
+          drawer.appendChild(drawerActions);
+          drawer.appendChild(drawerStatus);
+          controls.appendChild(drawer);
+
+          selectToggleBtn.addEventListener('click', () => {
+            const nextOpen = drawer.hidden;
+            drawer.hidden = !nextOpen;
+            selectToggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+            selectToggleBtn.textContent = nextOpen ? 'Close sizing' : 'Select size';
+            if (nextOpen) {
+              sizeSelect.focus();
+            }
+          });
         }
-        controls.appendChild(sizeSelect);
-
-        const addBtn = document.createElement('button');
-        addBtn.type = 'button';
-        addBtn.className = 'sf-add-btn';
-        addBtn.textContent = 'Add to bag';
-        let addedTimer = 0;
-        addBtn.addEventListener('click', () => {
-          const variantId = Number(sizeSelect.value);
-          if (!Number.isSafeInteger(variantId)) return;
-          const curIdx = cardSwatchState.get(item.id) || 0;
-          const curColor = swatches[curIdx] ? swatches[curIdx].name : '';
-          StylingBag.add([{ id: variantId, quantity: 1, color: curColor }]);
-          addBtn.textContent = 'Added ✓';
-          addBtn.classList.add('is-added');
-          if (addedTimer) clearTimeout(addedTimer);
-          addedTimer = window.setTimeout(() => {
-            addBtn.textContent = 'Add to bag';
-            addBtn.classList.remove('is-added');
-            addedTimer = 0;
-          }, 1600);
-        });
-        controls.appendChild(addBtn);
-
-        const guideBtn = document.createElement('button');
-        guideBtn.type = 'button';
-        guideBtn.className = 'sf-guide-btn';
-        guideBtn.dataset.sfSizeGuide = item.sizeGuide || 'apparel';
-        guideBtn.textContent = 'Size Guide';
-        guideBtn.addEventListener('click', () => {
-          SizeGuideModal.open(item.sizeGuide || 'apparel', guideBtn);
-        });
-        controls.appendChild(guideBtn);
 
         body.appendChild(controls);
         card.appendChild(body);
@@ -4419,6 +4733,14 @@ import { computeStageMetrics, computeBodyTransform } from './runway-layout.js';
       if (gridEl) {
         renderGrid('all');
       }
+
+      window.addEventListener('atelier:genderchange', (e) => {
+        const nextGender = e && e.detail && e.detail.gender;
+        if (nextGender === 'women' || nextGender === 'men') {
+          activeGender = nextGender;
+          renderGrid(activeFilter);
+        }
+      });
 
       genderButtons.forEach((btn) => {
         btn.addEventListener('click', () => {

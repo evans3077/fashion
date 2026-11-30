@@ -123,7 +123,7 @@ export function getDefaultHairId(gender = 'women') {
 // Maps every catalog SKU to its CC0 rigged .glb garment / accessory + PBR fabric weave
 export const GARMENT_3D_SPECS = {
   // Men's 01 Footwear
-  'tatum-5-orbit-copy': {
+  'steel-court-low': {
     layerRank: 1,
     archetype: 'footwear-sneaker',
     clothingId: 'shoes',
@@ -131,7 +131,7 @@ export const GARMENT_3D_SPECS = {
     baseColor: '#8F9196',
     accentColor: '#ECE9E2',
   },
-  'tatum-5-orbit': {
+  'sand-nubuck-runner': {
     layerRank: 1,
     archetype: 'footwear-sneaker',
     clothingId: 'shoes',
@@ -139,7 +139,7 @@ export const GARMENT_3D_SPECS = {
     baseColor: '#C4B69F',
     accentColor: '#DFD6C7',
   },
-  'air-jordan-12-retro-copy': {
+  'monochrome-court-low': {
     layerRank: 1,
     archetype: 'footwear-sneaker',
     clothingId: 'shoes',
