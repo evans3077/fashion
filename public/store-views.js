@@ -1006,19 +1006,19 @@ import {
 
       if (route.view === 'product') {
         renderProductView(route);
-        if (meta.scroll) window.scrollTo({ top: 0, behavior: 'auto' });
+        if (meta.scroll) window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
 
       if (route.view === 'search') {
         renderSearchView(route, router);
-        if (meta.scroll) window.scrollTo({ top: 0, behavior: 'auto' });
+        if (meta.scroll) window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
 
       if (route.view === 'page') {
         renderInfoPage(route);
-        if (meta.scroll) window.scrollTo({ top: 0, behavior: 'auto' });
+        if (meta.scroll) window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
 
@@ -1064,7 +1064,7 @@ import {
             description: foundLook.description,
           });
         }
-        if (meta.scroll) window.scrollTo({ top: 0, behavior: 'auto' });
+        if (meta.scroll) window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
 
@@ -1081,7 +1081,7 @@ import {
         if (route.gender && br && br.catalog) br.catalog.setFilterState({ gender: route.gender });
         suppressRunwaySync = false;
       }
-      if (meta.scroll) window.scrollTo({ top: 0, behavior: 'auto' });
+      if (meta.scroll) window.scrollTo({ top: 0, behavior: 'instant' });
     },
   });
 

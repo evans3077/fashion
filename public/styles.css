@@ -254,14 +254,28 @@ a:focus-visible {
   font-family: var(--font-body--family);
 }
 
-.site-header nav a {
+.site-header nav a,
+.site-header nav .nav-guide-btn {
   padding: 12px 0;
   white-space: nowrap;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
 }
 
-.site-header nav a:hover {
+.site-header nav a:hover,
+.site-header nav .nav-guide-btn:hover {
   text-decoration: underline;
   text-underline-offset: 5px;
+}
+
+.site-header nav .nav-guide-btn:focus-visible {
+  outline: 2px solid var(--sf-ink);
+  outline-offset: 4px;
 }
 
 #open-bag {
@@ -5893,7 +5907,7 @@ html {
 }
 
 .pdp-main-frame {
-  background: var(--sf-card);
+  background: #F3EFEA;
   aspect-ratio: 4 / 5;
   overflow: hidden;
   display: grid;
@@ -5917,7 +5931,7 @@ html {
   height: 90px;
   padding: 0;
   border: 1px solid var(--sf-line);
-  background: var(--sf-card);
+  background: #F3EFEA;
   cursor: pointer;
   overflow: hidden;
 }
@@ -6445,7 +6459,7 @@ html {
   font-weight: 600;
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--sf-muted);
+  color: #a39e96;
 }
 
 .sf-footer-theme-btns {
@@ -6458,9 +6472,9 @@ html {
   appearance: none;
   min-height: 36px;
   padding: 4px 10px;
-  border: 1px solid var(--sf-line);
+  border: 1px solid #3d3a36;
   background: transparent;
-  color: var(--sf-muted);
+  color: #c9c5be;
   font-size: 10px;
   font-weight: 500;
   letter-spacing: .09em;
@@ -6471,8 +6485,8 @@ html {
 }
 
 .sf-footer-theme-btn:hover {
-  color: var(--sf-ink);
-  border-color: var(--sf-accent);
+  color: var(--sf-footer-fg);
+  border-color: var(--sf-footer-fg);
 }
 
 .sf-footer-theme-btn.is-active {
