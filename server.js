@@ -21,8 +21,6 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json({ limit: '64kb' }));
-
 app.get('/health', (_req, res) => {
   res.json({ ok: true });
 });

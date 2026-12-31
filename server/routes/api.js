@@ -6,15 +6,37 @@ import {
   listProducts,
   reserveOrder,
 } from '../services/commerce.js';
+import { createCheckoutIntent, handleStripeWebhook } from '../services/payments.js';
 
-export function createApiRouter({ getPoolFn } = {}) {
+export function createApiRouter({ getPoolFn, stripeClient = null, env = process.env } = {}) {
   const router = express.Router();
-
   const resolvePool = () => (typeof getPoolFn === 'function' ? getPoolFn() : null);
+
+  // Raw body parser MUST run before JSON body parsing for Stripe webhook signature verification
+  router.post(
+    '/webhooks/stripe',
+    express.raw({ type: 'application/json', limit: '256kb' }),
+    async (req, res, next) => {
+      try {
+        const result = await handleStripeWebhook({
+          pool: resolvePool(),
+          stripeClient,
+          env,
+          rawBody: Buffer.isBuffer(req.body) ? req.body : req.rawBody,
+          signature: req.get('stripe-signature'),
+        });
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.use(express.json({ limit: '64kb' }));
 
   router.get('/store-config', async (_req, res, next) => {
     try {
-      const config = await getStoreConfig(resolvePool());
+      const config = await getStoreConfig(resolvePool(), env);
       res.json(config);
     } catch (err) {
       next(err);
@@ -43,6 +65,21 @@ export function createApiRouter({ getPoolFn } = {}) {
     try {
       const reservation = await reserveOrder(resolvePool(), req.body);
       res.status(201).json(reservation);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/checkout/create-intent', async (req, res, next) => {
+    try {
+      const intent = await createCheckoutIntent({
+        pool: resolvePool(),
+        stripeClient,
+        env,
+        payload: req.body,
+        headerIdempotencyKey: req.get('idempotency-key'),
+      });
+      res.status(201).json(intent);
     } catch (err) {
       next(err);
     }

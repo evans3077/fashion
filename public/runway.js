@@ -333,6 +333,20 @@ import {
     let toastTimer = null;
     let activeTab = 'bag';
     let bagStage = 'cart'; // 'cart' | 'checkout' | 'confirm'
+    let runtimeConfig = {
+      loaded: false,
+      demoMode: true,
+      stripePublishableKey: '',
+      stripeConfigured: false,
+      currency: 'USD',
+      freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+      fullLookDiscountRate: 0.1,
+    };
+    let stripeJsPromise = null;
+    let activeStripeInstance = null;
+    let activeStripeElements = null;
+    let activePaymentElement = null;
+    let activeCheckoutState = null;
 
     const dialog = document.getElementById('bag-dialog');
     const openBtn = document.getElementById('open-bag');
@@ -340,9 +354,16 @@ import {
     const cartViewEl = document.getElementById('bag-cart-view');
     const checkoutPanelEl = document.getElementById('bag-checkout-panel');
     const checkoutBackBtn = document.getElementById('checkout-back');
+    const checkoutModeBadgeEl = document.getElementById('checkout-mode-badge');
+    const checkoutModeCopyEl = document.getElementById('checkout-mode-copy');
     const checkoutSummaryEl = document.getElementById('checkout-summary');
+    const stripeWrapEl = document.getElementById('stripe-element-wrap');
+    const stripeStatusEl = document.getElementById('stripe-element-status');
+    const stripeMountEl = document.getElementById('stripe-payment-element');
+    const placeOrderBtnEl = document.getElementById('place-order-btn');
     const checkoutErrorEl = document.getElementById('checkout-error');
     const confirmPanelEl = document.getElementById('bag-confirmation-panel');
+    const confirmKickerEl = document.getElementById('confirm-order-kicker');
     const confirmNumberEl = document.getElementById('confirm-order-number');
     const confirmCopyEl = document.getElementById('confirm-order-copy');
     const confirmReceiptEl = document.getElementById('confirm-order-receipt');
@@ -1015,51 +1036,249 @@ import {
       showToast('Styling bag cleared');
     }
 
-    function openCheckout() {
+    function renderCheckoutSummaryRows({ count, subtotalAmount, discountAmount, discountRateValue, shippingAmount, totalAmount }) {
+      if (!checkoutSummaryEl) return;
+      checkoutSummaryEl.textContent = '';
+      const discountPct = formatDiscountPercent(discountRateValue);
+      const rows = [[`Items (${count})`, moneyFmt.format(subtotalAmount)]];
+      if (discountAmount > 0) {
+        rows.push([`Full Look Edit Savings (${discountPct})`, `−${moneyFmt.format(discountAmount)}`]);
+      }
+      rows.push(['Express Shipping', shippingAmount === 0 ? 'Complimentary' : moneyFmt.format(shippingAmount)]);
+      rows.push(['Order Total', moneyFmt.format(totalAmount)]);
+
+      rows.forEach(([labelText, valText], i) => {
+        const r = document.createElement('div');
+        r.className = `bag-summary-row${i === rows.length - 1 ? ' is-bold' : ''}`;
+        const l = document.createElement('span');
+        l.textContent = labelText;
+        const v = document.createElement('span');
+        v.textContent = valText;
+        r.appendChild(l);
+        r.appendChild(v);
+        checkoutSummaryEl.appendChild(r);
+      });
+    }
+
+    async function loadStoreRuntimeConfig({ force = false } = {}) {
+      if (runtimeConfig.loaded && !force) return runtimeConfig;
+      try {
+        const res = await fetch('/api/store-config', { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        runtimeConfig = {
+          loaded: true,
+          demoMode: Boolean(data.demoMode),
+          stripePublishableKey: typeof data.stripePublishableKey === 'string' ? data.stripePublishableKey : '',
+          stripeConfigured: Boolean(data.stripeConfigured),
+          currency: data.currency || 'USD',
+          freeShippingThreshold: Number(data.freeShippingThreshold) || FREE_SHIPPING_THRESHOLD,
+          fullLookDiscountRate: Number(data.fullLookDiscountRate) || getActiveBundleDiscountRate(),
+          fetchError: null,
+        };
+      } catch (err) {
+        runtimeConfig = {
+          ...runtimeConfig,
+          loaded: true,
+          fetchError: err?.message || 'Unable to verify checkout configuration.',
+        };
+      }
+      return runtimeConfig;
+    }
+
+    function loadStripeJs() {
+      if (window.Stripe) return Promise.resolve(window.Stripe);
+      if (stripeJsPromise) return stripeJsPromise;
+      stripeJsPromise = new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-stripe-js="true"]');
+        if (existing) {
+          existing.addEventListener('load', () => resolve(window.Stripe));
+          existing.addEventListener('error', () => reject(new Error('Failed to load Stripe.js')));
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://js.stripe.com/v3/';
+        script.async = true;
+        script.dataset.stripeJs = 'true';
+        script.onload = () => {
+          if (window.Stripe) resolve(window.Stripe);
+          else reject(new Error('Stripe.js initialized without Stripe constructor'));
+        };
+        script.onerror = () => reject(new Error('Unable to load Stripe payment library.'));
+        document.head.appendChild(script);
+      });
+      return stripeJsPromise;
+    }
+
+    function unmountStripeElement() {
+      if (activePaymentElement && typeof activePaymentElement.unmount === 'function') {
+        try {
+          activePaymentElement.unmount();
+        } catch {
+          // ignore unmount cleanup
+        }
+      }
+      activePaymentElement = null;
+      activeStripeElements = null;
+      if (stripeMountEl) stripeMountEl.textContent = '';
+    }
+
+    function getCartSnapshotKey() {
+      return entries.map((e) => `${e.id}:${e.quantity}:${e.color || ''}`).join('|');
+    }
+
+    async function initializeLiveStripeCheckout(summary) {
+      unmountStripeElement();
+      if (stripeWrapEl) stripeWrapEl.hidden = false;
+      if (stripeStatusEl) {
+        stripeStatusEl.textContent = 'Initializing encrypted payment form…';
+        stripeStatusEl.hidden = false;
+      }
+      if (placeOrderBtnEl) {
+        placeOrderBtnEl.disabled = true;
+        placeOrderBtnEl.textContent = 'Preparing Secure Checkout…';
+      }
+
+      const snapshotKey = getCartSnapshotKey();
+      const idempotencyKey =
+        activeCheckoutState && activeCheckoutState.snapshotKey === snapshotKey
+          ? activeCheckoutState.idempotencyKey
+          : `atelier-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+      const primaryLookSlug = summary.matchedLooks?.[0]?.slug || null;
+      const payload = {
+        items: entries.map((e) => ({
+          variantId: e.id,
+          quantity: e.quantity,
+          ...(e.color ? { colorway: e.color } : {}),
+        })),
+        ...(primaryLookSlug ? { lookSlug: primaryLookSlug } : {}),
+        idempotencyKey,
+      };
+
+      const res = await fetch('/api/checkout/create-intent', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKey,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.clientSecret || !data.publishableKey) {
+        throw new Error(data.error || 'Live payment intent initialization failed.');
+      }
+
+      activeCheckoutState = {
+        ...data,
+        snapshotKey,
+      };
+
+      if (data.pricing) {
+        renderCheckoutSummaryRows({
+          count: summary.count,
+          subtotalAmount: (data.pricing.subtotalCents || 0) / 100,
+          discountAmount: (data.pricing.discountCents || 0) / 100,
+          discountRateValue: data.pricing.discountRate || runtimeConfig.fullLookDiscountRate,
+          shippingAmount: (data.pricing.shippingCents || 0) / 100,
+          totalAmount: (data.pricing.totalCents || 0) / 100,
+        });
+      }
+
+      const StripeCtor = await loadStripeJs();
+      activeStripeInstance = StripeCtor(data.publishableKey);
+      activeStripeElements = activeStripeInstance.elements({
+        clientSecret: data.clientSecret,
+        appearance: { theme: 'stripe' },
+      });
+      activePaymentElement = activeStripeElements.create('payment');
+      if (stripeMountEl) {
+        activePaymentElement.mount(stripeMountEl);
+      }
+      if (stripeStatusEl) stripeStatusEl.hidden = true;
+      if (placeOrderBtnEl) {
+        placeOrderBtnEl.disabled = false;
+        placeOrderBtnEl.textContent = `Pay ${moneyFmt.format((data.pricing?.totalCents || 0) / 100)}`;
+      }
+    }
+
+    async function openCheckout() {
       if (entries.length === 0) return;
+      const cfg = await loadStoreRuntimeConfig({ force: true });
       const { variantMap } = ensureCatalog();
-      const discountRate = getActiveBundleDiscountRate();
-      const discountPct = formatDiscountPercent(discountRate);
+      const discountRate = cfg.fullLookDiscountRate || getActiveBundleDiscountRate();
+      const shippingThreshold = cfg.freeShippingThreshold || FREE_SHIPPING_THRESHOLD;
       const summary = computeCartSummary(
         entries,
         variantMap,
         [...CATALOG_DATA.womenLooks, ...CATALOG_DATA.looks],
         discountRate
       );
-      const shippingProgress = computeFreeShippingProgress(summary.finalTotal, FREE_SHIPPING_THRESHOLD);
+      const shippingProgress = computeFreeShippingProgress(summary.finalTotal, shippingThreshold);
       const shippingCost = shippingProgress.unlocked ? 0 : 18;
       const orderTotal = summary.finalTotal + shippingCost;
 
-      if (checkoutSummaryEl) {
-        checkoutSummaryEl.textContent = '';
-        const rows = [
-          [`Items (${summary.count})`, moneyFmt.format(summary.subtotal)],
-        ];
-        if (summary.bundleDiscount > 0) {
-          rows.push([`Full Look Edit Savings (${discountPct})`, `−${moneyFmt.format(summary.bundleDiscount)}`]);
-        }
-        rows.push(['Express Shipping', shippingCost === 0 ? 'Complimentary' : moneyFmt.format(shippingCost)]);
-        rows.push(['Order Total', moneyFmt.format(orderTotal)]);
+      renderCheckoutSummaryRows({
+        count: summary.count,
+        subtotalAmount: summary.subtotal,
+        discountAmount: summary.bundleDiscount,
+        discountRateValue: discountRate,
+        shippingAmount: shippingCost,
+        totalAmount: orderTotal,
+      });
 
-        rows.forEach(([labelText, valText], i) => {
-          const r = document.createElement('div');
-          r.className = `bag-summary-row${i === rows.length - 1 ? ' is-bold' : ''}`;
-          const l = document.createElement('span');
-          l.textContent = labelText;
-          const v = document.createElement('span');
-          v.textContent = valText;
-          r.appendChild(l);
-          r.appendChild(v);
-          checkoutSummaryEl.appendChild(r);
-        });
-      }
       if (checkoutErrorEl) {
         checkoutErrorEl.hidden = true;
         checkoutErrorEl.textContent = '';
       }
+
       setBagStage('checkout');
       const nameInput = document.getElementById('co-name');
       if (nameInput) nameInput.focus({ preventScroll: true });
+
+      if (cfg.demoMode) {
+        unmountStripeElement();
+        activeCheckoutState = { mode: 'demo', demoMode: true };
+        if (checkoutModeBadgeEl) {
+          checkoutModeBadgeEl.textContent = 'Demo Checkout — No Real Charge';
+          checkoutModeBadgeEl.classList.remove('is-live');
+        }
+        if (checkoutModeCopyEl) {
+          checkoutModeCopyEl.textContent =
+            'Demo Checkout — No Real Charge. Review your shipping details and submit a sample order safely.';
+        }
+        if (stripeWrapEl) stripeWrapEl.hidden = true;
+        if (placeOrderBtnEl) {
+          placeOrderBtnEl.disabled = false;
+          placeOrderBtnEl.textContent = 'Place Demo Order — No Real Charge';
+        }
+        return;
+      }
+
+      if (checkoutModeBadgeEl) {
+        checkoutModeBadgeEl.textContent = 'Live Checkout · Secured by Stripe';
+        checkoutModeBadgeEl.classList.add('is-live');
+      }
+      if (checkoutModeCopyEl) {
+        checkoutModeCopyEl.textContent =
+          'Complete your shipping address and encrypted card details below.';
+      }
+
+      try {
+        await initializeLiveStripeCheckout(summary);
+      } catch (err) {
+        unmountStripeElement();
+        if (stripeWrapEl) stripeWrapEl.hidden = true;
+        if (placeOrderBtnEl) {
+          placeOrderBtnEl.disabled = true;
+          placeOrderBtnEl.textContent = 'Checkout Unavailable';
+        }
+        if (checkoutErrorEl) {
+          checkoutErrorEl.textContent =
+            err?.message || 'Live checkout is unavailable. Verify Stripe configuration and database connectivity.';
+          checkoutErrorEl.hidden = false;
+        }
+      }
     }
 
     function openDrawer(tab = 'bag') {
@@ -1124,7 +1343,11 @@ import {
         });
       }
 
-      if (checkoutBtn) checkoutBtn.addEventListener('click', openCheckout);
+      if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', () => {
+          openCheckout();
+        });
+      }
       if (checkoutBackBtn) {
         checkoutBackBtn.addEventListener('click', () => {
           setBagStage('cart');
@@ -1132,7 +1355,7 @@ import {
         });
       }
       if (checkoutPanelEl) {
-        checkoutPanelEl.addEventListener('submit', (e) => {
+        checkoutPanelEl.addEventListener('submit', async (e) => {
           e.preventDefault();
           const name = (document.getElementById('co-name')?.value || '').trim();
           const email = (document.getElementById('co-email')?.value || '').trim();
@@ -1148,40 +1371,180 @@ import {
             return;
           }
 
+          if (checkoutErrorEl) {
+            checkoutErrorEl.hidden = true;
+            checkoutErrorEl.textContent = '';
+          }
+
           const { variantMap } = ensureCatalog();
+          const cfg = await loadStoreRuntimeConfig();
           const summary = computeCartSummary(
             entries,
             variantMap,
             [...CATALOG_DATA.womenLooks, ...CATALOG_DATA.looks],
-            getActiveBundleDiscountRate()
+            cfg.fullLookDiscountRate || getActiveBundleDiscountRate()
           );
-          const shippingProgress = computeFreeShippingProgress(summary.finalTotal, FREE_SHIPPING_THRESHOLD);
-          const shippingCost = shippingProgress.unlocked ? 0 : 18;
-          const totalPaid = summary.finalTotal + shippingCost;
-          const orderNum = `ATL-${Math.floor(1000 + Math.random() * 9000)}`;
 
-          const receiptLines = entries.map((entry) => {
-            const found = variantMap.get(entry.id);
-            return found ? `${entry.quantity}× ${found.item.name} (${found.variant.o.join('/')})` : '';
-          }).filter(Boolean);
+          const receiptLines = entries
+            .map((entry) => {
+              const found = variantMap.get(entry.id);
+              return found ? `${entry.quantity}× ${found.item.name} (${found.variant.o.join('/')})` : '';
+            })
+            .filter(Boolean);
+
+          // LIVE STRIPE CHECKOUT PATH (never silently falls back to fake orders)
+          if (!cfg.demoMode) {
+            if (!activeStripeInstance || !activeStripeElements || !activeCheckoutState?.clientSecret) {
+              if (checkoutErrorEl) {
+                checkoutErrorEl.textContent =
+                  'Stripe checkout session is not initialized. Please reload or verify live Stripe keys.';
+                checkoutErrorEl.hidden = false;
+              }
+              return;
+            }
+
+            if (placeOrderBtnEl) {
+              placeOrderBtnEl.disabled = true;
+              placeOrderBtnEl.textContent = 'Confirming Payment…';
+            }
+
+            try {
+              const result = await activeStripeInstance.confirmPayment({
+                elements: activeStripeElements,
+                confirmParams: {
+                  return_url: window.location.href,
+                  receipt_email: email,
+                  shipping: {
+                    name,
+                    address: {
+                      line1: address,
+                      city,
+                      postal_code: postal,
+                      country: 'US',
+                    },
+                  },
+                },
+                redirect: 'if_required',
+              });
+
+              if (result.error) {
+                throw new Error(result.error.message || 'Card payment confirmation failed.');
+              }
+
+              const status = result.paymentIntent?.status;
+              if (status !== 'succeeded' && status !== 'processing' && status !== 'requires_capture') {
+                throw new Error(`Payment incomplete (${status || 'unknown'}). Please try another payment method.`);
+              }
+
+              const orderNum = activeCheckoutState.orderNumber;
+              const totalPaid = (activeCheckoutState.pricing?.totalCents || 0) / 100;
+
+              if (confirmKickerEl) confirmKickerEl.textContent = 'Payment Confirmed';
+              if (confirmNumberEl) confirmNumberEl.textContent = `Order #${orderNum}`;
+              if (confirmCopyEl) {
+                confirmCopyEl.textContent = `Thank you, ${name}. Stripe confirmation sent to ${email} for delivery to ${address}, ${city} ${postal}.`;
+              }
+              if (confirmReceiptEl) {
+                confirmReceiptEl.textContent = '';
+                receiptLines.forEach((line) => {
+                  const p = document.createElement('div');
+                  p.textContent = line;
+                  confirmReceiptEl.appendChild(p);
+                });
+                const totLine = document.createElement('div');
+                totLine.className = 'bag-summary-row is-bold';
+                const l = document.createElement('span');
+                l.textContent = 'Paid Total';
+                const v = document.createElement('span');
+                v.textContent = moneyFmt.format(totalPaid);
+                totLine.appendChild(l);
+                totLine.appendChild(v);
+                confirmReceiptEl.appendChild(totLine);
+              }
+
+              unmountStripeElement();
+              activeCheckoutState = null;
+              entries = [];
+              save();
+              updateCounters();
+              checkoutPanelEl.reset();
+              setBagStage('confirm');
+              showToast(`Order #${orderNum} paid & confirmed`);
+            } catch (err) {
+              if (checkoutErrorEl) {
+                checkoutErrorEl.textContent = err?.message || 'Unable to confirm payment.';
+                checkoutErrorEl.hidden = false;
+              }
+              if (placeOrderBtnEl) {
+                placeOrderBtnEl.disabled = false;
+                placeOrderBtnEl.textContent = `Pay ${moneyFmt.format((activeCheckoutState?.pricing?.totalCents || 0) / 100)}`;
+              }
+            }
+            return;
+          }
+
+          // DEMO CHECKOUT PATH (DEMO_MODE=true only, explicitly labeled "Demo Checkout — No Real Charge")
+          if (placeOrderBtnEl) {
+            placeOrderBtnEl.disabled = true;
+            placeOrderBtnEl.textContent = 'Recording Demo Order…';
+          }
+
+          let orderNum = `ATL-DEMO-${Math.floor(1000 + Math.random() * 9000)}`;
+          const shippingProgress = computeFreeShippingProgress(
+            summary.finalTotal,
+            cfg.freeShippingThreshold || FREE_SHIPPING_THRESHOLD
+          );
+          const shippingCost = shippingProgress.unlocked ? 0 : 18;
+          let totalPaid = summary.finalTotal + shippingCost;
+
+          try {
+            const primaryLookSlug = summary.matchedLooks?.[0]?.slug || null;
+            const demoRes = await fetch('/api/checkout/create-intent', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                items: entries.map((entry) => ({
+                  variantId: entry.id,
+                  quantity: entry.quantity,
+                  ...(entry.color ? { colorway: entry.color } : {}),
+                })),
+                ...(primaryLookSlug ? { lookSlug: primaryLookSlug } : {}),
+                customer: { name, email, address, city, postal, country: 'US' },
+              }),
+            });
+            if (demoRes.ok) {
+              const demoData = await demoRes.json();
+              if (demoData.orderNumber) orderNum = demoData.orderNumber;
+              if (demoData.pricing && Number.isFinite(demoData.pricing.totalCents)) {
+                totalPaid = demoData.pricing.totalCents / 100;
+              }
+            }
+          } catch {
+            // Safe preview continuation allowed strictly inside DEMO_MODE=true
+          }
 
           try {
             const existingOrders = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) || '[]');
             const orderRecord = {
               orderNum,
+              demoMode: true,
               date: new Date().toISOString(),
               customer: { name, email, address, city, postal },
               items: receiptLines,
               total: totalPaid,
             };
-            localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify([orderRecord, ...(Array.isArray(existingOrders) ? existingOrders : [])].slice(0, 10)));
+            localStorage.setItem(
+              ORDERS_STORAGE_KEY,
+              JSON.stringify([orderRecord, ...(Array.isArray(existingOrders) ? existingOrders : [])].slice(0, 10))
+            );
           } catch {
             // ignore storage errors
           }
 
+          if (confirmKickerEl) confirmKickerEl.textContent = 'Demo Checkout — No Real Charge';
           if (confirmNumberEl) confirmNumberEl.textContent = `Order #${orderNum}`;
           if (confirmCopyEl) {
-            confirmCopyEl.textContent = `Thank you, ${name}. Receipt prepared for ${email} shipping to ${address}, ${city} ${postal}.`;
+            confirmCopyEl.textContent = `Preview order for ${name} (${email}) shipping to ${address}, ${city} ${postal}. No payment was charged.`;
           }
           if (confirmReceiptEl) {
             confirmReceiptEl.textContent = '';
@@ -1191,11 +1554,9 @@ import {
               confirmReceiptEl.appendChild(p);
             });
             const totLine = document.createElement('div');
-            totLine.className = 'bag-summary-row';
-            totLine.style.marginTop = '6px';
-            totLine.style.fontWeight = '600';
+            totLine.className = 'bag-summary-row is-bold';
             const l = document.createElement('span');
-            l.textContent = 'Confirmed Total';
+            l.textContent = 'Demo Total (No Charge)';
             const v = document.createElement('span');
             v.textContent = moneyFmt.format(totalPaid);
             totLine.appendChild(l);
@@ -1203,12 +1564,16 @@ import {
             confirmReceiptEl.appendChild(totLine);
           }
 
+          if (placeOrderBtnEl) {
+            placeOrderBtnEl.disabled = false;
+            placeOrderBtnEl.textContent = 'Place Demo Order — No Real Charge';
+          }
           entries = [];
           save();
           updateCounters();
           checkoutPanelEl.reset();
           setBagStage('confirm');
-          showToast(`Order #${orderNum} confirmed`);
+          showToast(`Demo order #${orderNum} recorded`);
         });
       }
 

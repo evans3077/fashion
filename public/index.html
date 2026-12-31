@@ -612,8 +612,9 @@
 
           <form id="bag-checkout-panel" class="bag-checkout" novalidate hidden>
             <button type="button" id="checkout-back" class="bag-back-btn">← Back to styling bag</button>
+            <div id="checkout-mode-badge" class="bag-checkout-mode" role="status">Demo Checkout — No Real Charge</div>
             <h3 class="bag-checkout-title">Atelier Order Checkout</h3>
-            <p class="bag-note">Simulated atelier storefront checkout — review your shipping details and order summary below.</p>
+            <p id="checkout-mode-copy" class="bag-note">Preview mode enabled — test checkout safely with no real card charge.</p>
             <div class="bag-checkout-summary" id="checkout-summary"></div>
             <div class="bag-field">
               <label for="co-name">Full name</label>
@@ -637,12 +638,17 @@
                 <input id="co-postal" name="postal" type="text" autocomplete="postal-code" placeholder="10012" required>
               </div>
             </div>
+            <div id="stripe-element-wrap" class="bag-stripe-wrap" hidden>
+              <p class="bag-stripe-label">Payment Method</p>
+              <p id="stripe-element-status" class="bag-stripe-status" hidden>Initializing encrypted payment form…</p>
+              <div id="stripe-payment-element" class="bag-stripe-element"></div>
+            </div>
             <p id="checkout-error" class="bag-checkout-error" role="alert" hidden></p>
-            <button type="submit" id="place-order-btn" class="bag-primary-btn">Place Atelier Order</button>
+            <button type="submit" id="place-order-btn" class="bag-primary-btn">Place Demo Order — No Real Charge</button>
           </form>
 
           <div id="bag-confirmation-panel" class="bag-confirm" hidden>
-            <p class="bag-confirm-kicker">Order Confirmed</p>
+            <p class="bag-confirm-kicker" id="confirm-order-kicker">Order Confirmed</p>
             <h3 class="bag-confirm-title" id="confirm-order-number">Order #ATL-1001</h3>
             <p class="bag-note" id="confirm-order-copy">Your atelier order summary has been recorded below.</p>
             <div class="bag-confirm-receipt" id="confirm-order-receipt"></div>

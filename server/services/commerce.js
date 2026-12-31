@@ -23,10 +23,30 @@ export class CommerceError extends Error {
   }
 }
 
-function getDefaultStoreConfig() {
+export function isDemoMode(env = process.env) {
+  const raw = String(env?.DEMO_MODE ?? '').trim().toLowerCase();
+  if (raw === 'false' || raw === '0' || raw === 'no') return false;
+  if (raw === 'true' || raw === '1' || raw === 'yes') return true;
+  return !(typeof env?.STRIPE_SECRET_KEY === 'string' && env.STRIPE_SECRET_KEY.trim().length > 0);
+}
+
+export function getRuntimeCheckoutFlags(env = process.env) {
+  const demoMode = isDemoMode(env);
+  const publishableKey =
+    typeof env?.STRIPE_PUBLISHABLE_KEY === 'string' ? env.STRIPE_PUBLISHABLE_KEY.trim() : '';
+  const hasSecret = typeof env?.STRIPE_SECRET_KEY === 'string' && env.STRIPE_SECRET_KEY.trim().length > 0;
+  return {
+    demoMode,
+    stripePublishableKey: publishableKey,
+    stripeConfigured: Boolean(publishableKey && hasSecret),
+  };
+}
+
+function getDefaultStoreConfig(env = process.env) {
   const preset = getThemePreset(DEFAULT_THEME_PRESET_ID);
   const thresholdCents = Math.round(Number(FREE_SHIPPING_THRESHOLD || 250) * 100);
   const rate = Number(FULL_LOOK_DISCOUNT_RATE || 0.1);
+  const flags = getRuntimeCheckoutFlags(env);
   return {
     brandName: preset.brandName || 'Maison Atelier',
     announcementBar: Array.isArray(preset.announcements) ? preset.announcements.slice() : [],
@@ -37,6 +57,7 @@ function getDefaultStoreConfig() {
     fullLookDiscountRate: rate,
     taxRate: 0,
     activeThemePreset: preset.id || DEFAULT_THEME_PRESET_ID,
+    ...flags,
     source: 'fallback',
   };
 }
@@ -48,8 +69,8 @@ function normalizeEdition(raw) {
   return ALLOWED_EDITIONS.has(val) ? val : null;
 }
 
-export async function getStoreConfig(pool) {
-  const fallback = getDefaultStoreConfig();
+export async function getStoreConfig(pool, env = process.env) {
+  const fallback = getDefaultStoreConfig(env);
   if (!pool) return fallback;
 
   const res = await pool.query(
@@ -67,6 +88,7 @@ export async function getStoreConfig(pool) {
 
   const row = res.rows[0];
   const thresholdCents = Number(row.free_shipping_threshold);
+  const flags = getRuntimeCheckoutFlags(env);
   return {
     brandName: row.brand_name,
     announcementBar: Array.isArray(row.announcement_bar) ? row.announcement_bar : fallback.announcementBar,
@@ -77,6 +99,7 @@ export async function getStoreConfig(pool) {
     fullLookDiscountRate: Number(row.full_look_discount_rate ?? fallback.fullLookDiscountRate),
     taxRate: Number(row.tax_rate ?? 0),
     activeThemePreset: row.active_theme_preset || fallback.activeThemePreset,
+    ...flags,
     updatedAt: row.updated_at || null,
     source: 'database',
   };
@@ -408,7 +431,7 @@ export async function listLooks(pool, query = {}) {
   };
 }
 
-function validateReservationPayload(payload) {
+export function validateOrderInput(payload, { requireCustomer = true } = {}) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw new CommerceError(400, 'INVALID_BODY', 'Request body must be a JSON object.');
   }
@@ -429,16 +452,21 @@ function validateReservationPayload(payload) {
     if (!row || typeof row !== 'object') {
       throw new CommerceError(400, 'INVALID_ITEM', `Item at index ${i} must be an object.`);
     }
-    const rawVarId = typeof row.variantId === 'string' && /^\d+$/.test(row.variantId.trim())
-      ? Number(row.variantId.trim())
-      : row.variantId;
+    const rawVarId =
+      typeof row.variantId === 'string' && /^\d+$/.test(row.variantId.trim())
+        ? Number(row.variantId.trim())
+        : row.variantId;
     const qty = row.quantity;
 
     if (!Number.isSafeInteger(rawVarId) || rawVarId <= 0) {
       throw new CommerceError(400, 'INVALID_VARIANT_ID', `Item at index ${i} has an invalid variantId.`);
     }
     if (!Number.isSafeInteger(qty) || qty < 1 || qty > 20) {
-      throw new CommerceError(400, 'INVALID_QUANTITY', `Item at index ${i} quantity must be an integer between 1 and 20.`);
+      throw new CommerceError(
+        400,
+        'INVALID_QUANTITY',
+        `Item at index ${i} quantity must be an integer between 1 and 20.`
+      );
     }
 
     const colorway =
@@ -459,38 +487,53 @@ function validateReservationPayload(payload) {
   }
 
   const rawCustomer = payload.customer;
-  if (!rawCustomer || typeof rawCustomer !== 'object' || Array.isArray(rawCustomer)) {
+  if (requireCustomer && (!rawCustomer || typeof rawCustomer !== 'object' || Array.isArray(rawCustomer))) {
     throw new CommerceError(400, 'INVALID_CUSTOMER', 'Customer shipping information is required.');
   }
 
-  const name = typeof rawCustomer.name === 'string' ? rawCustomer.name.trim() : '';
-  const email = typeof rawCustomer.email === 'string' ? rawCustomer.email.trim().toLowerCase() : '';
-  const address = typeof rawCustomer.address === 'string' ? rawCustomer.address.trim() : '';
-  const city = typeof rawCustomer.city === 'string' ? rawCustomer.city.trim() : '';
-  const postal = typeof rawCustomer.postal === 'string' ? rawCustomer.postal.trim() : '';
+  const customerObj = rawCustomer && typeof rawCustomer === 'object' && !Array.isArray(rawCustomer) ? rawCustomer : {};
+  const name = typeof customerObj.name === 'string' ? customerObj.name.trim() : '';
+  const email = typeof customerObj.email === 'string' ? customerObj.email.trim().toLowerCase() : '';
+  const address = typeof customerObj.address === 'string' ? customerObj.address.trim() : '';
+  const city = typeof customerObj.city === 'string' ? customerObj.city.trim() : '';
+  const postal = typeof customerObj.postal === 'string' ? customerObj.postal.trim() : '';
   const country =
-    typeof rawCustomer.country === 'string' && rawCustomer.country.trim()
-      ? rawCustomer.country.trim().toUpperCase().slice(0, 16)
+    typeof customerObj.country === 'string' && customerObj.country.trim()
+      ? customerObj.country.trim().toUpperCase().slice(0, 16)
       : 'US';
   const notes = typeof payload.notes === 'string' ? payload.notes.trim().slice(0, 500) : '';
+  const rawLookSlug = payload.lookSlug ?? payload.lookId ?? payload.bundleLookSlug;
+  const bundleLookSlug =
+    typeof rawLookSlug === 'string' && rawLookSlug.trim()
+      ? rawLookSlug.trim().toLowerCase().slice(0, 120)
+      : null;
 
-  if (!name || name.length > 120) {
-    throw new CommerceError(400, 'INVALID_CUSTOMER_NAME', 'A valid customer name (1-120 characters) is required.');
+  if (requireCustomer || name) {
+    if (!name || name.length > 120) {
+      throw new CommerceError(400, 'INVALID_CUSTOMER_NAME', 'A valid customer name (1-120 characters) is required.');
+    }
   }
-  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
-    throw new CommerceError(400, 'INVALID_CUSTOMER_EMAIL', 'A valid customer email address is required.');
+  if (requireCustomer || email) {
+    if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
+      throw new CommerceError(400, 'INVALID_CUSTOMER_EMAIL', 'A valid customer email address is required.');
+    }
   }
-  if (!address || address.length > 240) {
-    throw new CommerceError(400, 'INVALID_SHIPPING_ADDRESS', 'A valid shipping address is required.');
+  if (requireCustomer || address) {
+    if (!address || address.length > 240) {
+      throw new CommerceError(400, 'INVALID_SHIPPING_ADDRESS', 'A valid shipping address is required.');
+    }
   }
-  if (!city || city.length > 100) {
-    throw new CommerceError(400, 'INVALID_SHIPPING_CITY', 'A valid shipping city is required.');
+  if (requireCustomer || city) {
+    if (!city || city.length > 100) {
+      throw new CommerceError(400, 'INVALID_SHIPPING_CITY', 'A valid shipping city is required.');
+    }
   }
-  if (!postal || postal.length > 30) {
-    throw new CommerceError(400, 'INVALID_SHIPPING_POSTAL', 'A valid postal code is required.');
+  if (requireCustomer || postal) {
+    if (!postal || postal.length > 30) {
+      throw new CommerceError(400, 'INVALID_SHIPPING_POSTAL', 'A valid postal code is required.');
+    }
   }
 
-  // Merge line items that share the exact same variantId + resolved colorway
   const mergedLines = [];
   const lineKeyMap = new Map();
   for (const line of normalizedLines) {
@@ -510,24 +553,26 @@ function validateReservationPayload(payload) {
     mergedLines,
     aggregatedByVariant,
     sortedVariantIds,
+    bundleLookSlug,
     customer: { name, email, address, city, postal, country },
     notes,
   };
 }
 
-function computeAuthoritativeBundleDiscountCents({
+function validateReservationPayload(payload) {
+  return validateOrderInput(payload, { requireCustomer: true });
+}
+
+export function computeAuthoritativeBundleDiscountCents({
   lineItems,
   looks,
   discountRate,
+  preferredLookSlug = null,
 }) {
   if (!looks.length || !(discountRate > 0 && discountRate < 1)) {
     return { discountCents: 0, matchedLooks: [] };
   }
 
-  // Map product_id -> { remainingQty, unitPricesCents[] }
-  // When multiple sizes/variants of the same product appear, consume highest unit prices deterministically?
-  // Using product's canonical unit price from matched line items (or lowest/average per product) prevents edge inflation;
-  // here all sizes of a garment share base_price_cents cleanly, and if variants differ we sum actual remaining unit prices.
   const productUnits = new Map();
   for (const line of lineItems) {
     if (!productUnits.has(line.productId)) {
@@ -548,9 +593,19 @@ function computeAuthoritativeBundleDiscountCents({
       return sum + (list && list.length > 0 ? list[0] : 0);
     }, 0);
 
+  const normalizedPref =
+    typeof preferredLookSlug === 'string' && preferredLookSlug.trim()
+      ? preferredLookSlug.trim().toLowerCase()
+      : null;
+
   const runwayLooks = looks
     .filter((l) => l.productIds.length > 0)
-    .sort((a, b) => lookAverageValue(b) - lookAverageValue(a));
+    .sort((a, b) => {
+      const aPref = normalizedPref && a.slug === normalizedPref ? 1 : 0;
+      const bPref = normalizedPref && b.slug === normalizedPref ? 1 : 0;
+      if (aPref !== bPref) return bPref - aPref;
+      return lookAverageValue(b) - lookAverageValue(a);
+    });
 
   const matchedLooks = [];
   let discountCents = 0;

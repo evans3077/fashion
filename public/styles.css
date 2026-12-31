@@ -5522,6 +5522,7 @@ html {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
   margin-bottom: 12px;
 }
 
@@ -5534,6 +5535,9 @@ html {
 }
 
 .bag-field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   height: 40px;
   padding: 0 12px;
   border: 1px solid var(--sf-line);
@@ -5549,8 +5553,56 @@ html {
 
 .bag-field-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
+  min-width: 0;
+}
+
+.bag-checkout-mode {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-bottom: 10px;
+  padding: 5px 10px;
+  border: 1px solid var(--sf-accent);
+  background: var(--sf-card);
+  color: var(--sf-ink);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bag-checkout-mode.is-live {
+  border-color: var(--sf-ink);
+  background: var(--sf-ink);
+  color: var(--sf-paper);
+}
+
+.bag-stripe-wrap {
+  margin: 14px 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--sf-line);
+  background: var(--sf-card);
+}
+
+.bag-stripe-label {
+  margin: 0 0 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+}
+
+.bag-stripe-status {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--sf-muted);
+}
+
+.bag-stripe-element {
+  min-height: 44px;
 }
 
 .bag-checkout-error {
