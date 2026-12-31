@@ -45,15 +45,23 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-const server = app.listen(PORT, HOST, () => {
-  console.log(`Server listening on http://${HOST}:${PORT}`);
-});
+export { app };
+export default app;
 
-async function handleShutdown() {
-  server.close(() => {
-    closePool().finally(() => process.exit(0));
+const isVercelServerless = Boolean(process.env.VERCEL);
+const isDirectRun = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === __filename;
+
+if (!isVercelServerless && isDirectRun) {
+  const server = app.listen(PORT, HOST, () => {
+    console.log(`Server listening on http://${HOST}:${PORT}`);
   });
-}
 
-process.on('SIGINT', handleShutdown);
-process.on('SIGTERM', handleShutdown);
+  function handleShutdown() {
+    server.close(() => {
+      closePool().finally(() => process.exit(0));
+    });
+  }
+
+  process.on('SIGINT', handleShutdown);
+  process.on('SIGTERM', handleShutdown);
+}
