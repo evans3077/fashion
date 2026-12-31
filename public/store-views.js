@@ -114,6 +114,7 @@ import {
   const pdpViewEl = document.getElementById('pdp-view');
   const searchViewEl = document.getElementById('search-view');
   const infoPageViewEl = document.getElementById('info-page-view');
+  const accountViewEl = document.getElementById('account-view');
 
   const searchDialog = document.getElementById('search-dialog');
   const openSearchBtn = document.getElementById('open-search');
@@ -126,18 +127,19 @@ import {
   let suppressRunwaySync = false;
 
   function showOnlyContainer(targetEl) {
-    [homeViewsEl, pdpViewEl, searchViewEl, infoPageViewEl].forEach((el) => {
+    [homeViewsEl, pdpViewEl, searchViewEl, infoPageViewEl, accountViewEl].forEach((el) => {
       if (!el) return;
       el.hidden = el !== targetEl;
     });
   }
 
   function updateActiveNavLink(viewName, pageId = '') {
-    document.querySelectorAll('.site-header nav a[data-nav-view]').forEach((a) => {
+    document.querySelectorAll('.site-header nav a[data-nav-view], .header-actions a[data-nav-view]').forEach((a) => {
       const target = a.dataset.navView;
       const active =
         (viewName === 'home' && target === 'home') ||
         (viewName === 'collection' && target === 'collection') ||
+        (viewName === 'account' && target === 'account') ||
         (viewName === 'page' && pageId === 'about' && target === 'about');
       if (active) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -910,6 +912,646 @@ import {
     showOnlyContainer(infoPageViewEl);
   }
 
+  // ---- Customer Account, Order History & Admin Console (/account) ----
+  function formatAccountMoney(cents) {
+    return formatPrice((Number(cents) || 0) / 100);
+  }
+
+  function formatAccountDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function createFieldGroup(id, labelText, { type = 'text', placeholder = '', autocomplete = '', required = true, minLength = null } = {}) {
+    const wrap = document.createElement('div');
+    wrap.className = 'bag-field';
+    const lbl = document.createElement('label');
+    lbl.htmlFor = id;
+    lbl.textContent = labelText;
+    const inp = document.createElement('input');
+    inp.id = id;
+    inp.type = type;
+    if (placeholder) inp.placeholder = placeholder;
+    if (autocomplete) inp.autocomplete = autocomplete;
+    if (required) inp.required = true;
+    if (minLength) inp.minLength = minLength;
+    wrap.appendChild(lbl);
+    wrap.appendChild(inp);
+    return { wrap, input: inp };
+  }
+
+  async function renderAccountView(route, router) {
+    if (!accountViewEl) return;
+    const br = bridge();
+    const auth = br?.auth || null;
+
+    updateSeoMeta({
+      title: 'Client Account & Orders — Maison Atelier',
+      description: 'Sign in to access saved runway looks, synced wishlist pieces, and verified order history.',
+    });
+
+    if (auth && !auth.isHydrated()) {
+      await auth.hydrate();
+    }
+
+    const user = auth ? auth.getUser() : null;
+    accountViewEl.textContent = '';
+
+    const container = document.createElement('div');
+    container.className = 'sf-container sf-account-container';
+
+    const head = document.createElement('div');
+    head.className = 'account-head';
+    const headCopy = document.createElement('div');
+    const eyebrow = document.createElement('span');
+    eyebrow.className = 'sf-eyebrow';
+    eyebrow.textContent = user ? 'Private Client Portal' : 'Atelier Membership';
+    const h1 = document.createElement('h1');
+    h1.id = 'account-page-title';
+    h1.className = 'sf-title';
+    h1.textContent = user ? `Welcome, ${user.fullName || user.email}` : 'Client Account';
+    const lead = document.createElement('p');
+    lead.className = 'sf-lead';
+    lead.textContent = user
+      ? `${user.email} · ${user.role === 'admin' ? 'Atelier Administrator' : 'Client Member'} · HTTP-only encrypted session`
+      : 'Sign in or create an account to persist saved pieces, curated runway looks, and verified order history across devices.';
+    headCopy.appendChild(eyebrow);
+    headCopy.appendChild(h1);
+    headCopy.appendChild(lead);
+    head.appendChild(headCopy);
+
+    if (user && auth) {
+      const headActions = document.createElement('div');
+      headActions.className = 'account-head-actions';
+      const roleTag = document.createElement('span');
+      roleTag.className = `account-role-tag${user.role === 'admin' ? ' is-admin' : ''}`;
+      roleTag.textContent = user.role === 'admin' ? 'Role: Admin' : 'Role: Customer';
+      const signOutBtn = document.createElement('button');
+      signOutBtn.type = 'button';
+      signOutBtn.id = 'account-signout-btn';
+      signOutBtn.className = 'sf-link-btn';
+      signOutBtn.textContent = 'Sign Out';
+      signOutBtn.addEventListener('click', async () => {
+        signOutBtn.disabled = true;
+        await auth.logout();
+        br?.showToast?.('Signed out cleanly');
+        renderAccountView({ ...route, tab: 'orders' }, router);
+      });
+      headActions.appendChild(roleTag);
+      headActions.appendChild(signOutBtn);
+      head.appendChild(headActions);
+    }
+
+    container.appendChild(head);
+
+    // ---- GUEST SIGN-IN / REGISTER PORTAL ----
+    if (!user) {
+      const guestSavedCount = (br?.wishlist?.getIds?.().length || 0) + (br?.savedLooks?.getSlugs?.().length || 0);
+      if (guestSavedCount > 0) {
+        const mergeBanner = document.createElement('p');
+        mergeBanner.className = 'account-merge-note';
+        mergeBanner.textContent = `You have ${guestSavedCount} saved item(s)/look(s) in this browser — signing in or creating an account merges them automatically into your private archive.`;
+        container.appendChild(mergeBanner);
+      }
+
+      const authGrid = document.createElement('div');
+      authGrid.className = 'account-auth-grid';
+
+      // Sign In Card
+      const loginCard = document.createElement('form');
+      loginCard.className = 'account-card';
+      loginCard.id = 'account-login-form';
+      loginCard.noValidate = true;
+      const loginH2 = document.createElement('h2');
+      loginH2.textContent = 'Sign In';
+      const loginSub = document.createElement('p');
+      loginSub.className = 'account-card-sub';
+      loginSub.textContent = 'Access your synced archive, saved looks, and order receipts.';
+      const loginEmail = createFieldGroup('login-email', 'Email address', {
+        type: 'email',
+        placeholder: 'claire@studio.com',
+        autocomplete: 'email',
+      });
+      const loginPass = createFieldGroup('login-password', 'Password', {
+        type: 'password',
+        placeholder: 'At least 8 characters',
+        autocomplete: 'current-password',
+        minLength: 8,
+      });
+      const loginErr = document.createElement('p');
+      loginErr.className = 'bag-checkout-error';
+      loginErr.setAttribute('role', 'alert');
+      loginErr.hidden = true;
+      const loginBtn = document.createElement('button');
+      loginBtn.type = 'submit';
+      loginBtn.id = 'login-submit-btn';
+      loginBtn.className = 'bag-primary-btn';
+      loginBtn.textContent = 'Sign In';
+
+      loginCard.appendChild(loginH2);
+      loginCard.appendChild(loginSub);
+      loginCard.appendChild(loginEmail.wrap);
+      loginCard.appendChild(loginPass.wrap);
+      loginCard.appendChild(loginErr);
+      loginCard.appendChild(loginBtn);
+
+      loginCard.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginErr.hidden = true;
+        if (!auth) return;
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Verifying…';
+        try {
+          await auth.login({
+            email: loginEmail.input.value.trim(),
+            password: loginPass.input.value,
+          });
+          br?.showToast?.('Signed in — archive synced');
+          renderAccountView({ view: 'account', path: '/account', tab: 'orders' }, router);
+        } catch (err) {
+          loginErr.textContent = err?.message || 'Unable to sign in.';
+          loginErr.hidden = false;
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'Sign In';
+        }
+      });
+
+      // Create Account Card
+      const regCard = document.createElement('form');
+      regCard.className = 'account-card';
+      regCard.id = 'account-register-form';
+      regCard.noValidate = true;
+      const regH2 = document.createElement('h2');
+      regH2.textContent = 'Create Account';
+      const regSub = document.createElement('p');
+      regSub.className = 'account-card-sub';
+      regSub.textContent = 'New client registrations start with standard customer privileges.';
+      const regName = createFieldGroup('reg-name', 'Full name', {
+        type: 'text',
+        placeholder: 'Claire Laurent',
+        autocomplete: 'name',
+      });
+      const regEmail = createFieldGroup('reg-email', 'Email address', {
+        type: 'email',
+        placeholder: 'claire@studio.com',
+        autocomplete: 'email',
+      });
+      const regPass = createFieldGroup('reg-password', 'Password (min 8 characters)', {
+        type: 'password',
+        placeholder: 'Minimum 8 characters',
+        autocomplete: 'new-password',
+        minLength: 8,
+      });
+      const regErr = document.createElement('p');
+      regErr.className = 'bag-checkout-error';
+      regErr.setAttribute('role', 'alert');
+      regErr.hidden = true;
+      const regBtn = document.createElement('button');
+      regBtn.type = 'submit';
+      regBtn.id = 'register-submit-btn';
+      regBtn.className = 'bag-primary-btn';
+      regBtn.textContent = 'Create Client Account';
+
+      regCard.appendChild(regH2);
+      regCard.appendChild(regSub);
+      regCard.appendChild(regName.wrap);
+      regCard.appendChild(regEmail.wrap);
+      regCard.appendChild(regPass.wrap);
+      regCard.appendChild(regErr);
+      regCard.appendChild(regBtn);
+
+      regCard.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        regErr.hidden = true;
+        if (!auth) return;
+        regBtn.disabled = true;
+        regBtn.textContent = 'Creating Account…';
+        try {
+          await auth.register({
+            fullName: regName.input.value.trim(),
+            email: regEmail.input.value.trim(),
+            password: regPass.input.value,
+          });
+          br?.showToast?.('Client account created');
+          renderAccountView({ view: 'account', path: '/account', tab: 'orders' }, router);
+        } catch (err) {
+          regErr.textContent = err?.message || 'Unable to create account.';
+          regErr.hidden = false;
+        } finally {
+          regBtn.disabled = false;
+          regBtn.textContent = 'Create Client Account';
+        }
+      });
+
+      authGrid.appendChild(loginCard);
+      authGrid.appendChild(regCard);
+      container.appendChild(authGrid);
+      accountViewEl.appendChild(container);
+      showOnlyContainer(accountViewEl);
+      return;
+    }
+
+    // ---- AUTHENTICATED CUSTOMER / ADMIN PORTAL ----
+    const activeTab =
+      route.tab === 'admin' && user.role === 'admin'
+        ? 'admin'
+        : route.tab === 'saved'
+          ? 'saved'
+          : 'orders';
+
+    const tabsNav = document.createElement('div');
+    tabsNav.className = 'account-tabs';
+    tabsNav.setAttribute('role', 'tablist');
+    tabsNav.setAttribute('aria-label', 'Account sections');
+
+    const tabDefs = [
+      { id: 'orders', label: 'Order History' },
+      { id: 'saved', label: `Saved Pieces & Looks (${(br?.wishlist?.getIds?.().length || 0) + (br?.savedLooks?.getSlugs?.().length || 0)})` },
+    ];
+    if (user.role === 'admin') {
+      tabDefs.push({ id: 'admin', label: 'Admin & Audit Log' });
+    }
+
+    for (const def of tabDefs) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `account-tab${activeTab === def.id ? ' is-active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', activeTab === def.id ? 'true' : 'false');
+      btn.textContent = def.label;
+      btn.addEventListener('click', () => {
+        router.navigate(`/account${def.id === 'orders' ? '' : `?tab=${def.id}`}`, { scroll: false });
+      });
+      tabsNav.appendChild(btn);
+    }
+    container.appendChild(tabsNav);
+
+    const panelWrap = document.createElement('div');
+    panelWrap.className = 'account-panel-wrap';
+    container.appendChild(panelWrap);
+
+    if (activeTab === 'orders') {
+      const loadingP = document.createElement('p');
+      loadingP.className = 'account-card-sub';
+      loadingP.textContent = 'Loading verified orders…';
+      panelWrap.appendChild(loadingP);
+
+      auth
+        .apiFetch('/api/account/orders', { method: 'GET' })
+        .then((data) => {
+          panelWrap.textContent = '';
+          const orders = Array.isArray(data.orders) ? data.orders : [];
+          if (orders.length === 0) {
+            const emptyBox = document.createElement('div');
+            emptyBox.className = 'account-card';
+            const emptyTitle = document.createElement('h2');
+            emptyTitle.textContent = 'No Orders Yet';
+            const emptyCopy = document.createElement('p');
+            emptyCopy.className = 'account-card-sub';
+            emptyCopy.textContent = 'Orders placed while signed in appear here with live payment and fulfillment statuses.';
+            const shopLink = document.createElement('a');
+            shopLink.href = '/collections/all';
+            shopLink.dataset.spaLink = '';
+            shopLink.className = 'sf-reset-btn';
+            shopLink.textContent = 'Explore Archive Collection';
+            emptyBox.appendChild(emptyTitle);
+            emptyBox.appendChild(emptyCopy);
+            emptyBox.appendChild(shopLink);
+            panelWrap.appendChild(emptyBox);
+            return;
+          }
+
+          const list = document.createElement('div');
+          list.className = 'account-orders-list';
+          for (const ord of orders) {
+            const card = document.createElement('article');
+            card.className = 'account-order-card';
+
+            const top = document.createElement('div');
+            top.className = 'account-order-top';
+            const numWrap = document.createElement('div');
+            const numEl = document.createElement('h2');
+            numEl.className = 'account-order-num';
+            numEl.textContent = `Order #${ord.orderNumber}`;
+            const dateEl = document.createElement('p');
+            dateEl.className = 'account-order-meta';
+            dateEl.textContent = `${formatAccountDate(ord.createdAt)}${ord.isDemo ? ' · Demo Order' : ''}`;
+            numWrap.appendChild(numEl);
+            numWrap.appendChild(dateEl);
+
+            const badges = document.createElement('div');
+            badges.className = 'account-order-badges';
+            const payBadge = document.createElement('span');
+            payBadge.className = `account-status-badge is-${ord.paymentStatus}`;
+            payBadge.textContent = `Payment: ${ord.paymentStatus}`;
+            const fulBadge = document.createElement('span');
+            fulBadge.className = `account-status-badge is-${ord.fulfillmentStatus}`;
+            fulBadge.textContent = `Fulfillment: ${ord.fulfillmentStatus}`;
+            badges.appendChild(payBadge);
+            badges.appendChild(fulBadge);
+
+            top.appendChild(numWrap);
+            top.appendChild(badges);
+            card.appendChild(top);
+
+            const itemsUl = document.createElement('ul');
+            itemsUl.className = 'account-order-items';
+            for (const it of ord.items || []) {
+              const li = document.createElement('li');
+              li.textContent = `${it.quantity}× ${it.productName} (${it.size}${it.colorway ? ` · ${it.colorway}` : ''}) — ${formatAccountMoney(it.lineTotalCents)}`;
+              itemsUl.appendChild(li);
+            }
+            card.appendChild(itemsUl);
+
+            const foot = document.createElement('div');
+            foot.className = 'account-order-foot';
+            const shipText = document.createElement('span');
+            shipText.textContent = ord.customer?.address
+              ? `Ship to: ${ord.customer.address}, ${ord.customer.city} ${ord.customer.postal}`
+              : 'Shipping details verified';
+            const totalEl = document.createElement('strong');
+            totalEl.textContent = `Total: ${formatAccountMoney(ord.totalCents)}`;
+            foot.appendChild(shipText);
+            foot.appendChild(totalEl);
+            card.appendChild(foot);
+
+            list.appendChild(card);
+          }
+          panelWrap.appendChild(list);
+        })
+        .catch((err) => {
+          panelWrap.textContent = '';
+          const errP = document.createElement('p');
+          errP.className = 'bag-checkout-error';
+          errP.textContent = err?.message || 'Unable to load order history.';
+          panelWrap.appendChild(errP);
+        });
+    } else if (activeTab === 'saved') {
+      const savedGrid = document.createElement('div');
+      savedGrid.className = 'account-saved-section';
+
+      const looks = br?.savedLooks?.getLooks?.() || [];
+      const looksHeading = document.createElement('h2');
+      looksHeading.className = 'search-subhead';
+      looksHeading.textContent = `Saved Runway Looks (${looks.length})`;
+      savedGrid.appendChild(looksHeading);
+
+      if (looks.length === 0) {
+        const noLooks = document.createElement('p');
+        noLooks.className = 'account-card-sub';
+        noLooks.textContent = 'No runway looks saved yet. Tap "Save Look" on any Women’s or Men’s runway silhouette.';
+        savedGrid.appendChild(noLooks);
+      } else {
+        const lGrid = document.createElement('div');
+        lGrid.className = 'search-looks-grid';
+        for (const lk of looks) {
+          const slug = getLookSlug(lk);
+          const card = document.createElement('div');
+          card.className = 'account-look-tile';
+          const img = document.createElement('img');
+          img.src = lk.thumbImage || lk.image;
+          img.alt = `${lk.name} runway look`;
+          img.width = 240;
+          img.height = 320;
+          img.loading = 'lazy';
+          img.referrerPolicy = 'no-referrer';
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'account-look-tile-body';
+          const edSpan = document.createElement('span');
+          edSpan.className = 'sf-eyebrow';
+          edSpan.textContent = lk.gender === 'women' ? 'Women’s Runway' : 'Men’s Runway';
+          const titleH3 = document.createElement('h3');
+          titleH3.textContent = lk.name;
+          const actionsRow = document.createElement('div');
+          actionsRow.className = 'account-tile-actions';
+          const openLink = document.createElement('a');
+          openLink.href = `/looks/${slug}`;
+          openLink.dataset.spaLink = '';
+          openLink.className = 'sf-link-btn';
+          openLink.textContent = 'Open Look';
+          const remBtn = document.createElement('button');
+          remBtn.type = 'button';
+          remBtn.className = 'sf-link-btn';
+          remBtn.textContent = 'Remove';
+          remBtn.addEventListener('click', () => {
+            br?.savedLooks?.toggle(slug);
+            renderAccountView(route, router);
+          });
+          actionsRow.appendChild(openLink);
+          actionsRow.appendChild(remBtn);
+          metaDiv.appendChild(edSpan);
+          metaDiv.appendChild(titleH3);
+          metaDiv.appendChild(actionsRow);
+          card.appendChild(img);
+          card.appendChild(metaDiv);
+          lGrid.appendChild(card);
+        }
+        savedGrid.appendChild(lGrid);
+      }
+
+      const savedIds = br?.wishlist?.getIds?.() || [];
+      const piecesHeading = document.createElement('h2');
+      piecesHeading.className = 'search-subhead';
+      piecesHeading.textContent = `Saved Archive Pieces (${savedIds.length})`;
+      savedGrid.appendChild(piecesHeading);
+
+      if (savedIds.length === 0) {
+        const noPieces = document.createElement('p');
+        noPieces.className = 'account-card-sub';
+        noPieces.textContent = 'No individual pieces saved yet.';
+        savedGrid.appendChild(noPieces);
+      } else {
+        const pGrid = document.createElement('div');
+        pGrid.className = 'sf-grid';
+        for (const pid of savedIds) {
+          const item = getProductById(pid);
+          if (item) pGrid.appendChild(createCompactProductCard(item));
+        }
+        savedGrid.appendChild(pGrid);
+      }
+
+      panelWrap.appendChild(savedGrid);
+    } else if (activeTab === 'admin' && user.role === 'admin') {
+      const adminWrap = document.createElement('div');
+      adminWrap.className = 'account-admin-wrap';
+
+      const ordersSection = document.createElement('div');
+      ordersSection.className = 'account-card';
+      const ordH2 = document.createElement('h2');
+      ordH2.textContent = 'Order Fulfillment & Refund Controls';
+      const ordListEl = document.createElement('div');
+      ordListEl.className = 'account-admin-orders';
+      ordListEl.textContent = 'Loading orders…';
+      ordersSection.appendChild(ordH2);
+      ordersSection.appendChild(ordListEl);
+
+      const auditSection = document.createElement('div');
+      auditSection.className = 'account-card';
+      const audH2 = document.createElement('h2');
+      audH2.textContent = 'Immutable Audit Ledger';
+      const audSub = document.createElement('p');
+      audSub.className = 'account-card-sub';
+      audSub.textContent = 'All authentication events, admin status transitions, refunds, and webhook updates are logged.';
+      const audTableWrap = document.createElement('div');
+      audTableWrap.className = 'account-audit-wrap';
+      audTableWrap.textContent = 'Loading audit trail…';
+      auditSection.appendChild(audH2);
+      auditSection.appendChild(audSub);
+      auditSection.appendChild(audTableWrap);
+
+      adminWrap.appendChild(ordersSection);
+      adminWrap.appendChild(auditSection);
+      panelWrap.appendChild(adminWrap);
+
+      async function loadAdminPanels() {
+        try {
+          const [ordData, logData] = await Promise.all([
+            auth.apiFetch('/api/admin/orders?limit=30', { method: 'GET' }),
+            auth.apiFetch('/api/admin/audit-logs?limit=40', { method: 'GET' }),
+          ]);
+
+          ordListEl.textContent = '';
+          const orders = Array.isArray(ordData.orders) ? ordData.orders : [];
+          if (orders.length === 0) {
+            const p = document.createElement('p');
+            p.className = 'account-card-sub';
+            p.textContent = 'No orders recorded yet.';
+            ordListEl.appendChild(p);
+          } else {
+            for (const ord of orders) {
+              const row = document.createElement('div');
+              row.className = 'admin-order-row';
+
+              const info = document.createElement('div');
+              const title = document.createElement('strong');
+              title.textContent = `#${ord.orderNumber} · ${formatAccountMoney(ord.totalCents)}`;
+              const meta = document.createElement('p');
+              meta.className = 'account-order-meta';
+              meta.textContent = `${ord.customer?.email || 'Guest'} · Pay: ${ord.paymentStatus} · Fulfill: ${ord.fulfillmentStatus}`;
+              info.appendChild(title);
+              info.appendChild(meta);
+
+              const controls = document.createElement('div');
+              controls.className = 'admin-order-controls';
+
+              const select = document.createElement('select');
+              select.className = 'sf-size-select';
+              select.setAttribute('aria-label', `Fulfillment status for ${ord.orderNumber}`);
+              ['unfulfilled', 'reserved', 'packed', 'shipped', 'delivered', 'cancelled'].forEach((st) => {
+                const opt = document.createElement('option');
+                opt.value = st;
+                opt.textContent = st;
+                if (st === ord.fulfillmentStatus) opt.selected = true;
+                select.appendChild(opt);
+              });
+              select.addEventListener('change', async () => {
+                try {
+                  await auth.apiFetch(`/api/admin/orders/${encodeURIComponent(ord.orderNumber)}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fulfillmentStatus: select.value }),
+                  });
+                  br?.showToast?.(`Order #${ord.orderNumber} updated to ${select.value}`);
+                  loadAdminPanels();
+                } catch (err) {
+                  br?.showToast?.(err?.message || 'Status update failed');
+                }
+              });
+              controls.appendChild(select);
+
+              if (ord.paymentStatus !== 'refunded') {
+                const refundBtn = document.createElement('button');
+                refundBtn.type = 'button';
+                refundBtn.className = 'sf-link-btn';
+                refundBtn.textContent = 'Issue Refund';
+                refundBtn.addEventListener('click', async () => {
+                  refundBtn.disabled = true;
+                  try {
+                    await auth.apiFetch(`/api/admin/orders/${encodeURIComponent(ord.orderNumber)}/refund`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ reason: 'Admin portal refund' }),
+                    });
+                    br?.showToast?.(`Order #${ord.orderNumber} refunded`);
+                    loadAdminPanels();
+                  } catch (err) {
+                    refundBtn.disabled = false;
+                    br?.showToast?.(err?.message || 'Refund failed');
+                  }
+                });
+                controls.appendChild(refundBtn);
+              }
+
+              row.appendChild(info);
+              row.appendChild(controls);
+              ordListEl.appendChild(row);
+            }
+          }
+
+          audTableWrap.textContent = '';
+          const logs = Array.isArray(logData.logs) ? logData.logs : [];
+          if (logs.length === 0) {
+            const p = document.createElement('p');
+            p.className = 'account-card-sub';
+            p.textContent = 'No audit entries yet.';
+            audTableWrap.appendChild(p);
+          } else {
+            const table = document.createElement('table');
+            table.className = 'account-audit-table';
+            const thead = document.createElement('thead');
+            const headTr = document.createElement('tr');
+            ['Time', 'Actor', 'Action', 'Entity', 'Change'].forEach((col) => {
+              const th = document.createElement('th');
+              th.textContent = col;
+              headTr.appendChild(th);
+            });
+            thead.appendChild(headTr);
+            table.appendChild(thead);
+
+            const tbody = document.createElement('tbody');
+            for (const entry of logs) {
+              const tr = document.createElement('tr');
+              const cTime = document.createElement('td');
+              cTime.textContent = formatAccountDate(entry.createdAt);
+              const cActor = document.createElement('td');
+              cActor.textContent = entry.actorEmail ? `${entry.actorEmail} (${entry.actorRole})` : entry.actorRole;
+              const cAction = document.createElement('td');
+              cAction.textContent = entry.action;
+              const cEntity = document.createElement('td');
+              cEntity.textContent = `${entry.entityType}:${entry.entityId}`;
+              const cChange = document.createElement('td');
+              cChange.textContent = entry.newState ? JSON.stringify(entry.newState) : '—';
+              tr.appendChild(cTime);
+              tr.appendChild(cActor);
+              tr.appendChild(cAction);
+              tr.appendChild(cEntity);
+              tr.appendChild(cChange);
+              tbody.appendChild(tr);
+            }
+            table.appendChild(tbody);
+            audTableWrap.appendChild(table);
+          }
+        } catch (err) {
+          ordListEl.textContent = err?.message || 'Unable to load admin data.';
+        }
+      }
+
+      loadAdminPanels();
+    }
+
+    accountViewEl.appendChild(container);
+    showOnlyContainer(accountViewEl);
+  }
+
   // ---- Predictive Search Modal ----
   function renderPredictiveResults(q) {
     if (!predictiveResultsEl) return;
@@ -1018,6 +1660,12 @@ import {
 
       if (route.view === 'page') {
         renderInfoPage(route);
+        if (meta.scroll) window.scrollTo({ top: 0, behavior: 'instant' });
+        return;
+      }
+
+      if (route.view === 'account') {
+        renderAccountView(route, router);
         if (meta.scroll) window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
@@ -1179,6 +1827,13 @@ import {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       openSearchModal();
+    }
+  });
+
+  window.addEventListener('atelier:order-placed', () => {
+    const cur = router.getCurrent();
+    if (cur.view === 'account') {
+      renderAccountView(cur, router);
     }
   });
 

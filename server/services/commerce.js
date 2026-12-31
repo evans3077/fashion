@@ -641,7 +641,7 @@ export function computeAuthoritativeBundleDiscountCents({
   return { discountCents, matchedLooks };
 }
 
-export async function reserveOrder(pool, payload) {
+export async function reserveOrder(pool, payload, { userId = null } = {}) {
   const validated = validateReservationPayload(payload);
 
   if (!pool) {
@@ -804,14 +804,14 @@ export async function reserveOrder(pool, payload) {
         subtotal_cents, discount_cents, shipping_cents, tax_cents, total_cents,
         customer_name, customer_email, shipping_address, shipping_city,
         shipping_postal, shipping_country, matched_looks, notes, is_demo,
-        expires_at
+        expires_at, user_id
       )
       VALUES (
         $1, 'pending', 'reserved', $2,
         $3, $4, $5, $6, $7,
         $8, $9, $10, $11,
         $12, $13, $14::jsonb, $15, $16,
-        NOW() + INTERVAL '15 minutes'
+        NOW() + INTERVAL '15 minutes', $17
       )
       RETURNING id, order_number, payment_status, fulfillment_status, currency,
                 subtotal_cents, discount_cents, shipping_cents, tax_cents, total_cents,
@@ -833,6 +833,7 @@ export async function reserveOrder(pool, payload) {
         JSON.stringify(matchedLooks),
         validated.notes,
         isDemoOrder,
+        Number.isSafeInteger(Number(userId)) ? Number(userId) : null,
       ]
     );
 

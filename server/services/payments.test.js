@@ -57,10 +57,12 @@ function createPaymentsMockPgPool({ storeSettings } = {}) {
     orders: [],
     orderItems: [],
     webhookEvents: new Map(),
+    auditLogs: [],
     nextOrderId: 1,
     nextOrderSeq: 1001,
     nextOrderItemId: 1,
     nextWebhookId: 1,
+    nextAuditId: 1,
   };
 
   const queryLog = [];
@@ -80,10 +82,12 @@ function createPaymentsMockPgPool({ storeSettings } = {}) {
       orders: state.orders.map((o) => ({ ...o })),
       orderItems: state.orderItems.map((oi) => ({ ...oi })),
       webhookEvents,
+      auditLogs: state.auditLogs.map((a) => ({ ...a })),
       nextOrderId: state.nextOrderId,
       nextOrderSeq: state.nextOrderSeq,
       nextOrderItemId: state.nextOrderItemId,
       nextWebhookId: state.nextWebhookId,
+      nextAuditId: state.nextAuditId,
     };
   }
 
@@ -136,10 +140,12 @@ function createPaymentsMockPgPool({ storeSettings } = {}) {
               state.orders = tx.orders;
               state.orderItems = tx.orderItems;
               state.webhookEvents = tx.webhookEvents;
+              state.auditLogs = tx.auditLogs;
               state.nextOrderId = tx.nextOrderId;
               state.nextOrderSeq = tx.nextOrderSeq;
               state.nextOrderItemId = tx.nextOrderItemId;
               state.nextWebhookId = tx.nextWebhookId;
+              state.nextAuditId = tx.nextAuditId;
               tx = null;
             }
             if (releaseLock) {
@@ -400,6 +406,22 @@ function createPaymentsMockPgPool({ storeSettings } = {}) {
               if (chargeId) order.stripe_charge_id = chargeId;
             }
             return { rows: [], rowCount: order ? 1 : 0 };
+          }
+
+          if (normalized.startsWith('INSERT INTO audit_logs')) {
+            const id = working.nextAuditId++;
+            const row = {
+              id,
+              actor_user_id: params[0],
+              actor_email: params[1],
+              actor_role: params[2],
+              action: params[3],
+              entity_type: params[4],
+              entity_id: params[5],
+              created_at: new Date().toISOString(),
+            };
+            working.auditLogs.push(row);
+            return { rows: [{ id: row.id, created_at: row.created_at }], rowCount: 1 };
           }
 
           throw new Error(`Unhandled SQL in mock payments pool: ${normalized}`);
@@ -807,6 +829,11 @@ test('HTTP POST /api/webhooks/stripe verifies raw body signature, enforces dupli
     assert.equal(pool.state.variants.get(sneakerId).reserved_qty, 0);
     assert.equal(pool.state.orders[1].payment_status, 'failed');
     assert.equal(pool.state.orders[1].fulfillment_status, 'cancelled');
+    assert.equal(pool.state.auditLogs.length, 3);
+    assert.deepEqual(
+      pool.state.auditLogs.map((a) => a.action),
+      ['webhook.payment_intent.succeeded', 'webhook.charge.refunded', 'webhook.payment_intent.payment_failed']
+    );
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

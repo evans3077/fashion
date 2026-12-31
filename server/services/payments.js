@@ -10,6 +10,8 @@ import {
   isDemoMode,
   validateOrderInput,
 } from './commerce.js';
+import { recordAuditLog } from './audit.js';
+import { getSharedDemoAccountStore } from './demo-store.js';
 
 let cachedStripeKey = null;
 let cachedStripeClient = null;
@@ -43,6 +45,8 @@ export async function createCheckoutIntent({
   env = process.env,
   payload,
   headerIdempotencyKey = null,
+  userId = null,
+  demoStore = null,
 } = {}) {
   const validated = validateOrderInput(payload, { requireCustomer: false });
   const demoMode = isDemoMode(env);
@@ -122,6 +126,30 @@ export async function createCheckoutIntent({
     const taxCents = Math.round(afterDiscountCents * demo.storeSettings.taxRate);
     const totalCents = afterDiscountCents + shippingCents + taxCents;
 
+    const store = demoStore || getSharedDemoAccountStore();
+    const demoOrderNumber = `ATL-DEMO-${store.nextOrderSeq++}`;
+    const demoOrderRecord = {
+      id: store.nextOrderId++,
+      userId: Number.isSafeInteger(Number(userId)) ? Number(userId) : null,
+      orderNumber: demoOrderNumber,
+      paymentStatus: 'paid',
+      fulfillmentStatus: 'unfulfilled',
+      currency: demo.storeSettings.currency,
+      subtotalCents,
+      discountCents,
+      shippingCents,
+      taxCents,
+      totalCents,
+      customer: validated.customer,
+      matchedLooks,
+      isDemo: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      items: orderLines,
+    };
+    store.orders.unshift(demoOrderRecord);
+    if (store.orders.length > 250) store.orders.length = 250;
+
     return {
       mode: 'demo',
       demoMode: true,
@@ -129,8 +157,8 @@ export async function createCheckoutIntent({
       clientSecret: null,
       paymentIntentId: null,
       publishableKey: '',
-      orderId: null,
-      orderNumber: `ATL-DEMO-${Math.floor(1000 + Math.random() * 9000)}`,
+      orderId: demoOrderRecord.id,
+      orderNumber: demoOrderNumber,
       idempotencyKey,
       pricing: {
         currency: demo.storeSettings.currency,
@@ -362,14 +390,14 @@ export async function createCheckoutIntent({
         subtotal_cents, discount_cents, shipping_cents, tax_cents, total_cents,
         customer_name, customer_email, shipping_address, shipping_city,
         shipping_postal, shipping_country, matched_looks, notes, is_demo,
-        idempotency_key, bundle_look_slug, expires_at
+        idempotency_key, bundle_look_slug, expires_at, user_id
       )
       VALUES (
         $1, 'pending_payment', 'reserved', $2,
         $3, $4, $5, $6, $7,
         $8, $9, $10, $11,
         $12, $13, $14::jsonb, $15, $16,
-        $17, $18, NOW() + INTERVAL '30 minutes'
+        $17, $18, NOW() + INTERVAL '30 minutes', $19
       )
       RETURNING id, order_number, created_at, expires_at`,
       [
@@ -391,6 +419,7 @@ export async function createCheckoutIntent({
         isDemoOrder,
         idempotencyKey,
         validated.bundleLookSlug,
+        Number.isSafeInteger(Number(userId)) ? Number(userId) : null,
       ]
     );
 
@@ -623,6 +652,16 @@ export async function handleStripeWebhook({
         [chargeId, piId, order.id]
       );
 
+      await recordAuditLog(client, {
+        actorRole: 'stripe_webhook',
+        action: 'webhook.payment_intent.succeeded',
+        entityType: 'order',
+        entityId: order.order_number,
+        previousState: { paymentStatus: order.payment_status },
+        newState: { paymentStatus: 'paid' },
+        metadata: { eventId: event.id, paymentIntentId: piId, chargeId },
+      });
+
       return {
         received: true,
         duplicate: false,
@@ -684,6 +723,16 @@ export async function handleStripeWebhook({
         [order.id]
       );
 
+      await recordAuditLog(client, {
+        actorRole: 'stripe_webhook',
+        action: 'webhook.payment_intent.payment_failed',
+        entityType: 'order',
+        entityId: order.order_number,
+        previousState: { paymentStatus: order.payment_status },
+        newState: { paymentStatus: 'failed', fulfillmentStatus: 'cancelled' },
+        metadata: { eventId: event.id, paymentIntentId: piId },
+      });
+
       return {
         received: true,
         duplicate: false,
@@ -731,6 +780,16 @@ export async function handleStripeWebhook({
          WHERE id = $2`,
         [chargeId, order.id]
       );
+
+      await recordAuditLog(client, {
+        actorRole: 'stripe_webhook',
+        action: 'webhook.charge.refunded',
+        entityType: 'order',
+        entityId: order.order_number,
+        previousState: { paymentStatus: order.payment_status },
+        newState: { paymentStatus: 'refunded' },
+        metadata: { eventId: event.id, chargeId, paymentIntentId: piId },
+      });
 
       return {
         received: true,

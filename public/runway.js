@@ -121,6 +121,270 @@ import {
     return getRecommendedDefaultVariant(item);
   }
 
+  function readGuestJsonArray(key, limit = 60) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.slice(0, limit) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function clearGuestCacheKeys() {
+    try {
+      localStorage.removeItem(WISHLIST_STORAGE_KEY);
+      localStorage.removeItem(SAVED_LOOKS_STORAGE_KEY);
+      localStorage.removeItem(ORDERS_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const AuthStore = (() => {
+    let currentUser = null;
+    let csrfToken = '';
+    let hydrated = false;
+    let hydratePromise = null;
+    const listeners = new Set();
+
+    function syncAuthUi() {
+      document.querySelectorAll('[data-auth-label]').forEach((el) => {
+        if (!currentUser) {
+          el.textContent = 'Account';
+        } else {
+          const first = (currentUser.fullName || '').trim().split(/\s+/)[0];
+          el.textContent = first ? first : 'Account';
+        }
+      });
+      const linkEl = document.getElementById('header-account-link');
+      if (linkEl) {
+        linkEl.classList.toggle('is-signed-in', Boolean(currentUser));
+        linkEl.setAttribute(
+          'aria-label',
+          currentUser
+            ? `Signed in as ${currentUser.email} — view account and orders`
+            : 'Customer account and order history'
+        );
+      }
+    }
+
+    function notify() {
+      syncAuthUi();
+      for (const cb of listeners) {
+        try {
+          cb({ authenticated: Boolean(currentUser), user: currentUser, hydrated });
+        } catch {
+          // ignore subscriber errors
+        }
+      }
+    }
+
+    async function ensureCsrfToken({ force = false } = {}) {
+      if (csrfToken && !force) return csrfToken;
+      const res = await fetch('/api/auth/csrf', {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data && typeof data.csrfToken === 'string') {
+        csrfToken = data.csrfToken;
+      }
+      return csrfToken;
+    }
+
+    async function apiFetch(url, options = {}) {
+      const method = String(options.method || 'GET').toUpperCase();
+      const headers = new Headers(options.headers || {});
+      if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+
+      if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+        const token = await ensureCsrfToken();
+        if (token) headers.set('X-CSRF-Token', token);
+      }
+
+      const res = await fetch(url, {
+        ...options,
+        method,
+        headers,
+        credentials: 'same-origin',
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (data && typeof data.csrfToken === 'string') {
+        csrfToken = data.csrfToken;
+      }
+
+      if (!res.ok) {
+        const err = new Error(data.error || `Request failed (${res.status})`);
+        err.status = res.status;
+        err.code = data.code || 'REQUEST_FAILED';
+        err.details = data.details || null;
+        throw err;
+      }
+      return data;
+    }
+
+    function collectGuestCachePayload() {
+      const wishlistProductIds = readGuestJsonArray(WISHLIST_STORAGE_KEY, 60).filter(
+        (id) => typeof id === 'string' && ITEM_BY_ID.has(id)
+      );
+      const savedLookSlugs = readGuestJsonArray(SAVED_LOOKS_STORAGE_KEY, 24).filter(
+        (s) => typeof s === 'string'
+      );
+      const guestOrderNumbers = readGuestJsonArray(ORDERS_STORAGE_KEY, 20)
+        .map((o) => (o && typeof o.orderNum === 'string' ? o.orderNum : null))
+        .filter(Boolean);
+      return { wishlistProductIds, savedLookSlugs, guestOrderNumbers };
+    }
+
+    function applyAccountLists(wishlistIds, savedSlugs) {
+      if (Array.isArray(wishlistIds) && typeof WishlistStore?.setFromServer === 'function') {
+        WishlistStore.setFromServer(wishlistIds);
+      }
+      if (Array.isArray(savedSlugs) && typeof SavedLooksStore?.setFromServer === 'function') {
+        SavedLooksStore.setFromServer(savedSlugs);
+      }
+    }
+
+    async function hydrate({ force = false } = {}) {
+      if (hydrated && !force && hydratePromise) return hydratePromise;
+      if (hydratePromise && !force) return hydratePromise;
+
+      hydratePromise = (async () => {
+        try {
+          const data = await apiFetch('/api/auth/me', { method: 'GET' });
+          hydrated = true;
+          if (data.authenticated && data.user) {
+            currentUser = data.user;
+            const guest = collectGuestCachePayload();
+            if (
+              guest.wishlistProductIds.length > 0 ||
+              guest.savedLookSlugs.length > 0 ||
+              guest.guestOrderNumbers.length > 0
+            ) {
+              try {
+                const merged = await apiFetch('/api/account/merge', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(guest),
+                });
+                applyAccountLists(merged.wishlistProductIds, merged.savedLookSlugs);
+                clearGuestCacheKeys();
+              } catch {
+                applyAccountLists(data.wishlistProductIds || [], data.savedLookSlugs || []);
+              }
+            } else {
+              applyAccountLists(data.wishlistProductIds || [], data.savedLookSlugs || []);
+            }
+          } else {
+            currentUser = null;
+          }
+        } catch {
+          hydrated = true;
+          currentUser = null;
+        }
+        notify();
+        return { authenticated: Boolean(currentUser), user: currentUser };
+      })();
+
+      return hydratePromise;
+    }
+
+    async function register({ fullName, email, password }) {
+      const guest = collectGuestCachePayload();
+      const data = await apiFetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName,
+          email,
+          password,
+          ...guest,
+        }),
+      });
+      currentUser = data.user || null;
+      hydrated = true;
+      clearGuestCacheKeys();
+      applyAccountLists(
+        data.accountState?.wishlistProductIds || [],
+        data.accountState?.savedLookSlugs || []
+      );
+      notify();
+      return currentUser;
+    }
+
+    async function login({ email, password }) {
+      const guest = collectGuestCachePayload();
+      const data = await apiFetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          password,
+          ...guest,
+        }),
+      });
+      currentUser = data.user || null;
+      hydrated = true;
+      clearGuestCacheKeys();
+      applyAccountLists(
+        data.accountState?.wishlistProductIds || [],
+        data.accountState?.savedLookSlugs || []
+      );
+      notify();
+      return currentUser;
+    }
+
+    async function logout() {
+      try {
+        await apiFetch('/api/auth/logout', { method: 'POST' });
+      } finally {
+        currentUser = null;
+        hydrated = true;
+        clearGuestCacheKeys();
+        applyAccountLists([], []);
+        notify();
+      }
+    }
+
+    async function bootstrapAdmin(secret = '') {
+      const data = await apiFetch('/api/auth/bootstrap-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ secret }),
+      });
+      if (data.user) {
+        currentUser = data.user;
+        notify();
+      }
+      return currentUser;
+    }
+
+    function onChange(cb) {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    }
+
+    syncAuthUi();
+
+    return {
+      hydrate,
+      register,
+      login,
+      logout,
+      bootstrapAdmin,
+      apiFetch,
+      ensureCsrfToken,
+      isAuthenticated: () => Boolean(currentUser),
+      getUser: () => currentUser,
+      isHydrated: () => hydrated,
+      onChange,
+    };
+  })();
+
   const WishlistStore = (() => {
     let savedIds = [];
     const listeners = new Set();
@@ -137,7 +401,8 @@ import {
       }
     }
 
-    function save() {
+    function saveGuestCache() {
+      if (AuthStore.isAuthenticated()) return;
       try {
         localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(savedIds));
       } catch {
@@ -171,6 +436,18 @@ import {
       }
     }
 
+    function setFromServer(ids = []) {
+      const seen = new Set();
+      savedIds = [];
+      for (const id of ids) {
+        if (typeof id === 'string' && ITEM_BY_ID.has(id) && !seen.has(id)) {
+          seen.add(id);
+          savedIds.push(id);
+        }
+      }
+      notify();
+    }
+
     function has(id) {
       return savedIds.includes(id);
     }
@@ -178,14 +455,37 @@ import {
     function toggle(id) {
       if (!ITEM_BY_ID.has(id)) return false;
       let added = false;
+      const previousIds = savedIds.slice();
       if (savedIds.includes(id)) {
         savedIds = savedIds.filter((entry) => entry !== id);
       } else {
         savedIds = [id, ...savedIds].slice(0, 60);
         added = true;
       }
-      save();
-      notify();
+
+      if (AuthStore.isAuthenticated()) {
+        notify();
+        const op = added
+          ? AuthStore.apiFetch('/api/account/wishlist', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ productId: id }),
+            })
+          : AuthStore.apiFetch(`/api/account/wishlist/${encodeURIComponent(id)}`, {
+              method: 'DELETE',
+            });
+        op.then((res) => {
+          if (Array.isArray(res?.productIds)) {
+            setFromServer(res.productIds);
+          }
+        }).catch(() => {
+          savedIds = previousIds;
+          notify();
+        });
+      } else {
+        saveGuestCache();
+        notify();
+      }
       return added;
     }
 
@@ -207,7 +507,7 @@ import {
       syncUI();
     }
 
-    return { init, has, toggle, getIds, getSet, syncUI, onChange };
+    return { init, has, toggle, getIds, getSet, syncUI, onChange, setFromServer };
   })();
 
   WishlistStore.init();
@@ -230,7 +530,8 @@ import {
       }
     }
 
-    function save() {
+    function saveGuestCache() {
+      if (AuthStore.isAuthenticated()) return;
       try {
         localStorage.setItem(SAVED_LOOKS_STORAGE_KEY, JSON.stringify(savedSlugs));
       } catch {
@@ -259,6 +560,18 @@ import {
       }
     }
 
+    function setFromServer(slugs = []) {
+      const seen = new Set();
+      savedSlugs = [];
+      for (const slug of slugs) {
+        if (typeof slug === 'string' && LOOK_BY_SLUG.has(slug) && !seen.has(slug)) {
+          seen.add(slug);
+          savedSlugs.push(slug);
+        }
+      }
+      notify();
+    }
+
     function has(slug) {
       return savedSlugs.includes(slug);
     }
@@ -266,14 +579,37 @@ import {
     function toggle(slug) {
       if (!LOOK_BY_SLUG.has(slug)) return false;
       let added = false;
+      const previousSlugs = savedSlugs.slice();
       if (savedSlugs.includes(slug)) {
         savedSlugs = savedSlugs.filter((s) => s !== slug);
       } else {
         savedSlugs = [slug, ...savedSlugs].slice(0, 24);
         added = true;
       }
-      save();
-      notify();
+
+      if (AuthStore.isAuthenticated()) {
+        notify();
+        const op = added
+          ? AuthStore.apiFetch('/api/account/saved-looks', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ lookSlug: slug }),
+            })
+          : AuthStore.apiFetch(`/api/account/saved-looks/${encodeURIComponent(slug)}`, {
+              method: 'DELETE',
+            });
+        op.then((res) => {
+          if (Array.isArray(res?.lookSlugs)) {
+            setFromServer(res.lookSlugs);
+          }
+        }).catch(() => {
+          savedSlugs = previousSlugs;
+          notify();
+        });
+      } else {
+        saveGuestCache();
+        notify();
+      }
       return added;
     }
 
@@ -291,7 +627,7 @@ import {
     }
 
     savedSlugs = load();
-    return { has, toggle, getSlugs, getLooks, syncUI, onChange, LOOK_BY_SLUG };
+    return { has, toggle, getSlugs, getLooks, syncUI, onChange, setFromServer, LOOK_BY_SLUG };
   })();
 
   let activeThemePreset = getThemePreset(DEFAULT_THEME_PRESET_ID);
@@ -1156,16 +1492,20 @@ import {
         idempotencyKey,
       };
 
-      const res = await fetch('/api/checkout/create-intent', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Idempotency-Key': idempotencyKey,
-        },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.clientSecret || !data.publishableKey) {
+      let data = {};
+      try {
+        data = await AuthStore.apiFetch('/api/checkout/create-intent', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': idempotencyKey,
+          },
+          body: JSON.stringify(payload),
+        });
+      } catch (err) {
+        throw new Error(err?.message || 'Live payment intent initialization failed.');
+      }
+      if (!data.clientSecret || !data.publishableKey) {
         throw new Error(data.error || 'Live payment intent initialization failed.');
       }
 
@@ -1233,7 +1573,13 @@ import {
       }
 
       setBagStage('checkout');
+      const authUser = AuthStore.getUser();
       const nameInput = document.getElementById('co-name');
+      const emailInput = document.getElementById('co-email');
+      if (authUser) {
+        if (nameInput && !nameInput.value && authUser.fullName) nameInput.value = authUser.fullName;
+        if (emailInput && !emailInput.value && authUser.email) emailInput.value = authUser.email;
+      }
       if (nameInput) nameInput.focus({ preventScroll: true });
 
       if (cfg.demoMode) {
@@ -1469,6 +1815,7 @@ import {
               updateCounters();
               checkoutPanelEl.reset();
               setBagStage('confirm');
+              window.dispatchEvent(new CustomEvent('atelier:order-placed', { detail: { orderNumber: orderNum } }));
               showToast(`Order #${orderNum} paid & confirmed`);
             } catch (err) {
               if (checkoutErrorEl) {
@@ -1499,7 +1846,7 @@ import {
 
           try {
             const primaryLookSlug = summary.matchedLooks?.[0]?.slug || null;
-            const demoRes = await fetch('/api/checkout/create-intent', {
+            const demoData = await AuthStore.apiFetch('/api/checkout/create-intent', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -1512,33 +1859,32 @@ import {
                 customer: { name, email, address, city, postal, country: 'US' },
               }),
             });
-            if (demoRes.ok) {
-              const demoData = await demoRes.json();
-              if (demoData.orderNumber) orderNum = demoData.orderNumber;
-              if (demoData.pricing && Number.isFinite(demoData.pricing.totalCents)) {
-                totalPaid = demoData.pricing.totalCents / 100;
-              }
+            if (demoData.orderNumber) orderNum = demoData.orderNumber;
+            if (demoData.pricing && Number.isFinite(demoData.pricing.totalCents)) {
+              totalPaid = demoData.pricing.totalCents / 100;
             }
           } catch {
             // Safe preview continuation allowed strictly inside DEMO_MODE=true
           }
 
-          try {
-            const existingOrders = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) || '[]');
-            const orderRecord = {
-              orderNum,
-              demoMode: true,
-              date: new Date().toISOString(),
-              customer: { name, email, address, city, postal },
-              items: receiptLines,
-              total: totalPaid,
-            };
-            localStorage.setItem(
-              ORDERS_STORAGE_KEY,
-              JSON.stringify([orderRecord, ...(Array.isArray(existingOrders) ? existingOrders : [])].slice(0, 10))
-            );
-          } catch {
-            // ignore storage errors
+          if (!AuthStore.isAuthenticated()) {
+            try {
+              const existingOrders = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) || '[]');
+              const orderRecord = {
+                orderNum,
+                demoMode: true,
+                date: new Date().toISOString(),
+                customer: { name, email, address, city, postal },
+                items: receiptLines,
+                total: totalPaid,
+              };
+              localStorage.setItem(
+                ORDERS_STORAGE_KEY,
+                JSON.stringify([orderRecord, ...(Array.isArray(existingOrders) ? existingOrders : [])].slice(0, 10))
+              );
+            } catch {
+              // ignore storage errors
+            }
           }
 
           if (confirmKickerEl) confirmKickerEl.textContent = 'Demo Checkout — No Real Charge';
@@ -1573,6 +1919,7 @@ import {
           updateCounters();
           checkoutPanelEl.reset();
           setBagStage('confirm');
+          window.dispatchEvent(new CustomEvent('atelier:order-placed', { detail: { orderNumber: orderNum } }));
           showToast(`Demo order #${orderNum} recorded`);
         });
       }
@@ -5478,6 +5825,7 @@ import {
 
   ThemePresetManager.init();
   StudioPresetsSheet.init();
+  AuthStore.hydrate();
 
   window.__atelierBridge = {
     openQuickView: (id, opts) => QuickViewModal.open(id, opts),
@@ -5488,6 +5836,7 @@ import {
     getBundleDiscountRate: () => getActiveBundleDiscountRate(),
     getActivePreset: () => activeThemePreset,
     setThemePreset: (id) => ThemePresetManager.setPreset(id, { syncGrade: true }),
+    auth: AuthStore,
     wishlist: WishlistStore,
     savedLooks: SavedLooksStore,
     catalog: StorefrontCatalog,

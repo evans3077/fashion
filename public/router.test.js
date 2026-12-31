@@ -42,9 +42,13 @@ test('parseRoute parses home deep links, collections, PDPs, looks, search, and p
   const page = parseRoute('/pages/shipping', '');
   assert.equal(page.view, 'page');
   assert.equal(page.pageId, 'shipping');
+
+  const account = parseRoute('/account', '?tab=admin');
+  assert.equal(account.view, 'account');
+  assert.equal(account.tab, 'admin');
 });
 
-test('buildPath round-trips home, collection, product, and search URLs accurately', () => {
+test('buildPath round-trips home, collection, product, search, and account URLs accurately', () => {
   assert.equal(buildPath({ view: 'home', gender: 'men', lookIdx: 2 }), '/?gender=men&look=03');
   assert.equal(buildPath({ view: 'product', productId: 'w-olive-trench' }), '/products/w-olive-trench');
   assert.equal(
@@ -53,4 +57,6 @@ test('buildPath round-trips home, collection, product, and search URLs accuratel
   );
   assert.equal(buildPath({ view: 'search', q: 'gabardine', gender: 'all' }), '/search?q=gabardine');
   assert.equal(buildPath({ view: 'page', pageId: 'contact' }), '/pages/contact');
+  assert.equal(buildPath({ view: 'account', tab: 'orders' }), '/account');
+  assert.equal(buildPath({ view: 'account', tab: 'admin' }), '/account?tab=admin');
 });

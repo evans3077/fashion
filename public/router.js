@@ -86,6 +86,16 @@ export function parseRoute(pathname = '/', search = '') {
     };
   }
 
+  if (rawPath === '/account') {
+    const rawTab = String(params.get('tab') || 'orders').trim().toLowerCase();
+    const tab = ['orders', 'saved', 'admin'].includes(rawTab) ? rawTab : 'orders';
+    return {
+      view: 'account',
+      path: '/account',
+      tab,
+    };
+  }
+
   return {
     view: 'home',
     path: '/',
@@ -132,6 +142,12 @@ export function buildPath(state = {}) {
 
   if (view === 'page' && state.pageId) {
     return `/pages/${encodeURIComponent(state.pageId)}`;
+  }
+
+  if (view === 'account') {
+    if (state.tab && state.tab !== 'orders') params.set('tab', state.tab);
+    const qs = params.toString();
+    return `/account${qs ? `?${qs}` : ''}`;
   }
 
   // Home view with optional look/gender/grade query state
