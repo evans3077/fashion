@@ -1,5 +1,7 @@
 node_modules/
 dist/
+public/src/
+server/spa-shell.generated.js
 .vercel
 .playwright-cli/
 .DS_Store

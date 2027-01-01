@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { closePool, getPool } from './db/pool.js';
@@ -32,7 +33,35 @@ app.use('/api', createApiRouter({ getPoolFn: getPool }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/src/assets', express.static(path.join(__dirname, 'src', 'assets')));
 
-app.get('*', (req, res) => {
+const PUBLIC_INDEX_PATH = path.join(__dirname, 'public', 'index.html');
+const CWD_INDEX_PATH = path.join(process.cwd(), 'public', 'index.html');
+let cachedGeneratedHtml = null;
+
+async function sendSpaShell(res) {
+  if (fs.existsSync(PUBLIC_INDEX_PATH)) {
+    res.sendFile(PUBLIC_INDEX_PATH);
+    return;
+  }
+  if (fs.existsSync(CWD_INDEX_PATH)) {
+    res.sendFile(CWD_INDEX_PATH);
+    return;
+  }
+  if (cachedGeneratedHtml === null) {
+    try {
+      const mod = await import('./server/spa-shell.generated.js');
+      cachedGeneratedHtml = typeof mod.default === 'string' ? mod.default : '';
+    } catch {
+      cachedGeneratedHtml = '';
+    }
+  }
+  if (cachedGeneratedHtml) {
+    res.status(200).type('html').send(cachedGeneratedHtml);
+    return;
+  }
+  res.status(404).type('text/plain').send('Not Found');
+}
+
+app.get('*', async (req, res, next) => {
   if (
     req.path.startsWith('/api/') ||
     req.path.startsWith('/assets/') ||
@@ -42,7 +71,11 @@ app.get('*', (req, res) => {
     res.status(404).type('text/plain').send('Not Found');
     return;
   }
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  try {
+    await sendSpaShell(res);
+  } catch (err) {
+    next(err);
+  }
 });
 
 export { app };

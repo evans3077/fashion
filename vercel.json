@@ -1,12 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "functions": {
-    "api/index.js": {
-      "includeFiles": "{server.js,server/**,db/**,public/*.js,public/index.html}"
-    }
-  },
   "headers": [
     {
       "source": "/(.*)",
@@ -30,10 +24,5 @@
         }
       ]
     }
-  ],
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.js?__vercel_path=$1" },
-    { "source": "/health", "destination": "/api/index.js?__vercel_path=health" },
-    { "source": "/((?!api/|assets/|src/|.*\\..*).*)", "destination": "/index.html" }
   ]
 }
